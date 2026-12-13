@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://muhammadzafar9955.github.io/burn-unit-quetta/sitemap.xml
