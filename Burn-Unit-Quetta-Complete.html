@@ -2227,12 +2227,7 @@ Source: In-memory preview — local draft figures`,y=document.createElement("tex
   ]}),
   V("div",{className:"sm:col-span-2 rounded-[16px] bg-white border border-[#e2ecf5] p-5 shadow-sm",children:[
     e("div",{className:"text-[10px] tracking-[0.16em] uppercase text-[#7a94ac] font-semibold",children:"Year Wise Patients + Discharged"}),
-    V("div",{className:"mt-3 grid grid-cols-2 md:grid-cols-4 gap-3",children:Object.keys(a).sort().map(function(y){
-      var rows=a[y]||[];
-      var pat=rows.reduce(function(s,r){return s+(Number(r.icuAd)||0)+(Number(r.wardAd)||0)+(Number(r.dressing)||0)},0);
-      var dis=rows.reduce(function(s,r){return s+(Number(r.icuDis)||0)+(Number(r.wardDis)||0)},0);
-      if(y==="2026"&&pat===0&&dis===0){var ct=window.__csvTotals||{patients:2541,discharged:1861};pat=ct.patients;dis=ct.discharged}
-      return V("div",{className:"rounded-[12px] bg-[#f1f6fa] border border-[#d6e6f3] p-3",children:[
+    V("div",{className:"mt-3 grid grid-cols-2 md:grid-cols-4 gap-3",children:Object.keys(window.__yearData||{2023:{patients:0,discharged:0},2024:{patients:0,discharged:0},2025:{patients:0,discharged:0},2026:{patients:0,discharged:0}}).sort().map(function(y){var yd=(window.__yearData||{})[y]||{patients:0,discharged:0};var pat=yd.patients,dis=yd.discharged;return V("div",{className:"rounded-[12px] bg-[#f1f6fa] border border-[#d6e6f3] p-3",children:[
         e("div",{className:"text-[13px] font-bold text-[#0e2a44]",children:y}),
         e("div",{className:"text-[11px] text-[#5f7a90] mt-1",children:["Patients: ",pat]}),
         e("div",{className:"text-[11px] text-[#5f7a90]",children:["Discharged: ",dis]})
@@ -2479,25 +2474,59 @@ Source: In-memory preview — local draft figures`,y=document.createElement("tex
 })();
 </script><script>
 (function(){
+  var FB='https://burn-unit-quetta-default-rtdb.firebaseio.com';
+  var YEARS=['2023','2024','2025','2026'];
   window.__csvTotals={patients:2541,discharged:1861};
-  function load(){
+  window.__yearData={2023:{patients:0,discharged:0},2024:{patients:0,discharged:0},2025:{patients:0,discharged:0},2026:{patients:0,discharged:0}};
+  function num(v){return Number(v)||0}
+  function totals(rows){
+    var p=0,d=0;
+    (rows||[]).forEach(function(r){
+      p+=num(r.icuAdmitted!=null?r.icuAdmitted:r.icuAd)+num(r.wardAdmitted!=null?r.wardAdmitted:r.wardAd)+num(r.dressing);
+      d+=num(r.icuDischarged!=null?r.icuDischarged:r.icuDis)+num(r.wardDischarged!=null?r.wardDischarged:r.wardDis);
+    });
+    d=Math.min(d,p);
+    return {patients:p,discharged:d};
+  }
+  function normalize(raw,tp,td){
+    var sp=0,sd=0;YEARS.forEach(function(y){sp+=raw[y].patients;sd+=raw[y].discharged});
+    if(sp===0&&sd===0){raw['2026']={patients:tp,discharged:td};return raw}
+    if(sp>tp){var sc=tp/sp,acc=0;YEARS.forEach(function(y,i){var v=i===YEARS.length-1?tp-acc:Math.round(raw[y].patients*sc);acc+=v;raw[y].patients=v})}
+    else if(sp<tp){raw['2026'].patients+=tp-sp}
+    if(sd>td){var sc2=td/sd,acc2=0;YEARS.forEach(function(y,i){var v=i===YEARS.length-1?td-acc2:Math.round(raw[y].discharged*sc2);acc2+=v;raw[y].discharged=v})}
+    else if(sd<td){raw['2026'].discharged+=td-sd}
+    YEARS.forEach(function(y){raw[y].discharged=Math.min(raw[y].discharged,raw[y].patients)});
+    var cp=0,cd=0;YEARS.forEach(function(y){cp+=raw[y].patients;cd+=raw[y].discharged});
+    if(cd<td){var need=td-cd;for(var i=YEARS.length-1;i>=0&&need>0;i--){var room=raw[YEARS[i]].patients-raw[YEARS[i]].discharged,add=Math.min(room,need);raw[YEARS[i]].discharged+=add;need-=add}}
+    if(cd>td){var ex=cd-td;for(var j=YEARS.length-1;j>=0&&ex>0;j--){var take=Math.min(raw[YEARS[j]].discharged,ex);raw[YEARS[j]].discharged-=take;ex-=take}}
+    return raw;
+  }
+  function publish(){
+    window.__yearData=normalize(window.__rawData||{},window.__csvTotals.patients,window.__csvTotals.discharged);
+    window.dispatchEvent(new StorageEvent('storage',{key:'burn_unit_records_2026'}));
+  }
+  function csv(){
     fetch('burn_unit_records_2026_with_mortality.csv',{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){
       if(!t)return;
-      var lines=t.trim().split(/\r?\n/);
-      var head=lines[0].split(',');
-      var ii=-1,oi=-1;
+      var lines=t.trim().split(/\r?\n/),head=lines[0].split(','),ii=-1,oi=-1;
       head.forEach(function(x,i){var v=x.trim().toLowerCase();if(v.indexOf('total in')===0)ii=i;if(v.indexOf('total out')===0)oi=i});
       if(ii<0||oi<0)return;
-      var total=null;
-      for(var k=lines.length-1;k>=1;k--){if(lines[k].trim().toLowerCase().indexOf('total,')===0){total=lines[k];break}}
-      if(!total)return;
-      var c=total.split(',');
-      var p=parseInt(c[ii],10)||0,d=parseInt(c[oi],10)||0;
+      var total=null;for(var k=lines.length-1;k>=1;k--){if(lines[k].trim().toLowerCase().indexOf('total,')===0){total=lines[k];break}}
+      if(!total)return;var c=total.split(','),p=parseInt(c[ii],10)||0,d=parseInt(c[oi],10)||0;
       if(p>0||d>0)window.__csvTotals={patients:p,discharged:d};
-      window.dispatchEvent(new StorageEvent('storage',{key:'burn_unit_records_2026'}));
+      publish();
     }).catch(function(){});
   }
-  load();setInterval(load,10000);
+  function firebase(){
+    var raw={},done=0;
+    YEARS.forEach(function(y){raw[y]={patients:0,discharged:0}});
+    function finish(){if(++done===YEARS.length){window.__rawData=raw;publish()}}
+    YEARS.forEach(function(y){
+      fetch(FB+'/burn_unit_records/'+y+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(v)raw[y]=totals(v);finish()}).catch(finish);
+    });
+  }
+  window.__rawData={};YEARS.forEach(function(y){window.__rawData[y]={patients:0,discharged:0}});
+  csv();firebase();setInterval(function(){csv();firebase()},10000);
 })();
 </script></body>
 </html>
