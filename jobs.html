@@ -239,13 +239,33 @@ byId('submitAppBtn').addEventListener('click',function(){
 
 loadJobs();setInterval(loadJobs,10000);
 </script>
-<style id="soft-bg">
-body{
-  background:linear-gradient(135deg,#eaf3ff 0%,#eefaf3 22%,#fff6ea 48%,#f4f0ff 74%,#fff0f6 100%)!important;
-  background-attachment:fixed!important;
+<style id="readable-cards">
+:is(#doctors,#administration,#it-section) .grid > div{
+  background:#fff!important;
+  border:1px solid #d9e2ee!important;
+  height:auto!important;
 }
-:is(#home,#about,#facilities,#doctors,#administration,#it-section,#patient-gallery,#official-gallery,#contact,.pg-sec,.pg-sec.alt){background:transparent!important}
-.card{background:#fff!important;color:#1f2d3d!important;border-color:#d9e2ee!important}
-#adminBox,#uploadBox,#jobsBox,#forgotBox{background:#fff!important;border-color:#d9e2ee!important}
+:is(#doctors,#administration,#it-section) .grid > div > div:last-child{
+  background:#f8fafc!important;
+}
+:is(#doctors,#administration,#it-section) .grid > div > div:last-child *{
+  color:#0f2a42!important;
+}
+:is(#doctors,#administration,#it-section) .grid > div > div:last-child > div:first-child{
+  background:#e2e8f0!important;
+  color:#0f2a42!important;
+}
+:is(#doctors,#administration,#it-section) .grid > div img{
+  width:100%!important;
+  height:300px!important;
+  object-fit:cover!important;
+  object-position:top center!important;
+  display:block!important;
+}
+:is(#doctors,#administration,#it-section) .grid > div > div:first-child{
+  height:300px!important;
+  overflow:hidden!important;
+}
+.card{background:#fff!important;color:#1f2d3d!important}
 </style></body>
 </html>
