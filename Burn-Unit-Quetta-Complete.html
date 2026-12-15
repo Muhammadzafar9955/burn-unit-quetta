@@ -2379,9 +2379,10 @@ Source: In-memory preview — local draft figures`,y=document.createElement("tex
     var nav=document.querySelector('header nav');if(!nav||nav.querySelector('[data-pg-nav]'))return;
     var team=[].find.call(nav.querySelectorAll('button'),function(b){return b.textContent.trim()==='Our Team'});
     if(!team)return;
-    [['Patient Gallery','patient-gallery'],['Official Activity','official-gallery']].forEach(function(pair){
+    [['Jobs','jobs.html',1],['Dashboard','dashboard.html',1],['Patient Gallery','patient-gallery',0],['Official Activity','official-gallery',0]].forEach(function(pair){
       var b=team.cloneNode(true);b.setAttribute('data-pg-nav','1');b.textContent=pair[0];
-      b.onclick=function(){document.getElementById(pair[1]).scrollIntoView({behavior:'smooth',block:'start'})};
+      if(pair[2]){b.onclick=function(){window.location.href=pair[1]}}
+      else{b.onclick=function(){document.getElementById(pair[1]).scrollIntoView({behavior:'smooth',block:'start'})}}
       team.parentNode.insertBefore(b,team.nextSibling);
     });
   }
@@ -2391,5 +2392,20 @@ Source: In-memory preview — local draft figures`,y=document.createElement("tex
   window.addEventListener('storage',function(e){if(e.key===KEYS.patient)render('patient');if(e.key===KEYS.official)render('official')});
 })();
 </script>
-</body>
+<script>
+(function(){
+  var tries=0;
+  var poll=setInterval(function(){
+    var probe=[].find.call(document.querySelectorAll('button'),function(b){return b.textContent.trim()==='Explore Facilities'});
+    if(probe&&!document.getElementById('home-dash-btn')){
+      var a=document.createElement('a');
+      a.id='home-dash-btn';a.href='dashboard.html';a.textContent='Dashboard';
+      a.style.cssText='display:inline-flex;align-items:center;height:40px;padding:0 20px;border-radius:999px;background:#2563eb;color:#fff;font-size:13px;font-weight:600;text-decoration:none;';
+      probe.parentNode.insertBefore(a,probe.nextSibling);
+      clearInterval(poll);
+    }
+    if(tries++>150)clearInterval(poll);
+  },100);
+})();
+</script></body>
 </html>
