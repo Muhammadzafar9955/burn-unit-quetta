@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Burn Unit Quetta - Jobs</title>
+<style>
+* { box-sizing:border-box; }
+body { margin:0; font-family:Arial, Helvetica, sans-serif; background:#f2f5f9; color:#1f2d3d; }
+.topbar { background:#12263f; color:#fff; padding:0 18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+.brand { font-size:20px; font-weight:bold; padding:14px 0; }
+.topbar nav a { color:#dce7f5; text-decoration:none; padding:8px 12px; font-size:14px; border-radius:4px; }
+.topbar nav a:hover, .topbar nav a.active { background:#2563eb; color:#fff; }
+.main { max-width:1000px; margin:24px auto; padding:0 18px; }
+.box { background:#fff; border:1px solid #d9e2ee; border-radius:10px; padding:22px; margin-bottom:18px; box-shadow:0 3px 8px rgba(0,0,0,.06); }
+h2 { margin:0 0 14px; font-size:22px; }
+h3 { margin:0 0 10px; font-size:17px; }
+label { display:block; font-size:13px; margin:10px 0 5px; font-weight:bold; }
+input[type=text], input[type=password], input[type=email] { width:100%; padding:10px; border:1px solid #bcc9d8; border-radius:5px; font-size:14px; }
+button { border:0; border-radius:5px; padding:10px 16px; font-size:14px; font-weight:bold; cursor:pointer; color:#fff; }
+.btn-blue { background:#2563eb; }
+.btn-orange { background:#ea580c; }
+.btn-green { background:#16a34a; }
+.btn-purple { background:#7c3aed; }
+.auth-tabs { display:flex; gap:8px; margin-bottom:12px; }
+.auth-tabs button { background:#e2e8f0; color:#334155; }
+.auth-tabs button.active { background:#2563eb; color:#fff; }
+.form-row { margin-top:12px; }
+.forgot { display:inline-block; margin-top:12px; font-size:13px; color:#2563eb; cursor:pointer; text-decoration:underline; }
+#forgotBox { display:none; margin-top:10px; background:#fff7ed; border:1px solid #fed7aa; padding:12px; border-radius:6px; }
+#loginView { animation:fadeUp .5s ease both; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+#jobView { display:none; }
+#adminBox { background:#f5f3ff; border:2px solid #7c3aed; animation:slideRight .6s ease both; }
+@keyframes slideRight { from{opacity:0;transform:translateX(-24px)} to{opacity:1;transform:translateX(0)} }
+#uploadBox { border:2px dashed #16a34a; animation:zoomIn .7s ease both; }
+@keyframes zoomIn { from{opacity:0;transform:scale(.94)} to{opacity:1;transform:scale(1)} }
+#jobsBox { border-left:6px solid #ea580c; animation:fadeIn .8s ease both; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.drop { border:2px dashed #16a34a; background:#f0fdf4; padding:22px; text-align:center; border-radius:8px; margin-top:10px; cursor:pointer; }
+.drop.over { background:#dcfce7; }
+#fileList { font-size:13px; margin-top:10px; color:#166534; }
+.job-item { border:1px solid #d9e2ee; border-radius:6px; padding:12px; margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.job-item.a1 { animation:rowA .5s ease both; }
+.job-item.a2 { animation:rowB .6s ease both; }
+.job-item.a3 { animation:rowC .7s ease both; }
+@keyframes rowA { from{opacity:0;transform:translateX(-15px)} to{opacity:1;transform:translateX(0)} }
+@keyframes rowB { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+@keyframes rowC { from{opacity:0;transform:scale(.92)} to{opacity:1;transform:scale(1)} }
+.msg { font-size:13px; font-weight:bold; margin-top:10px; color:#16a34a; }
+.signed { font-size:13px; color:#5a6e82; margin-bottom:10px; }
+#applyFor { font-size:13px; font-weight:bold; color:#ea580c; margin-top:12px; }
+footer { background:#12263f; color:#cbd5e1; text-align:center; padding:18px; font-size:13px; }
+@media(max-width:640px){ .job-item{flex-direction:column;align-items:flex-start} }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Burn Unit Quetta Dashboard</div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="index.html#about">About</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="jobs.html" class="active">Jobs</a>
+    <a href="index.html#contact">Contact</a>
+  </nav>
+</header>
+
+<main class="main">
+
+  <section class="box" id="loginView">
+    <h2>Sign In / Sign Up</h2>
+    <p style="font-size:14px;">Login Required</p>
+    <div class="auth-tabs">
+      <button type="button" class="active" id="tabSignIn">Sign In</button>
+      <button type="button" id="tabSignUp">Sign Up</button>
+    </div>
+    <label>Username</label>
+    <input type="text" id="loginUser" placeholder="Username">
+    <label>Password</label>
+    <input type="password" id="loginPass" placeholder="Password">
+    <div class="form-row"><button type="button" class="btn-blue" id="loginBtn">Login</button></div>
+    <span class="forgot" id="forgotLink">Forgot Password?</span>
+    <div id="forgotBox">
+      <label>Username</label>
+      <input type="text" id="forgotUser" placeholder="Username">
+      <div class="form-row"><button type="button" class="btn-orange" id="resetBtn">Reset</button></div>
+      <div class="msg" id="resetMsg"></div>
+    </div>
+    <div class="msg" id="loginMsg"></div>
+  </section>
+
+  <section id="jobView">
+    <div class="box">
+      <h2>Job Section</h2>
+      <div class="signed" id="signedIn"></div>
+      <button type="button" class="btn-purple" id="signOutBtn">Sign Out</button>
+    </div>
+
+    <div class="box" id="adminBox" style="display:none;">
+      <h3>Admin Only</h3>
+      <p style="font-size:14px;">Access ONLY for Admin</p>
+      <p style="font-size:14px;">Admin will access and upgrade whole site from here</p>
+      <p style="font-size:14px;">Admin can Add Job - which post is vacant, admin will add himself</p>
+      <label>Vacant Post</label>
+      <input type="text" id="newJob" placeholder="Post name">
+      <div class="form-row"><button type="button" class="btn-purple" id="addJobBtn">Add Job</button></div>
+      <div class="msg" id="adminMsg"></div>
+    </div>
+
+    <div class="box" id="uploadBox">
+      <h3>Document Upload</h3>
+      <p style="font-size:14px;">For CV, CNIC, Certificates</p>
+      <div class="drop" id="dropZone">Drag &amp; Drop files here<br>or</div>
+      <div class="form-row"><input type="file" id="fileInput" multiple></div>
+      <div id="fileList"></div>
+      <div id="applyFor"></div>
+      <label>Name</label>
+      <input type="text" id="appName" placeholder="Name">
+      <label>Email</label>
+      <input type="email" id="appEmail" placeholder="Email">
+      <div class="form-row"><button type="button" class="btn-green" id="submitAppBtn">Submit Application</button></div>
+      <div class="msg" id="appMsg"></div>
+    </div>
+
+    <div class="box" id="jobsBox">
+      <h3>Available Jobs</h3>
+      <div id="jobsList"></div>
+    </div>
+  </section>
+</main>
+
+<footer>Hand-coded with HTML5 &bull; CSS3 &bull; JavaScript</footer>
+
+<script>
+var KEY = 'burn_unit_jobs';
+var user = '', isAdmin = false, selectedJob = '';
+
+function byId(id){ return document.getElementById(id); }
+
+function jobs(){
+  try { var a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; }
+  catch(e){ return []; }
+}
+function saveJobs(a){ localStorage.setItem(KEY, JSON.stringify(a)); }
+
+function renderJobs(){
+  var list = byId('jobsList'), all = jobs();
+  list.innerHTML = '';
+  if(!all.length){ list.textContent = 'No jobs available yet.'; return; }
+  all.forEach(function(job, i){
+    var row = document.createElement('div');
+    row.className = 'job-item a' + ((i % 3) + 1);
+    var name = document.createElement('span');
+    name.textContent = job.title;
+    var btn = document.createElement('button');
+    btn.className = 'btn-orange';
+    btn.textContent = 'Apply Now';
+    btn.addEventListener('click', function(){
+      selectedJob = job.title;
+      byId('applyFor').textContent = 'Applying for: ' + selectedJob;
+      byId('uploadBox').scrollIntoView({ behavior:'smooth' });
+    });
+    row.appendChild(name); row.appendChild(btn);
+    list.appendChild(row);
+  });
+}
+
+byId('tabSignIn').addEventListener('click', function(){
+  byId('tabSignIn').classList.add('active'); byId('tabSignUp').classList.remove('active');
+  byId('loginBtn').textContent = 'Login';
+});
+byId('tabSignUp').addEventListener('click', function(){
+  byId('tabSignUp').classList.add('active'); byId('tabSignIn').classList.remove('active');
+  byId('loginBtn').textContent = 'Sign Up';
+});
+byId('loginBtn').addEventListener('click', function(){
+  var u = byId('loginUser').value.trim(), p = byId('loginPass').value.trim();
+  if(!u || !p){ byId('loginMsg').textContent = 'Enter username and password'; return; }
+  user = u;
+  isAdmin = (u.toLowerCase() === 'admin');
+  byId('loginView').style.display = 'none';
+  byId('jobView').style.display = 'block';
+  byId('adminBox').style.display = isAdmin ? 'block' : 'none';
+  byId('signedIn').textContent = 'Signed in as ' + user;
+  renderJobs();
+});
+byId('forgotLink').addEventListener('click', function(){ byId('forgotBox').style.display = 'block'; });
+byId('resetBtn').addEventListener('click', function(){
+  byId('resetMsg').textContent = byId('forgotUser').value.trim() ? 'Reset request sent' : 'Enter username';
+});
+byId('signOutBtn').addEventListener('click', function(){
+  byId('jobView').style.display = 'none';
+  byId('loginView').style.display = 'block';
+  byId('adminBox').style.display = 'none';
+  byId('loginMsg').textContent = '';
+  byId('adminMsg').textContent = '';
+  byId('appMsg').textContent = '';
+  user = ''; isAdmin = false; selectedJob = '';
+  byId('applyFor').textContent = '';
+});
+
+byId('addJobBtn').addEventListener('click', function(){
+  var title = byId('newJob').value.trim();
+  if(!title){ byId('adminMsg').textContent = 'Enter post name'; return; }
+  var all = jobs(); all.push({ title:title }); saveJobs(all);
+  byId('newJob').value = '';
+  byId('adminMsg').textContent = 'Job added';
+  renderJobs();
+});
+
+var drop = byId('dropZone');
+function listFiles(files){
+  var out = [];
+  for(var i=0;i<files.length;i++) out.push(files[i].name);
+  byId('fileList').textContent = out.length ? out.join(', ') : '';
+}
+byId('fileInput').addEventListener('change', function(e){ listFiles(e.target.files); });
+['dragenter','dragover'].forEach(function(ev){
+  drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add('over'); });
+});
+['dragleave','drop'].forEach(function(ev){
+  drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove('over'); });
+});
+drop.addEventListener('drop', function(e){ listFiles(e.dataTransfer.files); });
+drop.addEventListener('click', function(){ byId('fileInput').click(); });
+
+byId('submitAppBtn').addEventListener('click', function(){
+  if(!byId('appName').value.trim() || !byId('appEmail').value.trim()){
+    byId('appMsg').textContent = 'Enter name and email'; return;
+  }
+  byId('appMsg').textContent = 'Application submitted' + (selectedJob ? ' for ' + selectedJob : '');
+});
+
+renderJobs();
+</script>
+</body>
+</html>
