@@ -133,106 +133,111 @@ footer { background:#12263f; color:#cbd5e1; text-align:center; padding:18px; fon
 <footer>Hand-coded with HTML5 &bull; CSS3 &bull; JavaScript</footer>
 
 <script>
-var KEY = 'burn_unit_jobs';
-var user = '', isAdmin = false, selectedJob = '';
+var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-default-rtdb.firebaseio.com',apiKey:'AIzaSyBnpYWLXrLdKNYd_ol88P-JA3zh-X1Zqdc',authDomain:'burn-unit-quetta.firebaseapp.com',storageBucket:'burn-unit-quetta.firebasestorage.app',messagingSenderId:'87647625049',appId:'1:87647625049:web:3c6669b540bf4c5b1f3648',measurementId:'G-3T130EYH7M'};
+var ADMIN_USER='burn.unit.admin', ADMIN_PASS='Za@12345far*';
+var JOB_PATH='burn_unit_records/jobs';
+var user='', isAdmin=false, selectedJob='', jobsData=[];
 
 function byId(id){ return document.getElementById(id); }
+function endpoint(){ return FBCFG.databaseURL+'/'+JOB_PATH+'.json'; }
 
-function jobs(){
-  try { var a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; }
-  catch(e){ return []; }
+function loadJobs(){
+  fetch(endpoint(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){
+    jobsData=Array.isArray(v)?v:[];renderJobs();
+  }).catch(function(){});
 }
-function saveJobs(a){ localStorage.setItem(KEY, JSON.stringify(a)); }
+function saveJobs(a){
+  jobsData=a;
+  return fetch(endpoint(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(a)}).catch(function(){});
+}
+function jobs(){ return jobsData; }
 
 function renderJobs(){
-  var list = byId('jobsList'), all = jobs();
-  list.innerHTML = '';
-  if(!all.length){ list.textContent = 'No jobs available yet.'; return; }
-  all.forEach(function(job, i){
-    var row = document.createElement('div');
-    row.className = 'job-item a' + ((i % 3) + 1);
-    var name = document.createElement('span');
-    name.textContent = job.title;
-    var btn = document.createElement('button');
-    btn.className = 'btn-orange';
-    btn.textContent = 'Apply Now';
-    btn.addEventListener('click', function(){
-      selectedJob = job.title;
-      byId('applyFor').textContent = 'Applying for: ' + selectedJob;
-      byId('uploadBox').scrollIntoView({ behavior:'smooth' });
+  var list=byId('jobsList'),all=jobs();
+  list.innerHTML='';
+  if(!all.length){ list.textContent='No jobs available yet.'; return; }
+  all.forEach(function(job,i){
+    var row=document.createElement('div');
+    row.className='job-item a'+((i%3)+1);
+    var name=document.createElement('span');name.textContent=job.title;
+    var btn=document.createElement('button');btn.className='btn-orange';btn.textContent='Apply Now';
+    btn.addEventListener('click',function(){
+      selectedJob=job.title;
+      byId('applyFor').textContent='Applying for: '+selectedJob;
+      byId('uploadBox').scrollIntoView({behavior:'smooth'});
     });
-    row.appendChild(name); row.appendChild(btn);
-    list.appendChild(row);
+    row.appendChild(name);row.appendChild(btn);list.appendChild(row);
   });
 }
 
-byId('tabSignIn').addEventListener('click', function(){
-  byId('tabSignIn').classList.add('active'); byId('tabSignUp').classList.remove('active');
-  byId('loginBtn').textContent = 'Login';
+byId('tabSignIn').addEventListener('click',function(){
+  byId('tabSignIn').classList.add('active');byId('tabSignUp').classList.remove('active');
+  byId('loginBtn').textContent='Login';
 });
-byId('tabSignUp').addEventListener('click', function(){
-  byId('tabSignUp').classList.add('active'); byId('tabSignIn').classList.remove('active');
-  byId('loginBtn').textContent = 'Sign Up';
+byId('tabSignUp').addEventListener('click',function(){
+  byId('tabSignUp').classList.add('active');byId('tabSignIn').classList.remove('active');
+  byId('loginBtn').textContent='Sign Up';
 });
-byId('loginBtn').addEventListener('click', function(){
-  var u = byId('loginUser').value.trim(), p = byId('loginPass').value.trim();
-  if(!u || !p){ byId('loginMsg').textContent = 'Enter username and password'; return; }
-  user = u;
-  isAdmin = (u.toLowerCase() === 'admin');
-  byId('loginView').style.display = 'none';
-  byId('jobView').style.display = 'block';
-  byId('adminBox').style.display = isAdmin ? 'block' : 'none';
-  byId('signedIn').textContent = 'Signed in as ' + user;
-  renderJobs();
+byId('loginBtn').addEventListener('click',function(){
+  var u=byId('loginUser').value.trim(),p=byId('loginPass').value.trim();
+  if(!u||!p){byId('loginMsg').textContent='Enter username and password';return}
+  if(u.toLowerCase()==='admin'){byId('loginMsg').textContent='Invalid credentials';return}
+  if(u===ADMIN_USER){
+    if(p!==ADMIN_PASS){byId('loginMsg').textContent='Invalid credentials';return}
+    isAdmin=true;
+  }else{
+    isAdmin=false;
+  }
+  user=u;
+  byId('loginView').style.display='none';
+  byId('jobView').style.display='block';
+  byId('adminBox').style.display=isAdmin?'block':'none';
+  byId('signedIn').textContent='Signed in as '+user;
+  byId('loginMsg').textContent='';
+  loadJobs();
 });
-byId('forgotLink').addEventListener('click', function(){ byId('forgotBox').style.display = 'block'; });
-byId('resetBtn').addEventListener('click', function(){
-  byId('resetMsg').textContent = byId('forgotUser').value.trim() ? 'Reset request sent' : 'Enter username';
+byId('forgotLink').addEventListener('click',function(){byId('forgotBox').style.display='block'});
+byId('resetBtn').addEventListener('click',function(){
+  byId('resetMsg').textContent=byId('forgotUser').value.trim()?'Reset request sent':'Enter username';
 });
-byId('signOutBtn').addEventListener('click', function(){
-  byId('jobView').style.display = 'none';
-  byId('loginView').style.display = 'block';
-  byId('adminBox').style.display = 'none';
-  byId('loginMsg').textContent = '';
-  byId('adminMsg').textContent = '';
-  byId('appMsg').textContent = '';
-  user = ''; isAdmin = false; selectedJob = '';
-  byId('applyFor').textContent = '';
-});
-
-byId('addJobBtn').addEventListener('click', function(){
-  var title = byId('newJob').value.trim();
-  if(!title){ byId('adminMsg').textContent = 'Enter post name'; return; }
-  var all = jobs(); all.push({ title:title }); saveJobs(all);
-  byId('newJob').value = '';
-  byId('adminMsg').textContent = 'Job added';
-  renderJobs();
+byId('signOutBtn').addEventListener('click',function(){
+  byId('jobView').style.display='none';byId('loginView').style.display='block';
+  byId('adminBox').style.display='none';
+  byId('loginMsg').textContent='';byId('adminMsg').textContent='';byId('appMsg').textContent='';
+  user='';isAdmin=false;selectedJob='';
+  byId('applyFor').textContent='';
 });
 
-var drop = byId('dropZone');
+byId('addJobBtn').addEventListener('click',function(){
+  var title=byId('newJob').value.trim();
+  if(!title){byId('adminMsg').textContent='Enter post name';return}
+  var all=jobs();all.push({title:title});saveJobs(all);
+  byId('newJob').value='';byId('adminMsg').textContent='Job added';renderJobs();
+});
+
+var drop=byId('dropZone');
 function listFiles(files){
-  var out = [];
-  for(var i=0;i<files.length;i++) out.push(files[i].name);
-  byId('fileList').textContent = out.length ? out.join(', ') : '';
+  var out=[];for(var i=0;i<files.length;i++)out.push(files[i].name);
+  byId('fileList').textContent=out.length?out.join(', '):'';
 }
-byId('fileInput').addEventListener('change', function(e){ listFiles(e.target.files); });
+byId('fileInput').addEventListener('change',function(e){listFiles(e.target.files)});
 ['dragenter','dragover'].forEach(function(ev){
-  drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over')});
 });
 ['dragleave','drop'].forEach(function(ev){
-  drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove('over'); });
+  drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('over')});
 });
-drop.addEventListener('drop', function(e){ listFiles(e.dataTransfer.files); });
-drop.addEventListener('click', function(){ byId('fileInput').click(); });
+drop.addEventListener('drop',function(e){listFiles(e.dataTransfer.files)});
+drop.addEventListener('click',function(){byId('fileInput').click()});
 
-byId('submitAppBtn').addEventListener('click', function(){
-  if(!byId('appName').value.trim() || !byId('appEmail').value.trim()){
-    byId('appMsg').textContent = 'Enter name and email'; return;
+byId('submitAppBtn').addEventListener('click',function(){
+  if(!byId('appName').value.trim()||!byId('appEmail').value.trim()){
+    byId('appMsg').textContent='Enter name and email';return;
   }
-  byId('appMsg').textContent = 'Application submitted' + (selectedJob ? ' for ' + selectedJob : '');
+  byId('appMsg').textContent='Application submitted'+(selectedJob?' for '+selectedJob:'');
 });
 
-renderJobs();
+loadJobs();setInterval(loadJobs,10000);
 </script>
 </body>
 </html>
