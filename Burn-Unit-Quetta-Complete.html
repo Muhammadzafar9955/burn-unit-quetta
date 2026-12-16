@@ -2440,5 +2440,26 @@ Source: In-memory preview — local draft figures`,y=document.createElement("tex
     else if(tries++>150)clearInterval(t);
   },100);
 })();
-</script></body>
+</script><style id="home-dash-theme">
+:root{
+  --surface:#f8fafc!important;
+  --surface-2:#ffffff!important;
+  --surface-3:#f1f6fa!important;
+  --text:#0e1e2e!important;
+  --text-2:#5a6e82!important;
+  --border:#d6e2ec!important;
+  --primary:#0f4c75!important;
+  --primary-50:#eef5fb!important;
+}
+body{
+  background:linear-gradient(135deg,#eaf3ff 0%,#eefaf3 22%,#fff6ea 48%,#f4f0ff 74%,#fff0f6 100%)!important;
+  background-attachment:fixed!important;
+  color:#1f2d3d!important;
+}
+header{background:linear-gradient(90deg,#2563eb 0%,#7c3aed 26%,#16a34a 52%,#ea580c 76%,#db2777 100%)!important;color:#fff!important}
+header [class*="text-"]:not([class*="bg-white"]){color:#fff!important}
+section{background:transparent!important}
+#patient-gallery,#official-gallery,#our-team{background:transparent!important}
+.pg-sec.alt{background:transparent!important}
+</style></body>
 </html>
