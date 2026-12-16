@@ -2461,5 +2461,35 @@ header [class*="text-"]:not([class*="bg-white"]){color:#fff!important}
 section{background:transparent!important}
 #patient-gallery,#official-gallery,#our-team{background:transparent!important}
 .pg-sec.alt{background:transparent!important}
-</style></body>
+</style><style id="sections-like-official">
+.bu-head{text-align:center;padding:40px 18px 0}
+.bu-kicker{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#7dd3fc;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.25);border-radius:999px;padding:5px 12px}
+.bu-title{font-family:'Fraunces',Georgia,serif;font-size:clamp(30px,4vw,46px);line-height:1.05;margin:14px 0 8px;color:#0f2a42;letter-spacing:-.02em}
+.bu-sub{font-size:13px;color:#5a6e82;max-width:640px;line-height:1.6;margin:0 auto 26px}
+#home .bu-title,#home .bu-sub{color:#fff!important}
+</style>
+<script>
+(function(){
+  function addHead(sel,label){
+    var s=document.querySelector(sel);
+    if(!s||s.getAttribute('data-bu-head'))return;
+    s.setAttribute('data-bu-head','1');
+    var d=document.createElement('div');d.className='bu-head';
+    d.innerHTML='<span class="bu-kicker">'+label+'</span>';
+    s.insertBefore(d,s.firstChild);
+    var h=s.querySelector('h2')||s.querySelector('h1');if(h)h.className+=' bu-title';
+    var p=s.querySelector('p');if(p)p.className+=' bu-sub';
+  }
+  var tries=0;
+  var t=setInterval(function(){
+    if(document.querySelector('#facilities img')){
+      clearInterval(t);
+      addHead('#home','Home');
+      addHead('#about','About');
+      addHead('#facilities','Facilities');
+    }
+    if(tries++>150)clearInterval(t);
+  },100);
+})();
+</script></body>
 </html>
