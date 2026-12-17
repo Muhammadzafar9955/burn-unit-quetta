@@ -138,12 +138,20 @@
 .pg-edit textarea{min-height:110px}.pg-edit input[type=file]{width:100%}
 .pg-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.pg-act button{padding:10px 18px;border:0;border-radius:7px;color:#fff;font-weight:bold;cursor:pointer}
 .pg-save{background:#0e9f9a}.pg-pic-add{background:#0e9f9a}.pg-pic-change{background:#2563eb}.pg-pic-delete{background:#dc2626}
+.hero-edit{border:1px solid #d9e2ee;border-radius:10px;padding:12px;margin-top:14px;background:#f8fafc;font-family:Arial,Helvetica,sans-serif}
+.hero-edit>b{display:block;color:#0d2b45;font-size:14px;margin-bottom:8px}
+.he-row{border-top:1px solid #d9e2ee;padding:8px 0}
+.he-row label{display:block;font-size:11px;font-weight:bold;color:#0d2b45;margin-bottom:4px}
+.he-row input{width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:5px;font-size:13px;box-sizing:border-box}
+.he-acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.he-acts button{border:0;border-radius:5px;padding:6px 10px;font-size:11px;font-weight:bold;color:#fff;cursor:pointer}
+.he-add{background:#0e9f9a}.he-editb{background:#2563eb}.he-del{background:#dc2626}.he-pic{background:#7c3aed}
 .pg-close{background:#e2e8f0;color:#0d2b45}.pg-msg{color:#16a34a;font-size:13px;font-weight:bold;min-height:18px;margin-top:8px}
 </style>
 <div id="page-data"></div>
 <button class="pg-admin-btn" id="pgAdminBtn" type="button">Super Admin</button>
 <div class="pg-modal" id="pgLogin" style="display:none"><div class="card"><h3>Super Admin Login</h3><p>burn.unit.admin only</p><label>Username</label><input id="pgUser" type="text"><label>Password</label><input id="pgPass" type="password"><button id="pgLoginBtn" type="button">Login</button><div class="pg-err" id="pgErr"></div></div></div>
-<div class="pg-edit" id="pgEdit"><h3>Edit Page Data</h3><label>Heading</label><input id="pgHeading" type="text"><label>Detail / Text</label><textarea id="pgDetail"></textarea><label>Picture</label><div class="pg-act"><button id="pgAddPic" class="pg-pic-add" type="button">Pic Add</button><button id="pgChangePic" class="pg-pic-change" type="button">Pic Change</button><button id="pgDeletePic" class="pg-pic-delete" type="button">Pic Delete</button></div><div id="pgPicEditors"></div><input id="pgFile" type="file" accept="image/*" multiple style="display:none"><div class="pg-act"><button id="pgSave" class="pg-save" type="button">Save to Firebase</button><button id="pgClose" class="pg-close" type="button">Close</button></div><div class="pg-msg" id="pgMsg"></div></div>
+<div class="pg-edit" id="pgEdit"><h3>Edit Page Data</h3><label>Heading</label><input id="pgHeading" type="text"><label>Detail / Text</label><textarea id="pgDetail"></textarea><label>Picture</label><div class="pg-act"><button id="pgAddPic" class="pg-pic-add" type="button">Pic Add</button><button id="pgChangePic" class="pg-pic-change" type="button">Pic Change</button><button id="pgDeletePic" class="pg-pic-delete" type="button">Pic Delete</button></div><div id="pgPicEditors"></div><input id="pgFile" type="file" accept="image/*" multiple style="display:none"><div class="pg-act"><button id="pgSave" class="pg-save" type="button">Save to Firebase</button><button id="pgClose" class="pg-close" type="button">Close</button></div><div id="heroEdit"></div><div class="pg-msg" id="pgMsg"></div></div>
 <script>
 var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-default-rtdb.firebaseio.com',apiKey:'AIzaSyBnpYWLXrLdKNYd_ol88P-JA3zh-X1Zqdc',authDomain:'burn-unit-quetta.firebaseapp.com',storageBucket:'burn-unit-quetta.firebasestorage.app',messagingSenderId:'87647625049',appId:'1:87647625049:web:3c6669b540bf4c5b1f3648',measurementId:'G-3T130EYH7M'};
 (function(){
@@ -161,9 +169,9 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     if(pics.length){var album=document.createElement('div');album.className='pg-album';pics.forEach(function(p){var o=typeof p==='string'?{src:p}:p;var wrap=document.createElement('div');var i=document.createElement('img');i.src=o.src;i.alt=o.name||current.heading||'';i.style.objectFit=o.fit||'cover';i.style.objectPosition=(o.x==null?50:o.x)+'% '+(o.y==null?0:o.y)+'%';i.style.transform='scale('+(o.zoom||1)+')';wrap.appendChild(i);if(o.name||o.role){var m=document.createElement('div');m.className='pg-pmeta';if(o.name){var n=document.createElement('div');n.className='pg-pname';n.textContent=o.name;m.appendChild(n)}if(o.role){var r=document.createElement('div');r.className='pg-prole';r.textContent=o.role;m.appendChild(r)}wrap.appendChild(m)}album.appendChild(wrap)});card.appendChild(album)}
     box.appendChild(card);
   }
-  function fill(){ $('pgHeading').value=current.heading||'';$('pgDetail').value=current.detail||''; }
+  function fill(){ $('pgHeading').value=current.heading||'';$('pgDetail').value=current.detail||'';fillHero() }
   var firstLoad=true;
-  function load(){get().then(function(v){if(firstLoad){firstLoad=false;if(v&&typeof v==='object'){current=v;render();fill()}}else if(v&&typeof v==='object'){current=v;render()}})}
+  function load(){get().then(function(v){if(firstLoad){firstLoad=false;if(v&&typeof v==='object'){current=v;render();fill();applyHero()}}else if(v&&typeof v==='object'){current=v;render();applyHero()}})}
   $('pgLoginBtn').addEventListener('click',function(){
     var u=$('pgUser').value.trim(),p=$('pgPass').value.trim();
     if(u===USER&&p===PASS){loggedIn=true;$('pgLogin').style.display='none';$('pgEdit').style.display='block';$('pgErr').textContent='';fill();renderEditors()}
@@ -176,7 +184,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     else current.pics=current.pics.map(function(p){return typeof p==='string'?{src:p,name:'',role:'',x:50,y:0,zoom:1,fit:'cover'}:p});
     delete current.pic;
   }
-  function commit(msg){norm();put(current);render();renderEditors();$('pgMsg').textContent=msg;setTimeout(function(){$('pgMsg').textContent=''},2500)}
+  function commit(msg){norm();put(current);render();renderEditors();applyHero();$('pgMsg').textContent=msg;setTimeout(function(){$('pgMsg').textContent=''},2500)}
   $('pgSave').addEventListener('click',function(){
     current.heading=$('pgHeading').value.trim();current.detail=$('pgDetail').value.trim();
     commit('Saved Successfully');
@@ -216,6 +224,85 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     var out=[],done=0;
     files.forEach(function(f){var r=new FileReader();r.onload=function(){out.push({src:r.result,name:'',role:'',x:50,y:0,zoom:1,fit:'cover'});if(++done===files.length){current.pics=picMode==='change'?out:pics().concat(out);commit(picMode==='change'?'Pics changed and saved':'Pics added and saved')}};r.readAsDataURL(f)});
   });
+
+  var HERO_FIELDS=[['badge','Badge'],['title','Heading'],['desc','Text'],['btn1','Button 1'],['btn2','Button 2'],['safeTitle','Safe Today'],['safeSub','Prevention Saves Lives'],['serveTitle','Serving Balochistan'],['serveSub','With Care & Commitment'],['emergency','Emergency Button']];
+  function hSel(k){
+    return {badge:'.hero-left .pill',title:'.hero h1',desc:'.hero-left p',btn1:'.hero-btns a:first-child',btn2:'.hero-btns a:nth-child(2)',safeTitle:'.safe-card b',safeSub:'.safe-card span',serveTitle:'.serve b',serveSub:'.serve span',emergency:'.emerg',pic:'.doc-circle img'}[k];
+  }
+  function hero(){if(!current.hero||typeof current.hero!=='object')current.hero={};return current.hero}
+  function applyHero(){
+    var hv=hero();
+    HERO_FIELDS.forEach(function(fd){
+      var el=document.querySelector(hSel(fd[0]));if(!el)return;
+      var v=hv[fd[0]];
+      if(v&&v.show===false){el.style.display='none';return}
+      el.style.display='';
+      if(v&&v.text){
+        if(fd[0]==='title')el.innerHTML=v.text.split('\n').map(function(line,i){return i===1?'<span>'+line+'</span>':line}).join('<br>');
+        else el.textContent=v.text;
+      }
+    });
+    var p=hv.pic,img=document.querySelector(hSel('pic'));
+    if(img){
+      if(p&&p.show===false){img.parentElement.style.display='none'}
+      else{
+        img.parentElement.style.display='';
+        if(p&&p.src){img.src=p.src;img.style.objectFit=p.fit||'cover';img.style.objectPosition=(p.x==null?50:p.x)+'% '+(p.y==null?0:p.y)+'%';img.style.transform='scale('+(p.zoom||1)+')'}
+      }
+    }
+  }
+  function fillHero(){
+    var hv=hero(),box=$('heroEdit');if(!box)return;box.innerHTML='';
+    var title=document.createElement('b');title.textContent='First View - Full Edit';box.appendChild(title);
+    HERO_FIELDS.forEach(function(fd){
+      var row=document.createElement('div');row.className='he-row';
+      var lab=document.createElement('label');lab.textContent=fd[1];row.appendChild(lab);
+      var inp=document.createElement('input');inp.type='text';inp.value=(hv[fd[0]]&&hv[fd[0]].text)||'';row.appendChild(inp);
+      var acts=document.createElement('div');acts.className='he-acts';
+      [['Add','he-add'],['Edit','he-editb'],['Delete','he-del']].forEach(function(a){
+        var b=document.createElement('button');b.type='button';b.className=a[1];b.textContent=a[0];
+        b.addEventListener('click',function(){
+          var o=hv[fd[0]]||{};
+          if(a[0]==='Delete'){o.show=false;o.text=inp.value||o.text||''}
+          else{o.show=true;o.text=inp.value}
+          hv[fd[0]]=o;commit('Saved Successfully');
+        });
+        acts.appendChild(b);
+      });
+      row.appendChild(acts);box.appendChild(row);
+    });
+    var prow=document.createElement('div');prow.className='he-row';
+    var plab=document.createElement('label');plab.textContent='Hero Picture';prow.appendChild(plab);
+    var pact=document.createElement('div');pact.className='he-acts';
+    var pv=document.createElement('input');pv.type='file';pv.accept='image/*';pv.id='heroPicFile';pv.style.display='none';prow.appendChild(pv);
+    [['Pic Add','he-pic','add'],['Pic Change','he-pic','change'],['Pic Delete','he-del','delete'],['Up','he-add','y-'],['Down','he-add','y+'],['Left','he-add','x-'],['Right','he-add','x+'],['Zoom +','he-editb','z+'],['Zoom -','he-editb','z-'],['Fit/Fill','he-pic','fit']].forEach(function(a){
+      var b=document.createElement('button');b.type='button';b.className=a[1];b.textContent=a[0];
+      b.addEventListener('click',function(){
+        if(a[2]==='add'||a[2]==='change'){pv.dataset.mode=a[2];pv.value='';pv.click();return}
+        var o=hv.pic||{src:document.querySelector('.doc-circle img').src};
+        if(a[2]==='delete'){o.show=false;hv.pic=o;commit('Saved Successfully');return}
+        o.show=true;
+        if(a[2]==='y-')o.y=Math.max(0,(o.y==null?0:o.y)-5);
+        if(a[2]==='y+')o.y=Math.min(100,(o.y==null?0:o.y)+5);
+        if(a[2]==='x-')o.x=Math.max(0,(o.x==null?50:o.x)-5);
+        if(a[2]==='x+')o.x=Math.min(100,(o.x==null?50:o.x)+5);
+        if(a[2]==='z+')o.zoom=Math.min(2.5,(o.zoom||1)+0.1);
+        if(a[2]==='z-')o.zoom=Math.max(0.5,(o.zoom||1)-0.1);
+        if(a[2]==='fit')o.fit=o.fit==='contain'?'cover':'contain';
+        hv.pic=o;commit('Saved Successfully');
+      });
+      pact.appendChild(b);
+    });
+    prow.appendChild(pact);box.appendChild(prow);
+    pv.addEventListener('change',function(){
+      var file=this.files[0];if(!file)return;
+      var r=new FileReader();r.onload=function(){
+        var o=hv.pic||{};o.src=r.result;o.show=true;o.x=o.x==null?50:o.x;o.y=o.y==null?0:o.y;o.zoom=o.zoom||1;o.fit=o.fit||'cover';
+        hv.pic=o;commit('Saved Successfully');
+      };r.readAsDataURL(file);
+    });
+  }
+  applyHero();
   load();setInterval(load,10000);load();setInterval(load,10000);
 })();
 </script></body></html>
