@@ -67,6 +67,12 @@
 #page-data .pd-card h2{font-size:32px;color:#0d2b45;margin:0 0 12px}
 #page-data .pd-card p{font-size:15px;color:#37546e;line-height:1.7;white-space:pre-wrap;margin:0 0 14px}
 #page-data .pd-card img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;display:block}
+#page-data .pg-pmeta{padding:8px 4px 2px;text-align:center}
+#page-data .pg-pname{font-size:14px;font-weight:700;color:#0d2b45;line-height:1.3}
+#page-data .pg-prole{font-size:12px;color:#5f7a90;margin-top:3px}
+.pg-pic-row{border:1px solid #d9e2ee;border-radius:9px;padding:10px;margin-top:10px;background:#f8fafc}
+.pg-pic-row label{display:block;font-size:12px;font-weight:bold;color:#0d2b45;margin-bottom:6px}
+.pg-pic-row input{width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:5px;margin-bottom:6px;box-sizing:border-box;font-size:13px}
 #page-data .pg-album{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .pg-admin-btn{border:0;border-radius:8px;background:linear-gradient(135deg,#6d28d9,#a78bfa);color:#fff;font-weight:bold;font-size:12px;padding:9px 14px;cursor:pointer}
 .pg-modal{position:fixed;inset:0;z-index:300;background:rgba(8,20,36,.7);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Arial,Helvetica,sans-serif}
@@ -87,7 +93,7 @@
 <div id="page-data"></div>
 <button class="pg-admin-btn" id="pgAdminBtn" type="button">Super Admin</button>
 <div class="pg-modal" id="pgLogin" style="display:none"><div class="card"><h3>Super Admin Login</h3><p>burn.unit.admin only</p><label>Username</label><input id="pgUser" type="text"><label>Password</label><input id="pgPass" type="password"><button id="pgLoginBtn" type="button">Login</button><div class="pg-err" id="pgErr"></div></div></div>
-<div class="pg-edit" id="pgEdit"><h3>Edit Page Data</h3><label>Heading</label><input id="pgHeading" type="text"><label>Detail / Text</label><textarea id="pgDetail"></textarea><label>Picture</label><div class="pg-act"><button id="pgAddPic" class="pg-pic-add" type="button">Pic Add</button><button id="pgChangePic" class="pg-pic-change" type="button">Pic Change</button><button id="pgDeletePic" class="pg-pic-delete" type="button">Pic Delete</button></div><input id="pgFile" type="file" accept="image/*" multiple style="display:none"><div class="pg-act"><button id="pgSave" class="pg-save" type="button">Save to Firebase</button><button id="pgClose" class="pg-close" type="button">Close</button></div><div class="pg-msg" id="pgMsg"></div></div>
+<div class="pg-edit" id="pgEdit"><h3>Edit Page Data</h3><label>Heading</label><input id="pgHeading" type="text"><label>Detail / Text</label><textarea id="pgDetail"></textarea><label>Picture</label><div class="pg-act"><button id="pgAddPic" class="pg-pic-add" type="button">Pic Add</button><button id="pgChangePic" class="pg-pic-change" type="button">Pic Change</button><button id="pgDeletePic" class="pg-pic-delete" type="button">Pic Delete</button></div><div id="pgPicEditors"></div><input id="pgFile" type="file" accept="image/*" multiple style="display:none"><div class="pg-act"><button id="pgSave" class="pg-save" type="button">Save to Firebase</button><button id="pgClose" class="pg-close" type="button">Close</button></div><div class="pg-msg" id="pgMsg"></div></div>
 <script>
 var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-default-rtdb.firebaseio.com',apiKey:'AIzaSyBnpYWLXrLdKNYd_ol88P-JA3zh-X1Zqdc',authDomain:'burn-unit-quetta.firebaseapp.com',storageBucket:'burn-unit-quetta.firebasestorage.app',messagingSenderId:'87647625049',appId:'1:87647625049:web:3c6669b540bf4c5b1f3648',measurementId:'G-3T130EYH7M'};
 (function(){
@@ -102,33 +108,64 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     var card=document.createElement('div');card.className='pd-card';
     if(current.heading){var h=document.createElement('h2');h.textContent=current.heading;card.appendChild(h)}
     if(current.detail){var p=document.createElement('p');p.textContent=current.detail;card.appendChild(p)}
-    if(pics.length){var album=document.createElement('div');album.className='pg-album';pics.forEach(function(src){var wrap=document.createElement('div');var i=document.createElement('img');i.src=src;i.alt=current.heading||'';wrap.appendChild(i);album.appendChild(wrap)});card.appendChild(album)}
+    if(pics.length){var album=document.createElement('div');album.className='pg-album';pics.forEach(function(p){var o=typeof p==='string'?{src:p}:p;var wrap=document.createElement('div');var i=document.createElement('img');i.src=o.src;i.alt=o.name||current.heading||'';i.style.objectFit=o.fit||'cover';i.style.objectPosition=(o.x==null?50:o.x)+'% '+(o.y==null?0:o.y)+'%';i.style.transform='scale('+(o.zoom||1)+')';wrap.appendChild(i);if(o.name||o.role){var m=document.createElement('div');m.className='pg-pmeta';if(o.name){var n=document.createElement('div');n.className='pg-pname';n.textContent=o.name;m.appendChild(n)}if(o.role){var r=document.createElement('div');r.className='pg-prole';r.textContent=o.role;m.appendChild(r)}wrap.appendChild(m)}album.appendChild(wrap)});card.appendChild(album)}
     box.appendChild(card);
   }
   function fill(){ $('pgHeading').value=current.heading||'';$('pgDetail').value=current.detail||''; }
-  function load(){get().then(function(v){if(v&&typeof v==='object'){current=v;render();fill()}})}
+  var firstLoad=true;
+  function load(){get().then(function(v){if(firstLoad){firstLoad=false;if(v&&typeof v==='object'){current=v;render();fill()}}else if(v&&typeof v==='object'){current=v;render()}})}
   $('pgLoginBtn').addEventListener('click',function(){
     var u=$('pgUser').value.trim(),p=$('pgPass').value.trim();
-    if(u===USER&&p===PASS){loggedIn=true;$('pgLogin').style.display='none';$('pgEdit').style.display='block';$('pgErr').textContent=''}
+    if(u===USER&&p===PASS){loggedIn=true;$('pgLogin').style.display='none';$('pgEdit').style.display='block';$('pgErr').textContent='';fill();renderEditors()}
     else{$('pgErr').textContent='Wrong Username or Password'}
   });
   $('pgAdminBtn').addEventListener('click',function(){if(!loggedIn){$('pgLogin').style.display='flex';$('pgUser').value='';$('pgPass').value='';$('pgErr').textContent=''}else{$('pgEdit').style.display=$('pgEdit').style.display==='none'?'block':'none'}});
   $('pgClose').addEventListener('click',function(){loggedIn=false;$('pgEdit').style.display='none'});
-  function commit(msg){put(current);render();$('pgMsg').textContent=msg;setTimeout(function(){$('pgMsg').textContent=''},2500)}
+  function norm(){
+    if(!Array.isArray(current.pics))current.pics=current.pic?[{src:current.pic,name:'',role:'',x:50,y:0,zoom:1,fit:'cover'}]:[];
+    else current.pics=current.pics.map(function(p){return typeof p==='string'?{src:p,name:'',role:'',x:50,y:0,zoom:1,fit:'cover'}:p});
+    delete current.pic;
+  }
+  function commit(msg){norm();put(current);render();renderEditors();$('pgMsg').textContent=msg;setTimeout(function(){$('pgMsg').textContent=''},2500)}
   $('pgSave').addEventListener('click',function(){
     current.heading=$('pgHeading').value.trim();current.detail=$('pgDetail').value.trim();
-    commit('Saved to Firebase');
+    commit('Saved Successfully');
   });
   var picMode='add';
-  function pics(){return Array.isArray(current.pics)?current.pics:(current.pic?[current.pic]:[])}
+  function pics(){norm();return current.pics}
+  function renderEditors(){
+    var box=$('pgPicEditors');if(!box)return;box.innerHTML='';norm();
+    current.pics.forEach(function(p,i){
+      var row=document.createElement('div');row.className='pg-pic-row';
+      var lab=document.createElement('label');lab.textContent='Picture '+(i+1);row.appendChild(lab);
+      ['name','role'].forEach(function(k){
+        var inp=document.createElement('input');inp.type='text';inp.placeholder=(k==='name'?'Name':'Designation');
+        inp.value=p[k]||'';inp.addEventListener('change',function(){p[k]=this.value.trim();commit('Saved Successfully')});
+        row.appendChild(inp);
+      });
+      var acts=document.createElement('div');acts.className='pg-act';
+      [['Up','y',-5],['Down','y',5],['Left','x',-5],['Right','x',5],['Zoom +','zoom',0.1],['Zoom -','zoom',-0.1]].forEach(function(a){
+        var b=document.createElement('button');b.type='button';b.textContent=a[0];
+        b.addEventListener('click',function(){
+          if(a[1]==='zoom')p.zoom=Math.max(0.5,Math.min(2.5,(p.zoom||1)+a[2]));
+          else p[a[1]]=Math.max(0,Math.min(100,(p[a[1]]==null?50:p[a[1]])+a[2]));
+          commit('Saved Successfully');
+        });
+        acts.appendChild(b);
+      });
+      var fb=document.createElement('button');fb.type='button';fb.textContent=(p.fit==='contain'?'Fill':'Fit');
+      fb.addEventListener('click',function(){p.fit=p.fit==='contain'?'cover':'contain';commit('Saved Successfully')});
+      acts.appendChild(fb);row.appendChild(acts);box.appendChild(row);
+    });
+  }
   $('pgAddPic').addEventListener('click',function(){picMode='add';$('pgFile').value='';$('pgFile').click()});
   $('pgChangePic').addEventListener('click',function(){picMode='change';$('pgFile').value='';$('pgFile').click()});
-  $('pgDeletePic').addEventListener('click',function(){current.pics=[];current.pic='';$('pgFile').value='';commit('Pic deleted')});
+  $('pgDeletePic').addEventListener('click',function(){current.pics=[];$('pgFile').value='';commit('Pic deleted')});
   $('pgFile').addEventListener('change',function(){
     var files=[].slice.call(this.files);if(!files.length)return;
     var out=[],done=0;
-    files.forEach(function(f){var r=new FileReader();r.onload=function(){out.push(r.result);if(++done===files.length){current.pics=picMode==='change'?out:pics().concat(out);current.pic='';commit(picMode==='change'?'Pics changed and saved':'Pics added and saved')}};r.readAsDataURL(f)});
+    files.forEach(function(f){var r=new FileReader();r.onload=function(){out.push({src:r.result,name:'',role:'',x:50,y:0,zoom:1,fit:'cover'});if(++done===files.length){current.pics=picMode==='change'?out:pics().concat(out);commit(picMode==='change'?'Pics changed and saved':'Pics added and saved')}};r.readAsDataURL(f)});
   });
-  load();setInterval(load,10000);
+  load();setInterval(load,10000);load();setInterval(load,10000);
 })();
 </script></body></html>
