@@ -488,7 +488,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
   function openDetail(cat){currentCat=cat;document.getElementById('fig-detail').style.display='block';renderDetail();document.getElementById('fig-detail').scrollIntoView({behavior:'smooth',block:'start'})}
   document.addEventListener('click',function(e){
     var c=e.target.closest('.cat-link');if(c){openDetail(c.dataset.cat);return}
-    var y=e.target.closest('.tab-btn');if(y){document.getElementById('fig-detail').style.display='none'}
+    var y=e.target.closest('.tab-btn');if(y){var map={tab1:'patients',tab2:'surgeries',tab3:'dressing',tab4:'bomb',tab5:'homeGas',tab6:'petrol',tab7:'other',tab8:'mortality'};openDetail(map[y.dataset.tab]||'patients')}
   });
   document.getElementById('fig-export').addEventListener('click',function(){
     var rows=[['Category'].concat(YEARS).concat(['Grand Total'])];
