@@ -188,6 +188,7 @@ footer { background:linear-gradient(90deg,#12263f,#1e3a5f); color:#cbd5e1; text-
         <table><thead><tr><th>Category</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th><th>2027</th><th>Grand Total</th></tr></thead>
         <tbody><tr><td class="cat-link" data-cat="mortality">MORTALITY</td><td data-y="2022" data-k="mortality">—</td><td data-y="2023" data-k="mortality">—</td><td data-y="2024" data-k="mortality">—</td><td data-y="2025" data-k="mortality">—</td><td data-y="2026" data-k="mortality">—</td><td data-y="2027" data-k="mortality">—</td><td data-total="mortality">—</td></tr></tbody></table>
       </div>
+    <section id="fig-detail"><div class="fd-box"><h3 id="fd-title">Detail</h3><div id="fig-years"></div><div id="fig-table-wrap"></div><div id="fig-tools"><button id="fig-export" type="button">Export Excel</button><button id="fig-print" type="button">Print</button><button id="fig-save" type="button">Save Data</button></div><div id="fig-msg"></div></div></section>
     <aside class="panel chart">
       <h3>Donut Pie Chart</h3>
       <div class="donut"><div class="hole">248<span>Patients Total</span></div></div>
@@ -204,7 +205,7 @@ footer { background:linear-gradient(90deg,#12263f,#1e3a5f); color:#cbd5e1; text-
     <a class="jobs-btn" href="jobs.html">Go to Jobs Page</a>
     <button class="export-btn" type="button">Export Report</button>
   </div>
-<section id="fig-detail"><div class="fd-box"><h3 id="fd-title">Detail</h3><div id="fig-years"></div><div id="fig-table-wrap"></div><div id="fig-tools"><button id="fig-export" type="button">Export Excel</button><button id="fig-print" type="button">Print</button><button id="fig-save" type="button">Save Data</button></div><div id="fig-msg"></div></div></section>
+
 </main>
 
 <footer>Hand-coded with HTML5 &bull; CSS3 &bull; JavaScript</footer>
@@ -502,7 +503,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     btns.forEach(function(x){x.classList.remove('sel')});btn.classList.add('sel');
     var cat=btn.dataset.slicer;currentCat=cat;currentYear=2027;
     document.getElementById('fig-detail').style.display='block';renderDetail();
-    document.getElementById('fig-detail').scrollIntoView({behavior:'smooth',block:'start'});
+    
   })});
 })();
   document.getElementById('fig-export').addEventListener('click',function(){
