@@ -175,8 +175,8 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     box.appendChild(card);
   }
   function fill(){ $('pgHeading').value=current.heading||'';$('pgDetail').value=current.detail||'';fillHero() }
-  var firstLoad=true;
-  function load(){get().then(function(v){if(firstLoad){firstLoad=false;if(v&&typeof v==='object'){current=v;render();fill();applyHero()}}else if(v&&typeof v==='object'){current=v;render();applyHero()}})}
+  var firstLoad=true,pollPaused=false;
+  function load(){if(pollPaused)return;get().then(function(v){if(firstLoad){firstLoad=false;if(v&&typeof v==='object'){current=v;render();fill();applyHero()}}else if(v&&typeof v==='object'){current=v;render();applyHero()}})}
   $('pgLoginBtn').addEventListener('click',function(){
     var u=$('pgUser').value.trim(),p=$('pgPass').value.trim();
     if(u===USER&&p===PASS){loggedIn=true;$('pgLogin').style.display='none';$('pgEdit').style.display='block';$('pgErr').textContent='';fill();renderEditors();var pt=document.getElementById('heroPicTools');if(pt)pt.classList.add('on')}
@@ -189,7 +189,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     else current.pics=current.pics.map(function(p){return typeof p==='string'?{src:p,name:'',role:'',x:50,y:0,zoom:1,fit:'cover'}:p});
     delete current.pic;
   }
-  function commit(msg){norm();put(current);render();renderEditors();applyHero();$('pgMsg').textContent=msg;setTimeout(function(){$('pgMsg').textContent=''},2500)}
+  function commit(msg){norm();pollPaused=true;render();renderEditors();applyHero();$('pgMsg').textContent=msg;setTimeout(function(){$('pgMsg').textContent=''},2500);put(current).then(function(){pollPaused=false}).catch(function(){pollPaused=false})}
   $('pgSave').addEventListener('click',function(){
     current.heading=$('pgHeading').value.trim();current.detail=$('pgDetail').value.trim();
     commit('Saved Successfully');
