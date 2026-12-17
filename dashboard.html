@@ -436,7 +436,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
 })();
 </script><script>
 (function(){
-  var CATS=[["bomb","BOMB BLAST"],["homeGas","HOME GAS BLAST"],["petrol","PETROL BLAST"],["other","OTHER ACCIDENTAL"],["mortality","MORTALITY"]],AGES=[["neo","Neonate (0-28 Days)"],["baby","Baby / Infant (1 Month - 1 Year)"],["toddler","Toddler (1-5 Years)"],["child","Child (6-12 Years)"],["teen","Teenager (13-18 Years)"],["adult","Adult (19-40 Years)"],["middle","Middle Age (41-60 Years)"],["old","Old Age (60+ Years)"]],YEARS=[2022,2023,2024,2025,2026,2027],MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var CATS=[["patients","Yearly Total Patients"],["surgeries","Surgeries Yearly"],["dressing","Total Dressing Yearly"],["bomb","BOMB BLAST"],["homeGas","HOME GAS BLAST"],["petrol","PETROL BLAST"],["other","OTHER ACCIDENTAL"],["mortality","MORTALITY"]],AGES=[["neo","Neonate (0-28 Days)"],["baby","Baby / Infant (1 Month - 1 Year)"],["toddler","Toddler (1-5 Years)"],["child","Child (6-12 Years)"],["teen","Teenager (13-18 Years)"],["adult","Adult (19-40 Years)"],["middle","Middle Age (41-60 Years)"],["old","Old Age (60+ Years)"]],YEARS=[2022,2023,2024,2025,2026,2027],MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   var KEY='burn_unit_records/dashboard',FB='https://burn-unit-quetta-default-rtdb.firebaseio.com';
   var D={yearly:{},details:{}},currentCat='patients',currentYear=2027;
   function get(){return fetch(FB+'/'+KEY+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
