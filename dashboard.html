@@ -34,7 +34,29 @@ body { margin:0; font-family:Arial, Helvetica, sans-serif; color:#1f2d3d; backgr
 .tab-btn[data-tab=tab1] { background:linear-gradient(135deg,#1d4ed8,#60a5fa); }
 .tab-btn[data-tab=tab2] { background:linear-gradient(135deg,#15803d,#4ade80); }
 .tab-btn[data-tab=tab3] { background:linear-gradient(135deg,#c2410c,#fb923c); }
+.tab-btn[data-tab=tab4] { background:linear-gradient(135deg,#b91c1c,#f87171); }
+.tab-btn[data-tab=tab5] { background:linear-gradient(135deg,#6d28d9,#a78bfa); }
+.tab-btn[data-tab=tab6] { background:linear-gradient(135deg,#be185d,#f472b6); }
+.tab-btn[data-tab=tab7] { background:linear-gradient(135deg,#0f766e,#2dd4bf); }
+.tab-btn[data-tab=tab8] { background:linear-gradient(135deg,#1f2937,#4b5563); }
 .tab-btn.active { outline:3px solid rgba(255,255,255,.75); outline-offset:2px; }
+.cat-link{cursor:pointer;color:#0f4c75;text-decoration:underline;text-underline-offset:2px}
+#fig-detail{display:none;max-width:1280px;margin:22px auto;padding:0 18px;font-family:Arial,Helvetica,sans-serif}
+#fig-detail .fd-box{background:#fff;border:1px solid #d9e2ee;border-radius:12px;padding:18px;box-shadow:0 6px 16px rgba(15,42,66,.08)}
+#fig-detail h3{margin:0 0 12px;color:#0d2b45}
+#fig-years{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+#fig-years button{border:0;border-radius:999px;padding:8px 14px;font-weight:bold;cursor:pointer;background:#e2e8f0;color:#0d2b45}
+#fig-years button.active{background:#0f4c75;color:#fff}
+#fig-table{width:100%;border-collapse:collapse;font-size:11px}
+#fig-table th,#fig-table td{border:1px solid #d9e2ee;padding:6px;text-align:center}
+#fig-table th{background:#0f4c75;color:#fff}
+#fig-table td:first-child{text-align:left;font-weight:bold;background:#f8fafc}
+#fig-table .ed[contenteditable=true]{background:#fffbeb;outline:1px dashed #d97706}
+#fig-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#fig-tools button{border:0;border-radius:7px;padding:9px 14px;font-weight:bold;cursor:pointer;color:#fff}
+#fig-export{background:#16a34a}#fig-print{background:#2563eb}#fig-save{background:#7c3aed;display:none}
+#fig-msg{color:#16a34a;font-weight:bold;font-size:13px;min-height:18px;margin-top:8px}
+@media(max-width:700px){#fig-table{font-size:9px}#fig-table th,#fig-table td{padding:3px}}
 .tab-content { display:none; }
 .tab-content.active { display:block; animation:tabFade .45s ease both; }
 @keyframes tabFade { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
@@ -111,30 +133,55 @@ footer { background:linear-gradient(90deg,#12263f,#1e3a5f); color:#cbd5e1; text-
         <button class="tab-btn active" data-tab="tab1">📋 Yearly Total Patients</button>
         <button class="tab-btn" data-tab="tab2">⚕ Surgeries Yearly</button>
         <button class="tab-btn" data-tab="tab3">✂ Total Dressing Yearly</button>
+        <button class="tab-btn" data-tab="tab4">💣 BOMB BLAST</button>
+        <button class="tab-btn" data-tab="tab5">🔥 HOME GAS BLAST</button>
+        <button class="tab-btn" data-tab="tab6">⛽ PETROL BLAST</button>
+        <button class="tab-btn" data-tab="tab7">⚠ OTHER ACCIDENTAL</button>
+        <button class="tab-btn" data-tab="tab8">⚫ MORTALITY</button>
       </div>
 
       <div class="tab-content active" id="tab1">
         <table>
           <thead><tr><th>Category</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th><th>2027</th><th>Grand Total</th></tr></thead>
-          <tbody><tr><td>Total Patients</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody>
+          <tbody><tr><td class="cat-link" data-cat="patients">Total Patients</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody>
         </table>
       </div>
 
       <div class="tab-content" id="tab2">
         <table>
           <thead><tr><th>Category</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th></tr></thead>
-          <tbody><tr><td>Surgeries</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody>
+          <tbody><tr><td class="cat-link" data-cat="surgeries">Surgeries</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody>
         </table>
       </div>
 
       <div class="tab-content" id="tab3">
         <table>
           <thead><tr><th>Category</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th></tr></thead>
-          <tbody><tr><td>Total Dressing</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody>
+          <tbody><tr><td class="cat-link" data-cat="dressing">Total Dressing</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody>
         </table>
       </div>
     </section>
 
+      <div class="tab-content" id="tab4">
+        <table><thead><tr><th>Category</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th><th>2027</th><th>Grand Total</th></tr></thead>
+        <tbody><tr><td class="cat-link" data-cat="bomb">BOMB BLAST</td><td data-y="2022" data-k="bomb">—</td><td data-y="2023" data-k="bomb">—</td><td data-y="2024" data-k="bomb">—</td><td data-y="2025" data-k="bomb">—</td><td data-y="2026" data-k="bomb">—</td><td data-y="2027" data-k="bomb">—</td><td data-total="bomb">—</td></tr></tbody></table>
+      </div>
+      <div class="tab-content" id="tab5">
+        <table><thead><tr><th>Category</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th><th>2027</th><th>Grand Total</th></tr></thead>
+        <tbody><tr><td class="cat-link" data-cat="homeGas">HOME GAS BLAST</td><td data-y="2022" data-k="homeGas">—</td><td data-y="2023" data-k="homeGas">—</td><td data-y="2024" data-k="homeGas">—</td><td data-y="2025" data-k="homeGas">—</td><td data-y="2026" data-k="homeGas">—</td><td data-y="2027" data-k="homeGas">—</td><td data-total="homeGas">—</td></tr></tbody></table>
+      </div>
+      <div class="tab-content" id="tab6">
+        <table><thead><tr><th>Category</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th><th>2027</th><th>Grand Total</th></tr></thead>
+        <tbody><tr><td class="cat-link" data-cat="petrol">PETROL BLAST</td><td data-y="2022" data-k="petrol">—</td><td data-y="2023" data-k="petrol">—</td><td data-y="2024" data-k="petrol">—</td><td data-y="2025" data-k="petrol">—</td><td data-y="2026" data-k="petrol">—</td><td data-y="2027" data-k="petrol">—</td><td data-total="petrol">—</td></tr></tbody></table>
+      </div>
+      <div class="tab-content" id="tab7">
+        <table><thead><tr><th>Category</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th><th>2027</th><th>Grand Total</th></tr></thead>
+        <tbody><tr><td class="cat-link" data-cat="other">OTHER ACCIDENTAL</td><td data-y="2022" data-k="other">—</td><td data-y="2023" data-k="other">—</td><td data-y="2024" data-k="other">—</td><td data-y="2025" data-k="other">—</td><td data-y="2026" data-k="other">—</td><td data-y="2027" data-k="other">—</td><td data-total="other">—</td></tr></tbody></table>
+      </div>
+      <div class="tab-content" id="tab8">
+        <table><thead><tr><th>Category</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th><th>2027</th><th>Grand Total</th></tr></thead>
+        <tbody><tr><td class="cat-link" data-cat="mortality">MORTALITY</td><td data-y="2022" data-k="mortality">—</td><td data-y="2023" data-k="mortality">—</td><td data-y="2024" data-k="mortality">—</td><td data-y="2025" data-k="mortality">—</td><td data-y="2026" data-k="mortality">—</td><td data-y="2027" data-k="mortality">—</td><td data-total="mortality">—</td></tr></tbody></table>
+      </div>
     <aside class="panel chart">
       <h3>Donut Pie Chart</h3>
       <div class="donut"><div class="hole">248<span>Patients Total</span></div></div>
@@ -151,6 +198,7 @@ footer { background:linear-gradient(90deg,#12263f,#1e3a5f); color:#cbd5e1; text-
     <a class="jobs-btn" href="jobs.html">Go to Jobs Page</a>
     <button class="export-btn" type="button">Export Report</button>
   </div>
+<section id="fig-detail"><div class="fd-box"><h3 id="fd-title">Detail</h3><div id="fig-years"></div><div id="fig-table-wrap"></div><div id="fig-tools"><button id="fig-export" type="button">Export Excel</button><button id="fig-print" type="button">Print</button><button id="fig-save" type="button">Save Data</button></div><div id="fig-msg"></div></div></section>
 </main>
 
 <footer>Hand-coded with HTML5 &bull; CSS3 &bull; JavaScript</footer>
@@ -332,7 +380,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
   }
   function load(){get().then(function(v){if(v&&typeof v==='object'){data.staff=Array.isArray(v.staff)?v.staff:DEF.staff;data.activities=Array.isArray(v.activities)?v.activities:[];render();renderAdmin()}})}
   function isAdmin(){
-    var p=document.getElementById('pgEdit'),s=document.getElementById('saEdit');
+    var p=document.getElementById('pgEdit'),s=document.getElementById('saPanel');
     return (p&&getComputedStyle(p).display!=='none')||(s&&getComputedStyle(s).display!=='none');
   }
   function msg(t){var m=document.getElementById('slidesMsg');m.textContent=t;setTimeout(function(){m.textContent=''},2500)}
@@ -385,6 +433,75 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
   var btn=document.getElementById('slidesAdminBtn'),panel=document.getElementById('slidesPanel');
   if(btn)btn.addEventListener('click',function(){var open=getComputedStyle(panel).display==='none';panel.style.display=open?'block':'none';if(open)renderAdmin()});
   render();load();setInterval(function(){renderAdmin()},2000);
+})();
+</script><script>
+(function(){
+  var CATS=[["bomb","BOMB BLAST"],["homeGas","HOME GAS BLAST"],["petrol","PETROL BLAST"],["other","OTHER ACCIDENTAL"],["mortality","MORTALITY"]],AGES=[["neo","Neonate (0-28 Days)"],["baby","Baby / Infant (1 Month - 1 Year)"],["toddler","Toddler (1-5 Years)"],["child","Child (6-12 Years)"],["teen","Teenager (13-18 Years)"],["adult","Adult (19-40 Years)"],["middle","Middle Age (41-60 Years)"],["old","Old Age (60+ Years)"]],YEARS=[2022,2023,2024,2025,2026,2027],MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var KEY='burn_unit_records/dashboard',FB='https://burn-unit-quetta-default-rtdb.firebaseio.com';
+  var D={yearly:{},details:{}},currentCat='patients',currentYear=2027;
+  function get(){return fetch(FB+'/'+KEY+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
+  function put(o){return fetch(FB+'/'+KEY+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).catch(function(){})}
+  function isAdmin(){var s=document.getElementById('saPanel');return !!(s&&getComputedStyle(s).display!=='none')}
+  function num(v){return (v===null||v===undefined||v==='')?'—':String(v)}
+  function val(v){var n=Number(v);return isNaN(n)?0:n}
+  function detail(category,year){if(!D.details[category])D.details[category]={};if(!D.details[category][year])D.details[category][year]={};return D.details[category][year]}
+  function renderYearly(){
+    document.querySelectorAll('.tab-content tbody tr').forEach(function(tr){
+      var c=tr.querySelector('td.cat-link');if(!c)return;
+      var k=c.dataset.cat;
+      [].slice.call(tr.querySelectorAll('td[data-y]')).forEach(function(td){td.textContent=num((D.yearly[k]||{})[td.dataset.y])});
+      var tot=YEARS.reduce(function(s,y){return s+val((D.yearly[k]||{})[y])},0),el=tr.querySelector('td[data-total]');
+      if(el)el.textContent=tot?String(tot):'—';
+    });
+  }
+  function yearsBar(){
+    var box=document.getElementById('fig-years');box.innerHTML='';
+    YEARS.forEach(function(y){var b=document.createElement('button');b.type='button';b.textContent=y;b.className=y===currentYear?'active':'';b.addEventListener('click',function(){currentYear=y;renderDetail()});box.appendChild(b)});
+  }
+  function renderDetail(){
+    document.getElementById('fd-title').textContent=(CATS.find(function(c){return c[0]===currentCat})||[,'Detail'])[1]+' — '+currentYear;
+    yearsBar();
+    var dt=detail(currentCat,currentYear),html='<table id="fig-table"><thead><tr><th>Month</th>'+AGES.map(function(a){return '<th>'+a[1]+'</th>'}).join('')+'<th>Total</th></tr></thead><tbody>';
+    MONTHS.forEach(function(m){
+      var row=dt[m]||{},sum=0;
+      html+='<tr><td>'+m+'</td>'+AGES.map(function(a){var v=num(row[a[0]]);sum+=val(row[a[0]]);return '<td class="fig-cell" data-m="'+m+'" data-a="'+a[0]+'">'+v+'</td>'}).join('')+'<td class="month-total">'+sum+'</td></tr>';
+    });
+    var gsum=0;
+    AGES.forEach(function(a){var s=MONTHS.reduce(function(z,m){return z+val((dt[m]||{})[a[0]])},0);gsum+=s});
+    html+='<tr><td>Year Total</td>'+AGES.map(function(a){var s=MONTHS.reduce(function(z,m){return z+val((dt[m]||{})[a[0]])},0);return '<td class="age-total">'+s+'</td>'}).join('')+'<td class="grand-total">'+gsum+'</td></tr>';
+    html+='</tbody></table>';
+    document.getElementById('fig-table-wrap').innerHTML=html;
+    bindEdit();
+  }
+  function bindEdit(){
+    document.querySelectorAll('#fig-table .fig-cell').forEach(function(td){td.className=isAdmin()?'fig-cell ed':'fig-cell';td.contentEditable=isAdmin()?'true':'false'});
+    document.getElementById('fig-save').style.display=isAdmin()?'inline-block':'none';
+  }
+  function collect(){
+    document.querySelectorAll('.tab-content tbody tr').forEach(function(tr){
+      var c=tr.querySelector('td.cat-link');if(!c)return;var k=c.dataset.cat;D.yearly[k]={};
+      tr.querySelectorAll('td[data-y]').forEach(function(td){D.yearly[k][td.dataset.y]=td.textContent.trim()==='—'?'':td.textContent.trim()});
+    });
+    var dt=detail(currentCat,currentYear);
+    document.querySelectorAll('#fig-table .fig-cell').forEach(function(td){var m=td.dataset.m,a=td.dataset.a,v=td.textContent.trim();if(!dt[m])dt[m]={};dt[m][a]=v==='—'?'':v});
+  }
+  function openDetail(cat){currentCat=cat;document.getElementById('fig-detail').style.display='block';renderDetail();document.getElementById('fig-detail').scrollIntoView({behavior:'smooth',block:'start'})}
+  document.addEventListener('click',function(e){
+    var c=e.target.closest('.cat-link');if(c){openDetail(c.dataset.cat);return}
+    var y=e.target.closest('.tab-btn');if(y){document.getElementById('fig-detail').style.display='none'}
+  });
+  document.getElementById('fig-export').addEventListener('click',function(){
+    var rows=[['Category'].concat(YEARS).concat(['Grand Total'])];
+    document.querySelectorAll('.tab-content tbody tr').forEach(function(tr){var c=tr.querySelector('td.cat-link');if(!c)return;rows.push([c.textContent].concat([].slice.call(tr.querySelectorAll('td[data-y]')).map(function(td){return td.textContent})).concat([tr.querySelector('td[data-total]').textContent]))});
+    var csv=rows.map(function(r){return r.join(',')}).join('\n');
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='burn_unit_figures.csv';a.click();URL.revokeObjectURL(a.href);
+  });
+  document.getElementById('fig-print').addEventListener('click',function(){window.print()});
+  document.getElementById('fig-save').addEventListener('click',function(){
+    collect();put(D);renderYearly();renderDetail();var m=document.getElementById('fig-msg');m.textContent='Saved Successfully';setTimeout(function(){m.textContent=''},2500);
+  });
+  get().then(function(v){if(v&&typeof v==='object'){D.yearly=v.yearly||{};D.details=v.details||{};renderYearly();renderDetail()}});
+  renderYearly();renderDetail();setInterval(function(){bindEdit()},1500);
 })();
 </script></body>
 </html>
