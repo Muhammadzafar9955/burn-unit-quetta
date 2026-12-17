@@ -57,6 +57,10 @@ body { margin:0; font-family:Arial, Helvetica, sans-serif; color:#1f2d3d; backgr
 #fig-tools button{border:0;border-radius:7px;padding:9px 14px;font-weight:bold;cursor:pointer;color:#fff}
 #fig-export{background:#16a34a}#fig-print{background:#2563eb}#fig-save{background:#7c3aed;display:none}
 #fig-msg{color:#16a34a;font-weight:bold;font-size:13px;min-height:18px;margin-top:8px}
+.slicer{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.slicer button{border:2px solid rgba(255,255,255,.35);border-radius:9px;padding:11px 15px;font-size:13px;font-weight:bold;color:#fff;cursor:pointer;box-shadow:0 4px 10px rgba(15,23,42,.16);opacity:.55;transition:opacity .2s,transform .2s}
+.slicer button.sel{opacity:1;transform:translateY(-2px);box-shadow:0 7px 18px rgba(15,23,42,.3)}
+.slicer .sl-bomb{background:#dc2626}.slicer .sl-gas{background:#7c3aed}.slicer .sl-petrol{background:#db2777}.slicer .sl-other{background:#0d9488}.slicer .sl-mortality{background:#1f2937}
 @media(max-width:700px){#fig-table{font-size:9px}#fig-table th,#fig-table td{padding:3px}}
 .tab-content { display:none; }
 .tab-content.active { display:block; animation:tabFade .45s ease both; }
@@ -134,12 +138,13 @@ footer { background:linear-gradient(90deg,#12263f,#1e3a5f); color:#cbd5e1; text-
         <button class="tab-btn active" data-tab="tab1">📋 Yearly Total Patients</button>
         <button class="tab-btn" data-tab="tab2">⚕ Surgeries Yearly</button>
         <button class="tab-btn" data-tab="tab3">✂ Total Dressing Yearly</button>
-        <button class="tab-btn" data-tab="tab4">💣 BOMB BLAST</button>
-        <button class="tab-btn" data-tab="tab5">🔥 HOME GAS BLAST</button>
-        <button class="tab-btn" data-tab="tab6">⛽ PETROL BLAST</button>
-        <button class="tab-btn" data-tab="tab7">⚠ OTHER ACCIDENTAL</button>
-        <button class="tab-btn" data-tab="tab8">⚫ MORTALITY</button>
-      </div>
+<div class="slicer" id="figSlicer">
+  <button class="sl-bomb" data-slicer="bomb" type="button">💣 BOMB BLAST</button>
+  <button class="sl-gas" data-slicer="homeGas" type="button">🔥 HOME GAS BLAST</button>
+  <button class="sl-petrol" data-slicer="petrol" type="button">⛽ PETROL BLAST</button>
+  <button class="sl-other" data-slicer="other" type="button">⚠ OTHER ACCIDENTAL</button>
+  <button class="sl-mortality" data-slicer="mortality" type="button">⚫ MORTALITY</button>
+</div>      </div>
 
       <div class="tab-content active" id="tab1">
         <table>
@@ -437,7 +442,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
 })();
 </script><script>
 (function(){
-  var CATS=[["patients","Yearly Total Patients"],["surgeries","Surgeries Yearly"],["dressing","Total Dressing Yearly"],["bomb","BOMB BLAST"],["homeGas","HOME GAS BLAST"],["petrol","PETROL BLAST"],["other","OTHER ACCIDENTAL"],["mortality","MORTALITY"]],AGES=[["neo","Neonate (0-28 Days)"],["baby","Baby / Infant (1 Month - 1 Year)"],["toddler","Toddler (1-5 Years)"],["child","Child (6-12 Years)"],["teen","Teenager (13-18 Years)"],["adult","Adult (19-40 Years)"],["middle","Middle Age (41-60 Years)"],["old","Old Age (60+ Years)"]],YEARS=[2022,2023,2024,2025,2026,2027],MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var CATS=[["patients","Yearly Total Patients"],["surgeries","Surgeries Yearly"],["dressing","Total Dressing Yearly"],["bomb","Bomb Blast"],["homeGas","Home Gas Blast"],["petrol","Petrol Blast"],["other","Other Accidental"],["mortality","Mortality"]],AGES=[["neo","Neonate (0-28 Days)"],["baby","Baby / Infant (1 Month - 1 Year)"],["toddler","Toddler (1-5 Years)"],["child","Child (6-12 Years)"],["teen","Teenager (13-18 Years)"],["adult","Adult (19-40 Years)"],["middle","Middle Age (41-60 Years)"],["old","Old Age (60+ Years)"]],YEARS=[2022,2023,2024,2025,2026,2027],MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   var KEY='burn_unit_records/dashboard',FB='https://burn-unit-quetta-default-rtdb.firebaseio.com';
   var D={yearly:{},details:{}},currentCat='patients',currentYear=2027;
   function get(){return fetch(FB+'/'+KEY+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
@@ -460,7 +465,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     YEARS.forEach(function(y){var b=document.createElement('button');b.type='button';b.textContent=y;b.className=y===currentYear?'active':'';b.addEventListener('click',function(){currentYear=y;renderDetail()});box.appendChild(b)});
   }
   function renderDetail(){
-    document.getElementById('fd-title').textContent=(CATS.find(function(c){return c[0]===currentCat})||[,'Detail'])[1]+' — '+currentYear;
+    document.getElementById('fd-title').textContent=(CATS.find(function(c){return c[0]===currentCat})||[,'Detail'])[1]+' — Monthly Breakdown — '+currentYear;
     yearsBar();
     var dt=detail(currentCat,currentYear),html='<table id="fig-table"><thead><tr><th>Month</th>'+AGES.map(function(a){return '<th>'+a[1]+'</th>'}).join('')+'<th>Total</th></tr></thead><tbody>';
     MONTHS.forEach(function(m){
@@ -491,6 +496,15 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     var c=e.target.closest('.cat-link');if(c){openDetail(c.dataset.cat);return}
     var y=e.target.closest('.tab-btn');if(y){var map={tab1:'patients',tab2:'surgeries',tab3:'dressing',tab4:'bomb',tab5:'homeGas',tab6:'petrol',tab7:'other',tab8:'mortality'};openDetail(map[y.dataset.tab]||'patients')}
   });
+(function(){
+  var box=document.getElementById('figSlicer'),btns=box?box.querySelectorAll('button'):[];
+  btns.forEach(function(btn){btn.addEventListener('click',function(){
+    btns.forEach(function(x){x.classList.remove('sel')});btn.classList.add('sel');
+    var cat=btn.dataset.slicer;currentCat=cat;currentYear=2027;
+    document.getElementById('fig-detail').style.display='block';renderDetail();
+    document.getElementById('fig-detail').scrollIntoView({behavior:'smooth',block:'start'});
+  })});
+})();
   document.getElementById('fig-export').addEventListener('click',function(){
     var rows=[['Category'].concat(YEARS).concat(['Grand Total'])];
     document.querySelectorAll('.tab-content tbody tr').forEach(function(tr){var c=tr.querySelector('td.cat-link');if(!c)return;rows.push([c.textContent].concat([].slice.call(tr.querySelectorAll('td[data-y]')).map(function(td){return td.textContent})).concat([tr.querySelector('td[data-total]').textContent]))});
