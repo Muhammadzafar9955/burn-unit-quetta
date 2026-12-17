@@ -116,7 +116,8 @@
 #page-data .pd-card{background:#fff;border:1px solid #d9e2ee;border-radius:14px;padding:22px;box-shadow:0 6px 16px rgba(15,42,66,.08);text-align:center}
 #page-data .pd-card h2{font-size:32px;color:#0d2b45;margin:0 0 12px}
 #page-data .pd-card p{font-size:15px;color:#37546e;line-height:1.7;white-space:pre-wrap;margin:0 0 14px}
-#page-data .pd-card img{max-width:100%;height:auto;border-radius:10px;display:block;margin:0 auto}
+#page-data .pd-card img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;display:block}
+#page-data .pg-album{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .pg-admin-btn{border:0;border-radius:8px;background:linear-gradient(135deg,#6d28d9,#a78bfa);color:#fff;font-weight:bold;font-size:12px;padding:9px 14px;cursor:pointer}
 .pg-modal{position:fixed;inset:0;z-index:300;background:rgba(8,20,36,.7);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Arial,Helvetica,sans-serif}
 .pg-modal .card{width:min(400px,100%);background:#fff;border-radius:14px;padding:24px}
@@ -136,7 +137,7 @@
 <div id="page-data"></div>
 <button class="pg-admin-btn" id="pgAdminBtn" type="button">Super Admin</button>
 <div class="pg-modal" id="pgLogin" style="display:none"><div class="card"><h3>Super Admin Login</h3><p>burn.unit.admin only</p><label>Username</label><input id="pgUser" type="text"><label>Password</label><input id="pgPass" type="password"><button id="pgLoginBtn" type="button">Login</button><div class="pg-err" id="pgErr"></div></div></div>
-<div class="pg-edit" id="pgEdit"><h3>Edit Page Data</h3><label>Heading</label><input id="pgHeading" type="text"><label>Detail / Text</label><textarea id="pgDetail"></textarea><label>Picture</label><div class="pg-act"><button id="pgAddPic" class="pg-pic-add" type="button">Pic Add</button><button id="pgChangePic" class="pg-pic-change" type="button">Pic Change</button><button id="pgDeletePic" class="pg-pic-delete" type="button">Pic Delete</button></div><input id="pgFile" type="file" accept="image/*" style="display:none"><div class="pg-act"><button id="pgSave" class="pg-save" type="button">Save to Firebase</button><button id="pgClose" class="pg-close" type="button">Close</button></div><div class="pg-msg" id="pgMsg"></div></div>
+<div class="pg-edit" id="pgEdit"><h3>Edit Page Data</h3><label>Heading</label><input id="pgHeading" type="text"><label>Detail / Text</label><textarea id="pgDetail"></textarea><label>Picture</label><div class="pg-act"><button id="pgAddPic" class="pg-pic-add" type="button">Pic Add</button><button id="pgChangePic" class="pg-pic-change" type="button">Pic Change</button><button id="pgDeletePic" class="pg-pic-delete" type="button">Pic Delete</button></div><input id="pgFile" type="file" accept="image/*" multiple style="display:none"><div class="pg-act"><button id="pgSave" class="pg-save" type="button">Save to Firebase</button><button id="pgClose" class="pg-close" type="button">Close</button></div><div class="pg-msg" id="pgMsg"></div></div>
 <script>
 var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-default-rtdb.firebaseio.com',apiKey:'AIzaSyBnpYWLXrLdKNYd_ol88P-JA3zh-X1Zqdc',authDomain:'burn-unit-quetta.firebaseapp.com',storageBucket:'burn-unit-quetta.firebasestorage.app',messagingSenderId:'87647625049',appId:'1:87647625049:web:3c6669b540bf4c5b1f3648',measurementId:'G-3T130EYH7M'};
 (function(){
@@ -146,11 +147,12 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
   function put(o){return fetch(FBCFG.databaseURL+'/'+PATH+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).catch(function(){})}
   function render(){
     var box=$('page-data');box.innerHTML='';
-    if(!current.heading&&!current.detail&&!current.pic)return;
+    var pics=Array.isArray(current.pics)?current.pics:(current.pic?[current.pic]:[]);
+    if(!current.heading&&!current.detail&&!pics.length)return;
     var card=document.createElement('div');card.className='pd-card';
     if(current.heading){var h=document.createElement('h2');h.textContent=current.heading;card.appendChild(h)}
     if(current.detail){var p=document.createElement('p');p.textContent=current.detail;card.appendChild(p)}
-    if(current.pic){var i=document.createElement('img');i.src=current.pic;i.alt=current.heading||'';card.appendChild(i)}
+    if(pics.length){var album=document.createElement('div');album.className='pg-album';pics.forEach(function(src){var wrap=document.createElement('div');var i=document.createElement('img');i.src=src;i.alt=current.heading||'';wrap.appendChild(i);album.appendChild(wrap)});card.appendChild(album)}
     box.appendChild(card);
   }
   function fill(){ $('pgHeading').value=current.heading||'';$('pgDetail').value=current.detail||''; }
@@ -168,14 +170,14 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     commit('Saved to Firebase');
   });
   var picMode='add';
+  function pics(){return Array.isArray(current.pics)?current.pics:(current.pic?[current.pic]:[])}
   $('pgAddPic').addEventListener('click',function(){picMode='add';$('pgFile').value='';$('pgFile').click()});
   $('pgChangePic').addEventListener('click',function(){picMode='change';$('pgFile').value='';$('pgFile').click()});
-  $('pgDeletePic').addEventListener('click',function(){current.pic='';$('pgFile').value='';commit('Pic deleted')});
+  $('pgDeletePic').addEventListener('click',function(){current.pics=[];current.pic='';$('pgFile').value='';commit('Pic deleted')});
   $('pgFile').addEventListener('change',function(){
-    var f=this.files[0];if(!f)return;
-    var r=new FileReader();
-    r.onload=function(){current.pic=r.result;commit(picMode==='change'?'Pic changed and saved':'Pic added and saved')};
-    r.readAsDataURL(f);
+    var files=[].slice.call(this.files);if(!files.length)return;
+    var out=[],done=0;
+    files.forEach(function(f){var r=new FileReader();r.onload=function(){out.push(r.result);if(++done===files.length){current.pics=picMode==='change'?out:pics().concat(out);current.pic='';commit(picMode==='change'?'Pics changed and saved':'Pics added and saved')}};r.readAsDataURL(f)});
   });
   load();setInterval(load,10000);
 })();
