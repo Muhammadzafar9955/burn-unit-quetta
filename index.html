@@ -251,7 +251,8 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     if(img){
       if(p&&p.show===false){img.parentElement.style.display='none'}
       else{
-        img.parentElement.style.display='';
+        img.parentElement.style.display='block';
+        img.style.width='100%';img.style.height='100%';
         if(p&&p.src){img.src=p.src;img.style.objectFit=p.fit||'cover';img.style.objectPosition=(p.x==null?50:p.x)+'% '+(p.y==null?0:p.y)+'%';img.style.transform='scale('+(p.zoom||1)+')'}
       }
     }
@@ -302,7 +303,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     pv.addEventListener('change',function(){
       var file=this.files[0];if(!file)return;
       var r=new FileReader();r.onload=function(){
-        var o=hv.pic||{};o.src=r.result;o.show=true;o.x=o.x==null?50:o.x;o.y=o.y==null?0:o.y;o.zoom=o.zoom||1;o.fit=o.fit||'cover';
+        var mode=pv.dataset.mode||'add';var o=hv.pic||{};o.src=r.result;o.show=true;o.x=(mode==='add'||o.x==null)?50:o.x;o.y=(mode==='add'||o.y==null)?0:o.y;o.zoom=(mode==='add')?1:(o.zoom||1);o.fit=(mode==='add')?'cover':(o.fit||'cover');
         hv.pic=o;commit('Saved Successfully');
       };r.readAsDataURL(file);
     });
@@ -318,10 +319,11 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
         if(row)row.scrollIntoView({behavior:'smooth',block:'center'});
         return;
       }
+      if(t==='Pic Add'||t==='Pic Change'){var fi=document.getElementById('heroPicFile');if(fi){fi.dataset.mode=(t==='Pic Add'?'add':'change');fi.value='';fi.click()}return}
       var target=[].find.call(document.querySelectorAll('#heroEdit button'),function(x){return x.textContent.trim()===t});
       if(target)target.click();
     });
   })();
-  load();setInterval(load,10000);load();setInterval(load,10000);
+  load();setInterval(load,10000);
 })();
 </script></body></html>
