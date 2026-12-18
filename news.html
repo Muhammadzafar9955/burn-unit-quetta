@@ -53,7 +53,7 @@ footer{background:#0b5c46;color:#d9f5e8;text-align:center;padding:16px;font-size
   <div class="ha"><button id="searchBtn" type="button" aria-label="Search">🔍</button><button class="super" id="superBtn" type="button">Super Admin</button></div>
   <div id="searchBox" style="display:none"><input id="searchInput" type="text" placeholder="Search"><button id="searchGo" type="button">Go</button></div>
 </header>
-<div class="sticky"><div class="st"><b id="stDate">—</b><span>Date</span></div><div class="st"><b id="stInc">0</b><span>Total Incidents Today</span></div><div class="st"><b id="stPat">0</b><span>Total Patients Today</span></div></div>
+<div class="sticky"><div class="st"><b id="stDate">—</b><span>Date</span></div><div class="st"><b id="stInc">0</b><span>Total Incidents This Month</span></div><div class="st"><b id="stPat">0</b><span>Total Patients This Month</span></div></div>
 <div class="wrap">
   <div class="bar"><h1>News &amp; Incidents</h1><div><select id="dateSel"><option value="">All Dates</option></select></div></div>
   <button class="btn purple" id="addBtn" type="button">+ Add New Incident</button><button class="btn purple" id="addFloat" type="button">+ Add New Incident</button>
@@ -97,7 +97,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     var sel=$('dateSel'),old=sel.value;sel.innerHTML='<option value="">All Dates</option>'+dates.map(function(d){return '<option value="'+d+'">'+d+'</option>'}).join('');sel.value=dates.indexOf(old)>=0?old:'';
     var td=today(),sd=td;
     if(!D.some(function(it){return it.date===td})){var dd=D.map(function(it){return it.date}).filter(Boolean).sort().reverse();if(dd.length)sd=dd[0]}
-    var tod=D.filter(function(it){return it.date===sd});
+    var mon=sd.slice(0,7);var tod=D.filter(function(it){return (it.date||'').slice(0,7)===mon});
     $('stDate').textContent=sd;$('stInc').textContent=tod.length;$('stPat').textContent=tod.reduce(function(s,it){return s+total(it)},0);
     var list=D.slice().sort(sortItems).filter(function(it){return !sel.value||it.date===sel.value});
     $('cards').innerHTML=list.length?list.map(card).join(''):'<div style="background:#fff;border:1px solid #d9e2ee;border-radius:12px;padding:30px;text-align:center;color:#5a6e82">Koi incident nahi mila.</div>';
@@ -130,7 +130,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
       if(b.dataset.act==='pdf'){document.body.classList.add('printing');var c=$('c-'+it.id);c.classList.add('print-target');setTimeout(function(){window.print();setTimeout(function(){c.classList.remove('print-target');document.body.classList.remove('printing')},400)},80);return}
       if(!loggedIn)return;
       if(b.dataset.act==='edit'){openForm(it);return}
-      if(b.dataset.act==='del'){D=D.filter(function(x){return x.id!==it.id});saveAll().then(function(ok){if(ok){msg('Deleted Successfully');render()}});return}
+      if(b.dataset.act==='del'){D=D.filter(function(x){return x.id!==it.id});render();saveAll().then(function(ok){if(ok){msg('Deleted Successfully');render()}});return}
     }
   });
   document.addEventListener('touchstart',function(e){var sl=e.target.closest('.slider');if(sl){sl._x=e.touches[0].clientX}},{passive:true});
@@ -157,7 +157,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     var old=editId?find(editId):null;
     var it={id:old?old.id:('n'+Date.now()),number:old?old.number:num,date:date,time:$('fTime').value,location:loc,type:$('fType').value,ages:ages,detail:detail,images:formImgs,ts:old?old.ts:Date.parse(date+'T'+($('fTime').value||'00:00'))||Date.now()};
     if(old)D[D.indexOf(old)]=it;else D.push(it);
-    $('form').classList.remove('on');editId=null;saveAll().then(function(ok){if(ok)render()});
+    $('form').classList.remove('on');editId=null;render();saveAll().then(function(ok){if(ok)render()});
   };
   load();
 })();
