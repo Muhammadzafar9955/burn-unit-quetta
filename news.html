@@ -21,7 +21,7 @@
 .tags{display:flex;gap:8px;flex-wrap:wrap}.tag{border-radius:999px;padding:6px 11px;font-size:11px;font-weight:bold;color:#fff}.tag.loc{background:#0f4c75}.tag.type{background:#dc2626}.tag.total{background:#0e9f9a}
 table{width:100%;border-collapse:collapse;font-size:11px;margin:12px 0}th,td{border:1px solid #d9e2ee;padding:6px;text-align:center}th{background:#0f4c75;color:#fff;font-size:9px;text-transform:uppercase}
 .detail{font-size:13px;line-height:1.7;color:#37546e;white-space:pre-wrap;margin:10px 0}
-.slider{position:relative;width:100%;height:250px;background:#eef2f7;border-radius:10px;overflow:hidden;margin:12px 0}.slider .slide{position:absolute;inset:0;display:none}.slider .slide.on{display:block}.slider img{width:100%;height:100%;object-fit:cover}
+.slider{position:relative;width:100%;height:250px;background:#eef2f7;border-radius:10px;overflow:hidden;margin:12px 0}.slider .slide{position:absolute;inset:0;display:none}.slider .slide.on{display:block}.slider img{width:100%;height:100%;object-fit:cover}.slider .slide.p3.on{display:grid;place-items:center;background:#e8edf2}.slider .slide.p3 img{width:166px;height:250px;object-fit:cover}
 .noimg{display:grid;place-items:center;height:100%;color:#7c8b9c;font-size:13px}
 .arw{position:absolute;top:50%;transform:translateY(-50%);border:0;background:rgba(8,33,58,.6);color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px}.arw.l{left:8px}.arw.r{right:8px}
 .dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.6);cursor:pointer;display:block}.dots i.on{background:#fff}
@@ -35,7 +35,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin:12px 0}th,td{bor
 .imgs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.imgs div{position:relative;width:84px;height:64px}.imgs img{width:100%;height:100%;object-fit:cover;border-radius:6px}.imgs button{position:absolute;top:2px;right:2px;border:0;border-radius:50%;width:20px;height:20px;font-size:10px;cursor:pointer;background:#dc2626;color:#fff}.imgs .mv{right:auto;left:2px;background:#0f4c75}
 .err{color:#dc2626;font-size:12px;font-weight:bold;min-height:16px}
 footer{background:#0b5c46;color:#d9f5e8;text-align:center;padding:16px;font-size:12px;margin-top:24px}
-@media(max-width:700px){.mh nav{order:3;width:100%}.grid8{grid-template-columns:repeat(2,1fr)}.slider{height:200px}.sticky .st b{font-size:18px}}
+@media(max-width:700px){.mh nav{order:3;width:100%}.grid8{grid-template-columns:repeat(2,1fr)}.slider{height:200px}.slider .slide.p3 img{width:133px;height:200px}.sticky .st b{font-size:18px}}
 @media print{body{background:#fff}.topbar,.mh,.sticky,.bar,#addBtn,.acts,.msg,footer,.btn,.super{display:none!important}.wrap{max-width:100%;margin:0}.card{box-shadow:none;border:0;visibility:hidden}.card.print-target,.card.print-target *{visibility:visible}.card.print-target{position:absolute;left:0;top:0;width:100%}.slider{height:auto}.slider .slide{display:none}.slider .slide.on{display:block}.arw,.dots{display:none}}
 </style></head><body>
 <div class="topbar"><div class="left"><span class="gov">Government of<br>Balochistan</span><span class="sep"></span><span>Sandeman Provincial Hospital Quetta</span></div><div class="right"><span>Burn Unit Quetta</span></div></div>
@@ -95,11 +95,13 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
   function render(){
     var dates=[];D.forEach(function(it){if(it.date&&dates.indexOf(it.date)<0)dates.push(it.date)});dates.sort().reverse();
     var sel=$('dateSel'),old=sel.value;sel.innerHTML='<option value="">All Dates</option>'+dates.map(function(d){return '<option value="'+d+'">'+d+'</option>'}).join('');sel.value=dates.indexOf(old)>=0?old:'';
-    var td=today(),tod=D.filter(function(it){return it.date===td});
-    $('stDate').textContent=td;$('stInc').textContent=tod.length;$('stPat').textContent=tod.reduce(function(s,it){return s+total(it)},0);
+    var td=today(),sd=td;
+    if(!D.some(function(it){return it.date===td})){var dd=D.map(function(it){return it.date}).filter(Boolean).sort().reverse();if(dd.length)sd=dd[0]}
+    var tod=D.filter(function(it){return it.date===sd});
+    $('stDate').textContent=sd;$('stInc').textContent=tod.length;$('stPat').textContent=tod.reduce(function(s,it){return s+total(it)},0);
     var list=D.slice().sort(sortItems).filter(function(it){return !sel.value||it.date===sel.value});
     $('cards').innerHTML=list.length?list.map(card).join(''):'<div style="background:#fff;border:1px solid #d9e2ee;border-radius:12px;padding:30px;text-align:center;color:#5a6e82">Koi incident nahi mila.</div>';
-    list.forEach(function(it){var s=$('sl-'+it.id);if(s&&s.querySelectorAll('.slide').length>1)setInterval(function(){next(s)},4000)});
+    startSlider();
     $('addBtn').style.display=loggedIn?'inline-block':'none';
   }
   function card(it){
@@ -108,13 +110,15 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     h+='<table><thead><tr>'+AGES.map(function(a){return '<th>'+a[1]+'</th>'}).join('')+'</tr></thead><tbody><tr>'+AGES.map(function(a){var v=Number((it.ages||{})[a[0]]||0);return '<td>'+(v||'—')+'</td>'}).join('')+'</tr></tbody></table>';
     h+='<div class="detail">'+esc(it.detail||'')+'</div>';
     h+='<div class="slider" id="sl-'+it.id+'">';
-    if(imgs.length){h+=imgs.map(function(src,i){return '<div class="slide'+(i===0?' on':'')+'"><img src="'+src+'" alt="Incident image '+(i+1)+'" loading="lazy"></div>'}).join('');}
+    if(imgs.length){h+=imgs.map(function(src,i){return '<div class="slide'+(i===0?' on':'')+(i===2?' p3':'')+'"><img src="'+src+'" alt="Incident image '+(i+1)+'" loading="lazy"></div>'}).join('');}
     else{h+='<div class="slide on"><div class="noimg">No pictures</div></div>';}
     if(imgs.length>1){h+='<button class="arw l" type="button" data-act="prev" data-id="'+it.id+'">‹</button><button class="arw r" type="button" data-act="next" data-id="'+it.id+'">›</button><div class="dots">'+imgs.map(function(_,i){return '<i class="'+(i===0?'on':'')+'" data-act="dot" data-id="'+it.id+'" data-i="'+i+'"></i>'}).join('')+'</div>'}
     h+='</div><div class="acts"><button class="btn blue" type="button" data-act="copy" data-id="'+it.id+'">Copy News</button><button class="btn" type="button" data-act="pdf" data-id="'+it.id+'">Download PDF</button>';
     if(loggedIn)h+='<button class="btn purple" type="button" data-act="edit" data-id="'+it.id+'">Edit</button><button class="btn red" type="button" data-act="del" data-id="'+it.id+'">Delete</button>';
     h+='</div></div>';return h;
   }
+  var sliderTimer=null;
+  function startSlider(){clearInterval(sliderTimer);sliderTimer=setInterval(function(){document.querySelectorAll('.slider').forEach(function(s){if(s.querySelectorAll('.slide').length>1)next(s,1)})},4000)}
   function next(sl,dir){var a=[].slice.call(sl.querySelectorAll('.slide'));if(a.length<2)return;var i=a.findIndex(function(x){return x.classList.contains('on')});a[i].classList.remove('on');var d=typeof dir==='number'?dir:1;a[(i+d+a.length)%a.length].classList.add('on');[].slice.call(sl.querySelectorAll('.dots i')).forEach(function(x,j){x.classList.toggle('on',j===(i+d+a.length)%a.length)})}
   function find(id){return D.find(function(x){return x.id===id})}
   function copyText(it){return 'Sandeman Provincial Hospital Quetta\nBurn Unit Quetta - News\n\nIncident #'+String(it.number||0).padStart(3,'0')+' | '+(it.date||'')+' '+(it.time||'')+'\nLocation: '+(it.location||'')+'\nType: '+(it.type||'')+'\nTotal Patients: '+total(it)+'\n\nAge Breakdown:\n'+AGES.map(function(a){return a[1]+': '+Number((it.ages||{})[a[0]]||0)}).join('\n')+'\n\nDetail:\n'+(it.detail||'')}
