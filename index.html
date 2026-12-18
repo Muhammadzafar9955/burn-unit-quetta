@@ -34,23 +34,6 @@
 .svc{display:flex;align-items:center;gap:12px;text-decoration:none;background:#fff;border:1px solid #d9e2ee;border-radius:12px;padding:14px;color:#0d2b45;box-shadow:0 4px 12px rgba(15,42,66,.08)}.svc .ic{width:38px;height:38px;border-radius:50%;background:#e0f5f3;display:grid;place-items:center;color:#0e9f9a;font-size:18px}.svc b{display:block;font-size:13px}.svc small{color:#5a6e82;font-size:11px}
 .simple{max-width:760px;margin:40px auto;padding:0 20px;text-align:center}.simple h1{font-size:40px;color:#0d2b45}.simple p{font-size:18px;color:#37546e}
 @media(max-width:800px){.hero{grid-template-columns:1fr}.services{grid-template-columns:1fr}.main-header nav{order:3;width:100%}}
-
-/* Home banner slider */
-.hb{position:relative;width:min(100%,600px);height:360px;margin:0 auto;background:linear-gradient(135deg,#e8f7ef,#d6f0e2);overflow:hidden;border-radius:10px}
-.hb-slide{position:absolute;inset:0;display:none;align-items:center;justify-content:center}
-.hb-slide.on{display:flex}
-.hb-pic{width:100%;height:100%;object-fit:contain;object-position:center;background:linear-gradient(135deg,#e8f7ef,#d6f0e2)}
-.hb-txt{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;max-width:min(620px,84%);text-align:center;background:rgba(255,255,255,.88);border-radius:10px;padding:10px 18px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
-.hb-txt b{display:block;font-size:clamp(20px,2.6vw,34px);line-height:1.1;color:#0b5c46;font-weight:800;letter-spacing:-.01em}
-.hb-txt span{display:block;font-size:clamp(11px,1.3vw,15px);color:#276b58;margin-top:5px;line-height:1.4}
-.hb-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:5;border:0;background:rgba(8,33,58,.55);color:#fff;width:38px;height:38px;border-radius:50%;font-size:20px;cursor:pointer}
-.hb-arrow.l{left:12px}.hb-arrow.r{right:12px}
-.hb-dots{position:absolute;bottom:12px;left:0;right:0;z-index:5;display:flex;justify-content:center;gap:8px}
-.hb-dots i{width:11px;height:11px;border-radius:50%;background:rgba(11,92,70,.25);cursor:pointer;display:block;border:1px solid rgba(255,255,255,.8)}
-.hb-dots i.on{background:#f5b301;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
-.hb-admin{background:#0b5c46!important;color:#fff!important;border:0;border-radius:8px;padding:9px 12px;font-size:11px;font-weight:bold;cursor:pointer}
-@media(max-width:800px){.hb{height:300px}.hb-txt{padding:8px 12px}.hb-txt b{font-size:20px}.hb-txt span{font-size:11px;margin-top:4px}}
-
 </style></head><body><style id="idx-splash-style">
 #idx-splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(180deg,#ffffff 0%,#f7fffb 55%,#e6f7ee 100%);display:flex;align-items:center;justify-content:center;padding:28px 16px;font-family:Arial,Helvetica,sans-serif;color:#0d2b45;overflow:hidden}
 #idx-splash:before{content:"";position:absolute;right:-60px;top:50%;transform:translateY(-50%);width:300px;height:300px;opacity:.10;pointer-events:none;background:linear-gradient(#0b8a63,#0b8a63) center/50px 170px no-repeat,linear-gradient(#0b8a63,#0b8a63) center/170px 50px no-repeat}
@@ -100,22 +83,11 @@
     <a href="team.html">Team</a><a href="news.html">News</a>
   </nav>
   <div class="hdr-actions">
-    <button class="hb-admin" id="hbAdminBtn" type="button" style="display:none">Admin</button><button id="searchBtn" type="button" aria-label="Search">🔍</button>
+    <button id="searchBtn" type="button" aria-label="Search">🔍</button>
     <a class="emerg" href="tel:+92819216123">☎ 24/7 Emergency<br>081-9216123</a>
   </div>
   <div id="searchBox" style="display:none"><input id="searchInput" type="text" placeholder="Search"><button id="searchGo" type="button">Go</button></div>
 </header>
-<section class="hb" id="hbBanner" aria-label="News banner slider">
-  <div class="hb-slide on"><img class="hb-pic" src="assets/slide1.jpg" alt="Banner slide 1"><div class="hb-txt"><b>BURN UNIT QUETTA</b><span>Department of Burns, Sandeman Provincial Hospital Quetta</span></div></div>
-  <div class="hb-slide"><img class="hb-pic" src="assets/slide2.jpg" alt="Banner slide 2"><div class="hb-txt"><b>BURN UNIT QUETTA</b><span>Department of Burns, Sandeman Provincial Hospital Quetta</span></div></div>
-  <div class="hb-slide"><img class="hb-pic" src="assets/slide3.jpg" alt="Banner slide 3"><div class="hb-txt"><b>BURN UNIT QUETTA</b><span>Department of Burns, Sandeman Provincial Hospital Quetta</span></div></div>
-  <div class="hb-slide"><img class="hb-pic" src="assets/slide4.jpg" alt="Banner slide 4"><div class="hb-txt"><b>BURN UNIT QUETTA</b><span>Department of Burns, Sandeman Provincial Hospital Quetta</span></div></div>
-  <button class="hb-arrow l" id="hbPrev" type="button" aria-label="Previous">‹</button>
-  <button class="hb-arrow r" id="hbNext" type="button" aria-label="Next">›</button>
-  <div class="hb-dots" id="hbDots"><i class="on"></i><i></i><i></i><i></i></div>
-</section>
-
-
 <main>
 <section class="hero" id="home">
   <div class="hero-left">
@@ -489,71 +461,4 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
   if(btn)btn.addEventListener('click',function(){var open=getComputedStyle(panel).display==='none';panel.style.display=open?'block':'none';if(open)renderAdmin()});
   render();load();setInterval(function(){renderAdmin()},2000);
 })();
-</script>
-<style>
-.hb-modal{position:fixed;inset:0;z-index:300;background:rgba(8,20,36,.7);display:none;align-items:center;justify-content:center;padding:16px}
-.hb-modal.on{display:flex}.hb-box{width:min(680px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:14px;padding:20px}
-.hb-box h3{margin:0 0 10px;color:#0b5c46}.hb-box label{display:block;font-size:11px;font-weight:bold;margin:8px 0 4px;color:#37546e}
-.hb-box input{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;box-sizing:border-box}
-.hb-edit{border:1px solid #d9e2ee;border-radius:10px;padding:12px;margin-bottom:12px}.hb-edit-h{font-weight:bold;color:#0a2e48;font-size:13px;margin-bottom:8px}
-.hb-edit img{width:110px;height:150px;object-fit:cover;border-radius:6px;display:block;margin-bottom:8px}
-.hb-btn{border:0;border-radius:8px;padding:9px 14px;color:#fff;font-weight:bold;font-size:12px;cursor:pointer;background:#0b5c46}
-</style>
-<div class="hb-modal" id="hbLogin"><div class="hb-box" style="max-width:360px"><h3>Super Admin Login</h3><label>Username</label><input id="hbUser" type="text"><label>Password</label><input id="hbPass" type="password"><button class="hb-btn" id="hbLoginBtn" type="button" style="margin-top:12px;width:100%">Login</button><div id="hbErr" style="color:#dc2626;font-size:12px;font-weight:bold"></div></div></div>
-<div class="hb-modal" id="hbPanel"><div class="hb-box"><h3>Edit Banner Slides</h3><div id="hbEditList"></div><div id="hbMsg" style="color:#16a34a;font-weight:bold;font-size:13px;min-height:18px"></div><div style="display:flex;gap:8px"><button class="hb-btn" id="hbSave" type="button">Save</button><button class="hb-btn" id="hbClose" type="button" style="background:#64748b">Close</button></div></div></div>
-
-<script>
-(function(){
-  var KEY='burn_unit_records/banner',URLF='https://burn-unit-quetta-default-rtdb.firebaseio.com/'+KEY+'.json';
-  var DEF=[
-    {img:'assets/slide1.jpg',title:'BURN UNIT QUETTA',sub:'Department of Burns, Sandeman Provincial Hospital Quetta'},
-    {img:'assets/slide2.jpg',title:'BURN UNIT QUETTA',sub:'Department of Burns, Sandeman Provincial Hospital Quetta'},
-    {img:'assets/slide3.jpg',title:'BURN UNIT QUETTA',sub:'Department of Burns, Sandeman Provincial Hospital Quetta'},
-    {img:'assets/slide4.jpg',title:'BURN UNIT QUETTA',sub:'Department of Burns, Sandeman Provincial Hospital Quetta'}
-  ];
-  var S=DEF.slice(),cur=0,timer=null,loggedIn=false,msgTimer=null;
-  function $(id){return document.getElementById(id)}
-  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  function msg(t){var m=$('hbMsg');m.textContent=t;clearTimeout(msgTimer);msgTimer=setTimeout(function(){m.textContent=''},3000)}
-  function render(){
-    var slides=[].slice.call(document.querySelectorAll('#hbBanner .hb-slide'));
-    slides.forEach(function(s,i){
-      var d=S[i]||DEF[i],im=s.querySelector('img'),b=s.querySelector('b'),sp=s.querySelector('span');
-      im.src=d.img;b.textContent=d.title;sp.textContent=d.sub;
-    });
-    var dots=[].slice.call($('hbDots').children);dots.forEach(function(x,i){x.classList.toggle('on',i===cur)});
-    slides.forEach(function(s,i){s.classList.toggle('on',i===cur)});
-    $('hbAdminBtn').style.display=loggedIn?'inline-block':'none';
-  }
-  function go(i){cur=(i+S.length)%S.length;render()}
-  function auto(){clearInterval(timer);timer=setInterval(function(){go(cur+1)},4000)}
-  function get(){return fetch(URLF,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
-  function put(o){return fetch(URLF,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.ok}).catch(function(){return false})}
-  $('hbNext').onclick=function(){go(cur+1);auto()};
-  $('hbPrev').onclick=function(){go(cur-1);auto()};
-  [].slice.call($('hbDots').children).forEach(function(d,i){d.onclick=function(){go(i);auto()}});
-  var banner=$('hbBanner');banner.onmouseenter=function(){clearInterval(timer)};banner.onmouseleave=auto;
-  var sx=null;banner.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
-  banner.addEventListener('touchend',function(e){if(sx!=null){var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)go(dx<0?cur+1:cur-1);sx=null;auto()}},{passive:true});
-  $('hbAdminBtn').onclick=function(){if(!loggedIn){$('hbLogin').style.display='flex';$('hbErr').textContent=''}else{loggedIn=false;render()}};
-  $('hbLoginBtn').onclick=function(){if($('hbUser').value.trim()==='burn.unit.admin'&&$('hbPass').value.trim()==='Za@12345far*'){loggedIn=true;$('hbLogin').style.display='none';render();drawEdit()}else{$('hbErr').textContent='Wrong Username or Password'}};
-  function drawEdit(){
-    $('hbEditList').innerHTML=S.map(function(d,i){return '<div class="hb-edit"><div class="hb-edit-h">Slide '+(i+1)+'</div><img src="'+d.img+'" alt="Slide '+(i+1)+'"><label>Title</label><input data-i="'+i+'" data-f="title" value="'+esc(d.title)+'"><label>Subtitle</label><input data-i="'+i+'" data-f="sub" value="'+esc(d.sub)+'"><label>Picture</label><input type="file" accept="image/*" data-i="'+i+'" class="hb-file"></div>'}).join('');
-  }
-  $('hbEditList').addEventListener('input',function(e){var t=e.target;if(t.dataset&&t.dataset.f){S[Number(t.dataset.i)][t.dataset.f]=t.value;render()}});
-  $('hbEditList').addEventListener('change',function(e){
-    var t=e.target;if(!t.classList.contains('hb-file'))return;var f=t.files[0];if(!f)return;
-    var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var w=im.width,h=im.height,max=900;if(w>max){h=Math.round(h*max/w);w=max}var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);S[Number(t.dataset.i)].img=c.toDataURL('image/jpeg',0.8);drawEdit();render()};im.src=r.result};r.readAsDataURL(f);
-  });
-  $('hbSave').onclick=function(){put(S).then(function(ok){msg(ok?'Saved Successfully':'Save failed - please retry')})};
-  $('hbClose').onclick=function(){$('hbPanel').style.display='none'};
-  $('hbAdminBtn').insertAdjacentHTML('afterend','<button class="hb-admin" id="hbEditBtn" type="button" style="display:none">Edit Banner</button>');
-  $('hbEditBtn').onclick=function(){drawEdit();$('hbPanel').style.display='flex'};
-  // show edit button only for admin
-  var oldRender=render;render=function(){oldRender();$('hbEditBtn').style.display=loggedIn?'inline-block':'none'};
-  get().then(function(v){if(Array.isArray(v)&&v.length===4){S=v.map(function(x,i){return {img:x.img||DEF[i].img,title:x.title||DEF[i].title,sub:x.sub||DEF[i].sub}});render()}});
-  render();auto();
-})();
-</script>
-
-</body></html>
+</script></body></html>
