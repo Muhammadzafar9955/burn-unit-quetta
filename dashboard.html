@@ -123,12 +123,13 @@ footer{background:#0b5c46;color:#d9f5e8;text-align:center;padding:18px;font-size
 var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-default-rtdb.firebaseio.com',apiKey:'AIzaSyBnpYWLXrLdKNYd_ol88P-JA3zh-X1Zqdc',authDomain:'burn-unit-quetta.firebaseapp.com',storageBucket:'burn-unit-quetta.firebasestorage.app',messagingSenderId:'87647625049',appId:'1:87647625049:web:3c6669b540bf4c5b1f3648',measurementId:'G-3T130EYH7M'};
 (function(){
   var YEARS=[2022,2023,2024,2025,2026,2027],MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],AGES=[["neo","Neonate (0-28 Days)"],["baby","Baby / Infant (1 Month - 1 Year)"],["toddler","Toddler (1-5 Years)"],["child","Child (6-12 Years)"],["teen","Teenager (13-18 Years)"],["adult","Adult (19-40 Years)"],["middle","Middle Age (41-60 Years)"],["old","Old Age (60+ Years)"]],CATS=[["bomb","Bomb Blast"],["homeGas","Home Gas Blast"],["petrol","Petrol Blast"],["other","Other Accidental"],["mortality","Mortality"]];
-  var KEY='burn_unit_records/dashboardNew',D={yearly:{patients:{},surgeries:{},dressing:{}},details:{}},paused=false,loggedIn=false,curCat=null,curYear=2027;
+  var KEY='burn_unit_records/dashboardNew',D={yearly:{patients:{},surgeries:{},dressing:{}},details:{}},paused=false,loggedIn=false,curCat=null,curYear=2027,dirty=false,saveTimer=null,lastJSON='';
   function $(id){return document.getElementById(id)}
   function get(){return fetch(FBCFG.databaseURL+'/'+KEY+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
-  function put(o){return fetch(FBCFG.databaseURL+'/'+KEY+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).catch(function(){})}
+  function put(o){return fetch(FBCFG.databaseURL+'/'+KEY+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.ok}).catch(function(){return false})}
   function num(v){return (v===null||v===undefined||v==='')?'—':String(v)}
   function val(v){var n=Number(v);return isNaN(n)?0:n}
+  function clean(v){v=String(v).trim();if(v==='—'||v==='-')return '';return /^\d+(\.\d+)?$/.test(v)?v:''}
   function catTotal(k){if(D.yearly[k])return YEARS.reduce(function(s,y){return s+val(D.yearly[k][y])},0);var y=D.details[k]||{};var s=0;Object.keys(y).forEach(function(yr){MONTHS.forEach(function(m){AGES.forEach(function(a){s+=val((y[yr][m]||{})[a[0]])})})});return s}
   function renderCards(){
     var p=catTotal('patients'),s=catTotal('surgeries'),d=catTotal('dressing'),extra=0;
@@ -138,32 +139,71 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     var parts=[p,s,d,extra],tot=parts.reduce(function(a,b){return a+b},0),cols=['#2563eb','#16a34a','#ea580c','#7c3aed'];
     if(tot){var acc=0,st=cols.map(function(c,i){var a=acc/tot*100;acc+=parts[i];return c+' '+a+'% '+(acc/tot*100)+'%'});document.querySelector('.donut').style.background='conic-gradient('+st.join(',')+')'}
   }
-  function renderTabs(){
-    document.querySelectorAll('.tab-content td[data-k]').forEach(function(td){td.textContent=num((D.yearly[td.dataset.k]||{})[td.dataset.y])});
-    document.querySelectorAll('.tab-content tbody tr').forEach(function(tr){var s=0;tr.querySelectorAll('td[data-k]').forEach(function(td){s+=val(td.textContent)});tr.querySelector('.rtotal').textContent=s||'—'});
+  function recalc(){
+    document.querySelectorAll('.tab-content tbody tr').forEach(function(tr){var s=0;tr.querySelectorAll('td[data-k]').forEach(function(td){s+=val(clean(td.textContent))});tr.querySelector('.rtotal').textContent=s||'—'});
+    var tb=document.querySelector('#dtable tbody');
+    if(tb){
+      var rows=[].slice.call(tb.rows),last=rows.pop();
+      rows.forEach(function(tr){var s=0;tr.querySelectorAll('.dc').forEach(function(td){s+=val(clean(td.textContent))});var mt=tr.querySelector('.mt');if(mt)mt.textContent=s});
+      if(last){var cells=[].slice.call(last.cells);cells.slice(1,cells.length-1).forEach(function(td,i){var s=0;rows.forEach(function(tr){var dc=tr.querySelectorAll('.dc')[i];if(dc)s+=val(clean(dc.textContent))});td.textContent=s});var grand=0;rows.forEach(function(tr){tr.querySelectorAll('.dc').forEach(function(dc){grand+=val(clean(dc.textContent))})});if(cells.length)cells[cells.length-1].textContent=grand}
+    }
+    renderCards();
   }
-  function yearsBar(){var b=$('years');b.innerHTML='';YEARS.forEach(function(y){var x=document.createElement('button');x.type='button';x.textContent=y;x.className=y===curYear?'active':'';x.onclick=function(){curYear=y;renderDetail()};b.appendChild(x)})}
+  function renderTabs(){document.querySelectorAll('.tab-content td[data-k]').forEach(function(td){td.textContent=num((D.yearly[td.dataset.k]||{})[td.dataset.y])});recalc()}
+  function saveView(){try{localStorage.setItem('bu_dash_view',JSON.stringify({cat:curCat,year:curYear}))}catch(e){}}
+  function yearsBar(){var b=$('years');b.innerHTML='';YEARS.forEach(function(y){var x=document.createElement('button');x.type='button';x.textContent=y;x.className=y===curYear?'active':'';x.onclick=function(){if(dirty)commit(false);curYear=y;saveView();renderDetail()};b.appendChild(x)})}
   function renderDetail(){
     if(!curCat)return;
     $('dTitle').textContent=(CATS.find(function(c){return c[0]===curCat})||[,''])[1]+' — Monthly Breakdown';yearsBar();
     var dt=(D.details[curCat]||{})[curYear]||{},h='<table id="dtable"><thead><tr><th>Month</th>'+AGES.map(function(a){return '<th>'+a[1]+'</th>'}).join('')+'<th>Total</th></tr></thead><tbody>';
     MONTHS.forEach(function(m){var row=dt[m]||{},sum=0;h+='<tr><td>'+m+'</td>'+AGES.map(function(a){sum+=val(row[a[0]]);return '<td class="dc" data-m="'+m+'" data-a="'+a[0]+'">'+num(row[a[0]])+'</td>'}).join('')+'<td class="mt">'+sum+'</td></tr>'});
     h+='<tr><td>Year Total</td>'+AGES.map(function(a){var s=MONTHS.reduce(function(z,m){return z+val((dt[m]||{})[a[0]])},0);return '<td>'+s+'</td>'}).join('')+'<td>'+MONTHS.reduce(function(z,m){return z+AGES.reduce(function(q,a){return q+val((dt[m]||{})[a[0]])},0)},0)+'</td></tr></tbody></table>';
-    $('dtable-wrap').innerHTML=h;bindEdit();
+    $('dtable-wrap').innerHTML=h;bindEdit();recalc();
   }
-  function bindEdit(){document.querySelectorAll('#dtable .dc,.tab-content td[data-k]').forEach(function(td){td.className=(td.classList.contains('dc')?'dc':'')+(loggedIn?' ed':'');td.contentEditable=loggedIn?'true':'false'});$('saveBtn').style.display=loggedIn?'inline-block':'none';$('editBtn').style.display=loggedIn?'inline-block':'none'}
-  function collect(){document.querySelectorAll('.tab-content td[data-k]').forEach(function(td){if(!D.yearly[td.dataset.k])D.yearly[td.dataset.k]={};var v=td.textContent.trim();if(v==='—'||v==='')delete D.yearly[td.dataset.k][td.dataset.y];else D.yearly[td.dataset.k][td.dataset.y]=v});if(curCat){if(!D.details[curCat])D.details[curCat]={};var dt=D.details[curCat][curYear]={};document.querySelectorAll('#dtable .dc').forEach(function(td){var v=td.textContent.trim();if(!dt[td.dataset.m])dt[td.dataset.m]={};if(v==='—'||v==='')delete dt[td.dataset.m][td.dataset.a];else dt[td.dataset.m][td.dataset.a]=v})}}
-  function openDetail(cat){curCat=cat;curYear=2027;$('detail').style.display='block';renderDetail()}
-  document.querySelectorAll('#slicer button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('#slicer button').forEach(function(x){x.classList.remove('sel')});b.classList.add('sel');openDetail(b.dataset.cat)})});
+  function bindEdit(){
+    document.querySelectorAll('#dtable .dc,.tab-content td[data-k]').forEach(function(td){td.className=(td.classList.contains('dc')?'dc':'')+(loggedIn?' ed':'');td.contentEditable=loggedIn?'true':'false';td.spellcheck=false});
+    $('saveBtn').style.display=loggedIn?'inline-block':'none';$('editBtn').style.display=loggedIn?'inline-block':'none';
+  }
+  function collect(){
+    document.querySelectorAll('.tab-content td[data-k]').forEach(function(td){if(!D.yearly[td.dataset.k])D.yearly[td.dataset.k]={};var v=clean(td.textContent);if(v)D.yearly[td.dataset.k][td.dataset.y]=v;else delete D.yearly[td.dataset.k][td.dataset.y]});
+    if(curCat){
+      if(!D.details[curCat])D.details[curCat]={};var dt=D.details[curCat][curYear]={};
+      document.querySelectorAll('#dtable .dc').forEach(function(td){var v=clean(td.textContent),m=td.dataset.m,a=td.dataset.a;if(v){if(!dt[m])dt[m]={};dt[m][a]=v}else if(dt[m]){delete dt[m][a];if(!Object.keys(dt[m]).length)delete dt[m]}});
+      if(!Object.keys(dt).length)delete D.details[curCat][curYear];
+    }
+  }
+  function commit(rerender){
+    if(!loggedIn)return;
+    clearTimeout(saveTimer);saveTimer=null;collect();recalc();
+    var snap=JSON.parse(JSON.stringify(D));paused=true;lastJSON=JSON.stringify(snap);dirty=false;
+    put(snap).then(function(ok){
+      paused=false;$('msg').style.color=ok?'#16a34a':'#dc2626';$('msg').textContent=ok?'Saved Successfully':'Save failed — click Save Data to retry';
+      if(ok){setTimeout(function(){if($('msg').textContent==='Saved Successfully')$('msg').textContent=''},2500);if(rerender){renderCards();renderTabs();renderDetail()}}
+    });
+  }
+  function schedule(){clearTimeout(saveTimer);saveTimer=setTimeout(function(){commit(false)},700)}
+  function openDetail(cat,keepYear){curCat=cat;if(!keepYear)curYear=2027;saveView();$('detail').style.display='block';renderDetail()}
+  document.querySelectorAll('#slicer button').forEach(function(b){b.addEventListener('click',function(){if(dirty)commit(false);document.querySelectorAll('#slicer button').forEach(function(x){x.classList.remove('sel')});b.classList.add('sel');openDetail(b.dataset.cat)})});
   document.querySelectorAll('.tab-btn').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.tab-btn').forEach(function(x){x.classList.remove('active')});b.classList.add('active');document.querySelectorAll('.tab-content').forEach(function(x){x.classList.remove('active')});$(b.dataset.tab).classList.add('active')})});
   $('uLogin').onclick=function(){var u=$('uUser').value.trim(),p=$('uPass').value.trim();if(u==='burn.unit.admin'&&p==='Za@12345far*'){loggedIn=true;$('login').style.display='none';$('uErr').textContent='';bindEdit()}else{$('uErr').textContent='Wrong Username or Password'}};
-  $('superBtn').onclick=function(){if(!loggedIn){$('login').style.display='flex';$('uUser').value='';$('uPass').value='';$('uErr').textContent=''}else{loggedIn=false;bindEdit()}};
+  $('superBtn').onclick=function(){if(!loggedIn){$('login').style.display='flex';$('uUser').value='';$('uPass').value='';$('uErr').textContent=''}else{if(dirty)commit(false);loggedIn=false;bindEdit()}};
   $('editBtn').onclick=function(){$('detail').scrollIntoView({behavior:'smooth',block:'start'})};
-  $('saveBtn').onclick=function(){collect();paused=true;put(D).then(function(){paused=false});renderCards();renderTabs();renderDetail();$('msg').textContent='Saved Successfully';setTimeout(function(){$('msg').textContent=''},2500)};
+  $('saveBtn').onclick=function(){commit(true)};
   $('expBtn').onclick=function(){var rows=[['Category'].concat(YEARS).concat(['Grand Total'])];document.querySelectorAll('.tab-content tbody tr').forEach(function(tr){rows.push([tr.querySelector('td').textContent].concat([].slice.call(tr.querySelectorAll('td[data-k]')).map(function(td){return td.textContent})).concat([tr.querySelector('.rtotal').textContent]))});var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(function(r){return r.join(',')}).join('\n')],{type:'text/csv;charset=utf-8;'}));a.download='burn_unit_figures.csv';a.click();URL.revokeObjectURL(a.href)};
   $('prtBtn').onclick=function(){window.print()};
-  function load(){if(paused)return;get().then(function(v){if(v&&typeof v==='object'){D.yearly=v.yearly||D.yearly;D.details=v.details||D.details;renderCards();renderTabs();renderDetail()}})}
-  renderCards();renderTabs();load();setInterval(load,10000);
+  document.addEventListener('input',function(e){var td=e.target&&e.target.closest?e.target.closest('#dtable .dc,.tab-content td[data-k]'):null;if(!td||!loggedIn)return;dirty=true;recalc();schedule()});
+  document.addEventListener('blur',function(e){var td=e.target&&e.target.closest?e.target.closest('#dtable .dc,.tab-content td[data-k]'):null;if(!td||!loggedIn)return;var v=clean(td.textContent);td.textContent=v?num(v):'—';if(dirty)commit(false)},true);
+  document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.closest&&e.target.closest('#dtable .dc,.tab-content td[data-k]')){e.preventDefault();e.target.blur()}});
+  function load(initial){
+    get().then(function(v){
+      if(paused)return;var changed=false;
+      if(v&&typeof v==='object'){var s=JSON.stringify(v);if(s!==lastJSON){lastJSON=s;D.yearly=v.yearly||D.yearly;D.details=v.details||D.details;changed=true}}
+      if(initial||changed)renderDetail();if(initial&&curCat)$('detail').style.display='block';if(changed){renderCards();renderTabs()}
+    });
+  }
+  try{var ls=localStorage.getItem('bu_dash_view');if(ls){var o=JSON.parse(ls);if(CATS.some(function(c){return c[0]===o.cat}))curCat=o.cat;if(YEARS.indexOf(o.year)>=0)curYear=o.year}}catch(e){}
+  renderCards();renderTabs();load(true);
+  setInterval(function(){if(paused||dirty)return;var a=document.activeElement;if(a&&a.matches&&a.matches('#dtable .dc,.tab-content td[data-k]'))return;load(false)},10000);
 })();
 </script>
 </body>
