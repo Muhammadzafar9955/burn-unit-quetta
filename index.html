@@ -36,10 +36,10 @@
 @media(max-width:800px){.hero{grid-template-columns:1fr}.services{grid-template-columns:1fr}.main-header nav{order:3;width:100%}}
 
 /* Home banner slider */
-.hb{position:relative;width:100%;height:380px;background:linear-gradient(135deg,#e8f7ef,#d6f0e2);overflow:hidden}
+.hb{position:relative;width:min(100%,500px);height:300px;margin:0 auto;background:linear-gradient(135deg,#e8f7ef,#d6f0e2);overflow:hidden;border-radius:10px}
 .hb-slide{position:absolute;inset:0;display:none;align-items:center;justify-content:center}
 .hb-slide.on{display:flex}
-.hb-pic{width:100%;height:100%;object-fit:cover;object-position:center 35%}
+.hb-pic{width:100%;height:100%;object-fit:cover;object-position:center 30%}
 .hb-txt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;max-width:min(620px,84%);text-align:center;background:rgba(255,255,255,.88);border-radius:10px;padding:10px 18px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
 .hb-txt b{display:block;font-size:clamp(20px,2.6vw,34px);line-height:1.1;color:#0b5c46;font-weight:800;letter-spacing:-.01em}
 .hb-txt span{display:block;font-size:clamp(11px,1.3vw,15px);color:#276b58;margin-top:5px;line-height:1.4}
@@ -49,7 +49,7 @@
 .hb-dots i{width:11px;height:11px;border-radius:50%;background:rgba(11,92,70,.25);cursor:pointer;display:block;border:1px solid rgba(255,255,255,.8)}
 .hb-dots i.on{background:#f5b301;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
 .hb-admin{background:#0b5c46!important;color:#fff!important;border:0;border-radius:8px;padding:9px 12px;font-size:11px;font-weight:bold;cursor:pointer}
-@media(max-width:800px){.hb{height:300px}.hb-txt{padding:8px 12px}.hb-txt b{font-size:20px}.hb-txt span{font-size:11px;margin-top:4px}}
+@media(max-width:800px){.hb{height:240px}.hb-txt{padding:8px 12px}.hb-txt b{font-size:20px}.hb-txt span{font-size:11px;margin-top:4px}}
 
 </style></head><body><style id="idx-splash-style">
 #idx-splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(180deg,#ffffff 0%,#f7fffb 55%,#e6f7ee 100%);display:flex;align-items:center;justify-content:center;padding:28px 16px;font-family:Arial,Helvetica,sans-serif;color:#0d2b45;overflow:hidden}
