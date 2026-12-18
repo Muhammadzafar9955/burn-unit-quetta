@@ -55,6 +55,15 @@ footer { background:#12263f; color:#cbd5e1; text-align:center; padding:18px; fon
 
 nav a{display:inline-block;padding:8px 12px!important;margin:0 2px;border:1px solid rgba(255,255,255,.25);border-bottom:3px solid transparent;border-radius:8px 8px 0 0;background:rgba(255,255,255,.09);color:#fff!important;text-decoration:none;font-size:12px;font-weight:700;line-height:1.2}
 nav a.active{background:rgba(255,255,255,.2);border-bottom-color:#f59e0b;color:#fff!important}
+
+header.main-header,header.mh,.topbar{display:flex;align-items:center;gap:14px;flex-wrap:nowrap}
+header.main-header nav,header.mh nav,.topbar nav{margin-left:auto}
+nav a{background:#0e9f9a!important;color:#fff!important;border-color:#0b7f7a!important;box-shadow:0 2px 6px rgba(11,92,70,.16)}
+nav a.active{background:#0b5c46!important;color:#fff!important;border-bottom-color:#f59e0b!important}
+@media(max-width:1000px){header.main-header,header.mh,.topbar{flex-wrap:wrap}header.main-header nav,header.mh nav,.topbar nav{margin-left:0;width:100%;order:3}}
+
+nav{gap:4px!important;flex-wrap:nowrap!important}
+nav a{padding:6px 9px!important;font-size:11px!important;margin:0 1px!important;white-space:nowrap!important}
 </style>
 </head>
 <body>
