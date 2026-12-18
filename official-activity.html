@@ -1,7 +1,12 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Official Activity</title><style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#0d2b45;background:#fff}
 .topbar{background:#0a2642;color:#dbe7f3;font-size:12px;padding:8px 22px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.topbar a{color:#dbe7f3;text-decoration:none}.topbar .left,.topbar .right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topbar a{color:#dbe7f3;text-decoration:none}
+.topbar .right a[href*="facebook.com"],.topbar .right a[href*="twitter.com"],.topbar .right a[href*="youtube.com"],.topbar .right a[href*="instagram.com"]{color:#fff;width:26px;height:26px;border-radius:7px;display:inline-grid;place-items:center;font-size:14px;font-weight:bold;text-decoration:none;vertical-align:middle}
+.topbar .right a[href*="facebook.com"]{background:#1877f2}
+.topbar .right a[href*="twitter.com"]{background:#000}
+.topbar .right a[href*="youtube.com"]{background:#ff0000}
+.topbar .right a[href*="instagram.com"]{background:linear-gradient(135deg,#f9ce34,#ee2a7b,#6228d7)}.topbar .left,.topbar .right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .topbar .gov{font-weight:bold}.topbar .sep{opacity:.4}
 .main-header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 22px;background:#fff;border-bottom:1px solid #e2e8f0;flex-wrap:wrap;position:relative}
 .brand{display:flex;align-items:center;gap:12px}.brand img{width:72px;height:72px;object-fit:contain}
@@ -28,7 +33,7 @@
 </style></head><body>
 <div class="topbar">
   <div class="left"><span class="gov">Government of<br>Balochistan</span><span class="sep"></span><span>📍 Civil Hospital Quetta, Balochistan</span></div>
-  <div class="right"><a href="tel:+92819216123">☎ +92 81 9216 123</a><span class="sep"></span><a href="mailto:info@burnunitquetta.gov.pk">✉ info@burnunitquetta.gov.pk</a><span class="sep"></span><a href="mailto:burnsph7@gmail.com">✉ burnsph7@gmail.com</a><span class="sep"></span><span>A Project of Health Department, Govt. of Balochistan</span><span class="sep"></span>
+  <div class="right"><a href="tel:+92819216123">☎ +92 81 9216 123</a><span class="sep"></span><a href="mailto:burnsph7@gmail.com">✉ burnsph7@gmail.com</a><span class="sep"></span><span>A Project of Health Department, Govt. of Balochistan</span><span class="sep"></span>
     <a href="https://www.facebook.com/share/1E8E7THw5K/" target="_blank" rel="noopener">f</a>
     <a href="https://twitter.com" target="_blank" rel="noopener">𝕏</a>
     <a href="https://www.youtube.com" target="_blank" rel="noopener">▶</a>
@@ -57,7 +62,7 @@
   document.getElementById('searchGo').addEventListener('click',function(){
     var q=inp.value.trim();if(!q)return;
     if(/emergency|phone|call/i.test(q)){location.href='tel:+92819216123';return}
-    if(/email|mail/i.test(q)){location.href='mailto:info@burnunitquetta.gov.pk';return}
+    if(/email|mail/i.test(q)){location.href='mailto:burnsph7@gmail.com';return}
     var links=[].slice.call(document.querySelectorAll('a'));var hit=links.find(function(a){return a.textContent.toLowerCase().indexOf(q.toLowerCase())>=0});if(hit&&hit.href)location.href=hit.href;
   });
 })();
