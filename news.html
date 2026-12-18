@@ -114,7 +114,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     else{h+='<div class="slide on"><div class="noimg">No pictures</div></div>';}
     if(imgs.length>1){h+='<button class="arw l" type="button" data-act="prev" data-id="'+it.id+'">‹</button><button class="arw r" type="button" data-act="next" data-id="'+it.id+'">›</button><div class="dots">'+imgs.map(function(_,i){return '<i class="'+(i===0?'on':'')+'" data-act="dot" data-id="'+it.id+'" data-i="'+i+'"></i>'}).join('')+'</div>'}
     h+='</div><div class="acts"><button class="btn blue" type="button" data-act="copy" data-id="'+it.id+'">Copy News</button><button class="btn" type="button" data-act="pdf" data-id="'+it.id+'">Download PDF</button>';
-    if(loggedIn)h+='<button class="btn purple" type="button" data-act="edit" data-id="'+it.id+'">Edit</button><button class="btn red" type="button" data-act="del" data-id="'+it.id+'">Delete</button>';
+    if(loggedIn)h+='<button class="btn purple" type="button" data-act="edit" data-id="'+it.id+'">Edit</button><button class="btn red" type="button" data-act="del" data-id="'+it.id+'">🗑 Delete</button>';
     h+='</div></div>';return h;
   }
   var sliderTimer=null;
@@ -130,7 +130,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
       if(b.dataset.act==='pdf'){document.body.classList.add('printing');var c=$('c-'+it.id);c.classList.add('print-target');setTimeout(function(){window.print();setTimeout(function(){c.classList.remove('print-target');document.body.classList.remove('printing')},400)},80);return}
       if(!loggedIn)return;
       if(b.dataset.act==='edit'){openForm(it);return}
-      if(b.dataset.act==='del'){if(confirm('Delete this incident?')){D=D.filter(function(x){return x.id!==it.id});saveAll().then(function(){render()})}return}
+      if(b.dataset.act==='del'){D=D.filter(function(x){return x.id!==it.id});saveAll().then(function(ok){if(ok){msg('Deleted Successfully');render()}});return}
     }
   });
   document.addEventListener('touchstart',function(e){var sl=e.target.closest('.slider');if(sl){sl._x=e.touches[0].clientX}},{passive:true});
