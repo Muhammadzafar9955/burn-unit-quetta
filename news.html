@@ -95,10 +95,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
   function render(){
     var dates=[];D.forEach(function(it){if(it.date&&dates.indexOf(it.date)<0)dates.push(it.date)});dates.sort().reverse();
     var sel=$('dateSel'),old=sel.value;sel.innerHTML='<option value="">All Dates</option>'+dates.map(function(d){return '<option value="'+d+'">'+d+'</option>'}).join('');sel.value=dates.indexOf(old)>=0?old:'';
-    var td=today(),sd=td;
-    if(!D.some(function(it){return it.date===td})){var dd=D.map(function(it){return it.date}).filter(Boolean).sort().reverse();if(dd.length)sd=dd[0]}
-    var mon=sd.slice(0,7);var tod=D.filter(function(it){return (it.date||'').slice(0,7)===mon});
-    $('stDate').textContent=sd;$('stInc').textContent=tod.length;$('stPat').textContent=tod.reduce(function(s,it){return s+total(it)},0);
+    var mon=today().slice(0,7);var tod=D.filter(function(it){return (it.date||'').slice(0,7)===mon});$('stInc').textContent=tod.length;$('stPat').textContent=tod.reduce(function(s,it){return s+total(it)},0);
     var list=D.slice().sort(sortItems).filter(function(it){return !sel.value||it.date===sel.value});
     $('cards').innerHTML=list.length?list.map(card).join(''):'<div style="background:#fff;border:1px solid #d9e2ee;border-radius:12px;padding:30px;text-align:center;color:#5a6e82">Koi incident nahi mila.</div>';
     startSlider();
@@ -159,6 +156,8 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     if(old)D[D.indexOf(old)]=it;else D.push(it);
     $('form').classList.remove('on');editId=null;render();saveAll().then(function(ok){if(ok)render()});
   };
+  function clock(){var d=new Date(),p=function(n){return String(n).padStart(2,'0')};$('stDate').textContent=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())}
+  clock();setInterval(clock,1000);
   load();
 })();
 </script>
