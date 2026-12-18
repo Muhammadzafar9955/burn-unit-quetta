@@ -14,7 +14,7 @@
 .wrap{max-width:920px;margin:18px auto;padding:0 16px}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.bar h1{font-size:24px;margin:0}.bar select,.bar input{padding:9px 11px;border:1px solid #cbd5e1;border-radius:7px;font-size:13px;background:#fff}
 .btn{border:0;border-radius:8px;padding:9px 14px;color:#fff;font-size:12px;font-weight:bold;cursor:pointer;background:#0e9f9a}.btn.blue{background:#2563eb}.btn.red{background:#dc2626}.btn.purple{background:#7c3aed}.btn.gray{background:#64748b}
-#addBtn{display:none;margin-bottom:14px}
+#addBtn{display:none;margin-bottom:14px}#addFloat{display:none;position:fixed;right:18px;bottom:18px;z-index:120;box-shadow:0 6px 18px rgba(15,42,66,.35)}
 .card{background:#fff;border:1px solid #d9e2ee;border-radius:14px;padding:18px;margin-bottom:18px;box-shadow:0 6px 16px rgba(15,42,66,.09)}
 .chead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #e2e8f0;padding-bottom:11px;margin-bottom:12px}
 .chead .no{font-size:18px;font-weight:800;color:#0a2e48}.chead .meta{font-size:12px;color:#5a6e82;margin-top:3px}
@@ -56,13 +56,13 @@ footer{background:#0b5c46;color:#d9f5e8;text-align:center;padding:16px;font-size
 <div class="sticky"><div class="st"><b id="stDate">—</b><span>Date</span></div><div class="st"><b id="stInc">0</b><span>Total Incidents Today</span></div><div class="st"><b id="stPat">0</b><span>Total Patients Today</span></div></div>
 <div class="wrap">
   <div class="bar"><h1>News &amp; Incidents</h1><div><select id="dateSel"><option value="">All Dates</option></select></div></div>
-  <button class="btn purple" id="addBtn" type="button">+ Add New Incident</button>
+  <button class="btn purple" id="addBtn" type="button">+ Add New Incident</button><button class="btn purple" id="addFloat" type="button">+ Add New Incident</button>
   <div id="msg" class="msg"></div>
   <div id="cards"></div>
 </div>
 <div class="modal" id="login"><div class="box" style="max-width:360px"><h3>Super Admin Login</h3><label>Username</label><input id="uUser" type="text"><label>Password</label><input id="uPass" type="password"><button class="btn" id="uLogin" type="button" style="width:100%;margin-top:12px">Login</button><div class="err" id="uErr"></div></div></div>
 <div class="modal" id="form"><div class="box"><h3 id="fTitle">Add New Incident</h3>
-  <div class="grid2"><div><label>Date</label><input id="fDate" type="date"></div><div><label>Time</label><input id="fTime" type="time"></div></div>
+  <div class="grid2"><div><div class="note" id="fModeNote" style="display:none">Yeh purana incident edit ho raha hai — Save dabane par yahi record update hoga. Naya record add karne ke liye “+ Add New Incident” dabayein.</div><label>Date</label><input id="fDate" type="date"></div><div><label>Time</label><input id="fTime" type="time"></div></div>
   <label>Location (city / area only)</label><input id="fLoc" type="text" placeholder="e.g. Quetta, Chaman">
   <label>Type</label><select id="fType"><option>Bomb Blast</option><option>Home Gas Blast</option><option>Petrol Blast</option><option>Other Accidental</option></select>
   <label>Total Patients (auto from age table)</label><input id="fTotal" type="text" value="0" readonly>
@@ -102,7 +102,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     var list=D.slice().sort(sortItems).filter(function(it){return !sel.value||it.date===sel.value});
     $('cards').innerHTML=list.length?list.map(card).join(''):'<div style="background:#fff;border:1px solid #d9e2ee;border-radius:12px;padding:30px;text-align:center;color:#5a6e82">Koi incident nahi mila.</div>';
     startSlider();
-    $('addBtn').style.display=loggedIn?'inline-block':'none';
+    $('addBtn').style.display=loggedIn?'inline-block':'none';$('addFloat').style.display=loggedIn?'inline-block':'none';
   }
   function card(it){
     var num=String(it.number||0).padStart(3,'0'),imgs=(it.images||[]),tm=it.time||'';
@@ -146,8 +146,8 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
   $('fFiles').onchange=function(){var fs=[].slice.call(this.files);if(!fs.length)return;Promise.all(fs.map(compress)).then(function(arr){formImgs=formImgs.concat(arr);drawImgs();$('fFiles').value=''})};
   function drawImgs(){$('fImgs').innerHTML=formImgs.map(function(src,i){return '<div><img src="'+src+'"><button type="button" data-im="del" data-i="'+i+'">×</button><button class="mv" type="button" data-im="up" data-i="'+i+'">↑</button></div>'}).join('')}
   $('fImgs').onclick=function(e){var b=e.target.closest('[data-im]');if(!b)return;var i=Number(b.dataset.i);if(b.dataset.im==='del')formImgs.splice(i,1);else if(i>0){var x=formImgs[i-1];formImgs[i-1]=formImgs[i];formImgs[i]=x}drawImgs()};
-  function openForm(it){editId=it?it.id:null;$('fTitle').textContent=it?'Edit Incident':'Add New Incident';$('fDate').value=it?it.date:today();$('fTime').value=it?(it.time||''):'';$('fLoc').value=it?(it.location||''):'';$('fType').value=it?(it.type||TYPES[0]):TYPES[0];$('fDetail').value=it?(it.detail||''):'';formImgs=(it&&it.images||[]).slice();drawImgs();[].slice.call($('fAges').querySelectorAll('input')).forEach(function(i){i.value=(it&&it.ages&&it.ages[i.dataset.age])||0});totForm();$('fErr').textContent='';$('form').classList.add('on')}
-  $('addBtn').onclick=function(){openForm(null)};
+  function openForm(it){editId=it?it.id:null;$('fTitle').textContent=it?'Edit Incident':'Add New Incident';$('fModeNote').style.display=it?'block':'none';$('fDate').value=it?it.date:today();$('fTime').value=it?(it.time||''):'';$('fLoc').value=it?(it.location||''):'';$('fType').value=it?(it.type||TYPES[0]):TYPES[0];$('fDetail').value=it?(it.detail||''):'';formImgs=(it&&it.images||[]).slice();drawImgs();[].slice.call($('fAges').querySelectorAll('input')).forEach(function(i){i.value=(it&&it.ages&&it.ages[i.dataset.age])||0});totForm();$('fErr').textContent='';$('form').classList.add('on')}
+  $('addBtn').onclick=function(){openForm(null)};$('addFloat').onclick=function(){openForm(null)};
   $('fCancel').onclick=function(){$('form').classList.remove('on')};
   $('fSave').onclick=function(){
     var date=$('fDate').value,loc=$('fLoc').value.trim(),detail=$('fDetail').value.trim();
@@ -157,7 +157,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     var old=editId?find(editId):null;
     var it={id:old?old.id:('n'+Date.now()),number:old?old.number:num,date:date,time:$('fTime').value,location:loc,type:$('fType').value,ages:ages,detail:detail,images:formImgs,ts:old?old.ts:Date.parse(date+'T'+($('fTime').value||'00:00'))||Date.now()};
     if(old)D[D.indexOf(old)]=it;else D.push(it);
-    $('form').classList.remove('on');saveAll().then(function(ok){if(ok)render()});
+    $('form').classList.remove('on');editId=null;saveAll().then(function(ok){if(ok)render()});
   };
   load();
 })();
