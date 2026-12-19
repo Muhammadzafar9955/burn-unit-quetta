@@ -19,6 +19,7 @@ textarea{min-height:80px;resize:vertical}
 .err{color:#dc2626;font-weight:bold;font-size:12px;min-height:18px;margin-top:8px}.msg{color:#16a34a;font-weight:bold;font-size:12px;min-height:18px;margin-top:8px}
 .hidden{display:none!important}
 .pw{position:relative}.pw input{padding-right:48px}.pw button{position:absolute;right:6px;top:6px;border:0;background:#eef2f7;border-radius:6px;width:34px;height:30px;cursor:pointer;font-size:14px}
+.notif{background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:8px;margin:8px 0;font-size:12px}
 .bell{position:fixed;right:20px;bottom:20px;z-index:80;border:0;border-radius:50%;width:52px;height:52px;background:#dc2626;color:#fff;font-size:22px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 .badge{position:absolute;top:-4px;right:-4px;background:#f59e0b;color:#0a2e48;border-radius:999px;font-size:11px;font-weight:bold;padding:2px 6px}
 .item{border:1px solid #d9e2ee;border-radius:9px;padding:11px;margin:9px 0;font-size:12px;background:#f8fafc}
@@ -49,6 +50,7 @@ footer{background:#0b5c46;color:#d9f5e8;text-align:center;padding:16px;font-size
 <button class="btn gray" id="superBtn" type="button">Super Admin Login</button>
 </div>
 <div class="card hidden" id="userCard"><h2 id="userTitle">Apna District Incident Bhejein</h2>
+<div id="userNotif"></div>
 <div class="row"><div><label>Date</label><input id="iDate" type="date"></div><div><label>Time</label><input id="iTime" type="time"></div></div>
 <label>Location (city / area)</label><input id="iLoc">
 <label>Type</label><select id="iType"><option>Bomb Blast</option><option>Home Gas Blast</option><option>Petrol Blast</option><option>Other Accidental</option></select>
@@ -84,10 +86,11 @@ function show(id){$(id).classList.remove('hidden')}
 function hide(id){$(id).classList.add('hidden')}
 function msg(id,t){$(id).textContent=t;setTimeout(function(){$(id).textContent=''},3500)}
 function loadAll(){return Promise.all([get('districtUsers'),get('districts'),get('pending')]).then(function(a){USERS=a[0]||{};DISTS=Array.isArray(a[1])&&a[1].length?a[1]:DIST.slice();PENDING=Array.isArray(a[2])?a[2]:[];fillDistricts($('district'));checkSession()})}
+function renderUserMsgs(){if(!CUR)return;msgs(CUR).then(function(m){$('userNotif').innerHTML=m&&m.length?m.slice(0,5).map(function(x){return '<div class="notif">'+esc(x.text)+' <small style="color:#5a6e82">'+esc(x.time||'')+'</small></div>'}).join(''):''})}
 function checkSession(){
   if(SUPER){hide('loginCard');show('superCard');show('bell');renderBell();return}
   var id=localStorage.getItem('bu_user');
-  if(id&&USERS[id]&&!USERS[id].blocked){CUR=id;hide('loginCard');show('userCard');showBellIfSuper();renderMy()}
+  if(id&&USERS[id]&&!USERS[id].blocked){CUR=id;hide('loginCard');show('userCard');showBellIfSuper();renderMy();renderUserMsgs()}
 }
 function showBellIfSuper(){if(SUPER)show('bell')}
 $('eye').onclick=function(){var p=$('password');p.type=p.type==='password'?'text':'password'};
@@ -100,7 +103,7 @@ $('loginBtn').onclick=function(){
   if(USERS[key].password!==p){$('loginErr').textContent='Password galat hai';return}
   if(USERS[key].blocked){$('loginErr').textContent='Ye user block hai';return}
   CUR=key;USERS[key].lastLogin=new Date().toLocaleString('en-GB');put('districtUsers',USERS);
-  localStorage.setItem('bu_user',key);$('loginErr').textContent='';hide('loginCard');show('userCard');$('userTitle').textContent=d+' — Incident Bhejein';renderMy();
+  localStorage.setItem('bu_user',key);$('loginErr').textContent='';hide('loginCard');show('userCard');$('userTitle').textContent=d+' — Incident Bhejein';renderMy();renderUserMsgs();
 };
 $('superBtn').onclick=function(){var u=prompt('Username'),p=prompt('Password');if(u==='burn.unit.admin'&&p==='Za@12345far*'){SUPER=true;localStorage.setItem('bu_super','1');hide('loginCard');show('superCard');show('bell');renderBell()}else alert('Wrong Username or Password')};
 $('logoutBtn').onclick=function(){localStorage.removeItem('bu_user');CUR=null;hide('userCard');show('loginCard')};
@@ -126,7 +129,7 @@ $('notifList').onclick=function(e){
   put('pending',PENDING).then(function(){
     if(act==='approved'){get('news').then(function(n){var arr=Array.isArray(n)?n:[];arr.unshift({id:'n'+Date.now(),number:arr.length+1,date:it.date,time:it.time,location:it.location,type:it.type,ages:it.ages,detail:it.detail,images:it.images,ts:Date.now()});return put('news',arr)})}
     return msgs(it.uid).then(function(m){m.unshift({text:'Aap ka data '+(act==='approved'?'Approve':'Reject')+' ho gaya',time:new Date().toLocaleString('en-GB')});return put('userMessages/'+it.uid,m)});
-  }).then(function(){renderBell();renderNotifs();msg('superMsg',act==='approved'?'Approved':'Rejected');renderMy()});
+  }).then(function(){renderBell();renderNotifs();msg('superMsg',act==='approved'?'Approved':'Rejected');renderMy();renderUserMsgs()});
 };
 $('sdAdd').onclick=function(){var n=$('sdName').value.trim();if(!n)return;if(DISTS.indexOf(n)>=0){msg('superMsg','District pehle se hai');return}DISTS.push(n);put('districts',DISTS).then(function(ok){msg('superMsg',ok?'Saved Successfully':'Save failed');if(ok){fillDistricts($('district'));$('sdName').value=''}})};
 loadAll();
