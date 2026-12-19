@@ -180,7 +180,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
 <button class="nbell" id="nbBell" type="button" style="display:none">🔔<span id="nbCount">0</span></button><div class="ncard" id="nbCard" style="display:none"><h3>Approval Requests <button id="nbClose" type="button" style="float:right;background:#64748b;padding:3px 8px">×</button></h3><div id="nbList"></div></div>
 <script>
 (function(){
-  if(localStorage.getItem('bu_super')!=='1')return;
+  var SUPER=localStorage.getItem('bu_super')==='1';
   var B='https://burn-unit-quetta-default-rtdb.firebaseio.com/burn_unit_records/';
   function $(i){return document.getElementById(i)}
   function get(p){return fetch(B+p+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
@@ -188,10 +188,17 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   var P=[];
   function render(){
+    $('nbBell').style.display='block';
+    if(!SUPER){$('nbCount').textContent='';$('nbList').innerHTML='<p style="font-size:12px;color:#5a6e82">Approval dekhne ke liye Super Admin login karein.</p><button id="nbLogin" type="button" style="background:#0b5c46;padding:8px 12px">Super Admin Login</button>';return}
     var n=P.filter(function(x){return x.status==='pending'}).length;
-    $('nbCount').textContent=n;$('nbBell').style.display='block';
+    $('nbCount').textContent=n;
     $('nbList').innerHTML=n?P.filter(function(x){return x.status==='pending'}).map(function(x){return '<div class="nitem"><b>'+esc(x.by)+' ('+esc(x.district)+') ne naya incident bheja hai</b><br>'+esc(x.type)+', '+x.total+' patients, '+esc(x.time)+'<br><button data-ap="'+x.id+'" style="background:#2563eb">Approve</button><button data-rj="'+x.id+'" style="background:#dc2626">Reject</button></div>'}).join(''):'<p style="font-size:12px;color:#5a6e82">Koi naya request nahi.</p>';
   }
+  document.addEventListener('click',function(e){
+    if(!e.target.closest||!e.target.closest('#nbLogin'))return;
+    var u=prompt('Username'),p=prompt('Password');
+    if(u==='burn.unit.admin'&&p==='Za@12345far*'){SUPER=true;localStorage.setItem('bu_super','1');render()}else alert('Wrong Username or Password');
+  });
   $('nbBell').onclick=function(){var c=$('nbCard');c.style.display=c.style.display==='none'?'block':'none'};
   $('nbClose').onclick=function(){$('nbCard').style.display='none'};
   $('nbList').onclick=function(e){
