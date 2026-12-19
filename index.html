@@ -128,12 +128,9 @@ nav a.active{background:#0b5c46!important;color:#fff!important;border-bottom-col
   <div class="hero-right">
     <div class="hero-pic-tools" id="heroPicTools"><button class="a" data-pic-tool="Pic Add" type="button">Pic Add</button><button class="b" data-pic-tool="Pic Change" type="button">Pic Change</button><button class="c" data-pic-tool="Pic Delete" type="button">Pic Delete</button><button class="d" data-pic-tool="Pic Adjust" type="button">Pic Adjust</button></div>
 <div class="hrb" id="hrBanner">
-  <div class="hrb-s on"><img src="assets/slide1.jpg" alt="Banner 1"></div>
-  <div class="hrb-s"><img src="assets/slide2.jpg" alt="Banner 2"></div>
-  <div class="hrb-s"><img src="assets/slide3.jpg" alt="Banner 3"></div>
-  <div class="hrb-s"><img src="assets/slide4.jpg" alt="Banner 4"></div>
+  <div id="hrSlides"></div>
   <button class="hrb-a l" id="hrPrev" type="button">‹</button><button class="hrb-a r" id="hrNext" type="button">›</button>
-  <div class="hrb-d" id="hrDots"><i class="on"></i><i></i><i></i><i></i></div>
+  <div class="hrb-d" id="hrDots"></div>
   <button class="hrb-edit" id="hrEditBtn" type="button">Banner Edit</button>
 </div>
 
@@ -497,26 +494,27 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
 })();
 </script>
 <div class="hrb-modal" id="hrLogin"><div class="hrb-box" style="max-width:360px"><h3>Super Admin Login</h3><label>Username</label><input id="hrUser" type="text" style="width:100%;padding:9px"><label>Password</label><input id="hrPass" type="password" style="width:100%;padding:9px"><button class="hrb-btn" id="hrLoginBtn" type="button" style="margin-top:12px;width:100%">Login</button><div id="hrErr" style="color:#dc2626;font-size:12px;font-weight:bold"></div></div></div>
-<div class="hrb-modal" id="hrPanel"><div class="hrb-box"><h3>Edit Banner Pictures</h3><div id="hrList"></div><div id="hrMsg" style="color:#16a34a;font-weight:bold;font-size:13px"></div><div style="display:flex;gap:8px"><button class="hrb-btn" id="hrSave" type="button">Save</button><button class="hrb-btn" id="hrClose" type="button" style="background:#64748b">Close</button></div></div></div>
+<div class="hrb-modal" id="hrPanel"><div class="hrb-box"><h3>Edit Banner Pictures</h3><div id="hrList"></div><div id="hrMsg" style="color:#16a34a;font-weight:bold;font-size:13px"></div><div style="display:flex;gap:8px"><button class="hrb-btn" id="hrAdd" type="button" style="background:#2563eb">+ Add Picture</button><button class="hrb-btn" id="hrSave" type="button">Save</button><button class="hrb-btn" id="hrClose" type="button" style="background:#64748b">Close</button></div></div></div>
 <script>
 (function(){
   var U='https://burn-unit-quetta-default-rtdb.firebaseio.com/burn_unit_records/heroBanner.json';
   var D=['assets/slide1.jpg','assets/slide2.jpg','assets/slide3.jpg','assets/slide4.jpg'],cur=0,t=null,logged=false;
   function $(i){return document.getElementById(i)}
-  function render(){var s=[].slice.call(document.querySelectorAll('#hrBanner .hrb-s'));s.forEach(function(x,i){x.classList.toggle('on',i===cur);var im=x.querySelector('img');im.src=D[i]||D[0]});[].slice.call($('hrDots').children).forEach(function(x,i){x.classList.toggle('on',i===cur)})}
-  function go(i){cur=(i+4)%4;render()}
+  function render(){if(cur>=D.length)cur=0;$('hrSlides').innerHTML=D.map(function(src,i){return '<div class="hrb-s'+(i===cur?' on':'')+'"><img src="'+src+'" alt="Banner" loading="lazy"></div>'}).join('');$('hrDots').innerHTML=D.map(function(_,i){return '<i class="'+(i===cur?'on':'')+'" data-i="'+i+'"></i>'}).join('');[].slice.call($('hrDots').children).forEach(function(x,i){x.onclick=function(){go(i);auto()}})}
+  function go(i){if(!D.length)return;cur=(i+D.length)%D.length;render()}
   function auto(){clearInterval(t);t=setInterval(function(){go(cur+1)},4000)}
   $('hrNext').onclick=function(){go(cur+1);auto()};$('hrPrev').onclick=function(){go(cur-1);auto()};
-  [].slice.call($('hrDots').children).forEach(function(x,i){x.onclick=function(){go(i);auto()}});
   var b=$('hrBanner');b.onmouseenter=function(){clearInterval(t)};b.onmouseleave=auto;
   var sx=null;b.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});b.addEventListener('touchend',function(e){if(sx!=null){var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)go(dx<0?cur+1:cur-1);sx=null;auto()}},{passive:true});
   $('hrEditBtn').onclick=function(){if(!logged){$('hrLogin').classList.add('on');$('hrErr').textContent=''}else{draw()}};
   $('hrLoginBtn').onclick=function(){if($('hrUser').value.trim()==='burn.unit.admin'&&$('hrPass').value.trim()==='Za@12345far*'){logged=true;$('hrLogin').classList.remove('on');draw()}else{$('hrErr').textContent='Wrong Username or Password'}};
-  function draw(){$('hrList').innerHTML=D.map(function(src,i){return '<div><label>Slide '+(i+1)+'</label><img src="'+src+'"><input type="file" accept="image/*" data-i="'+i+'"></div>'}).join('');$('hrPanel').classList.add('on')}
+  function draw(){$('hrList').innerHTML=D.map(function(src,i){return '<div><label>Slide '+(i+1)+'</label><img src="'+src+'"><input type="file" accept="image/*" data-i="'+i+'"><button type="button" class="hrb-del" data-del="'+i+'" style="background:#dc2626;padding:4px 8px;font-size:10px;margin-top:4px">Delete</button></div>'}).join('')+(D.length<15?'<div style="font-size:11px;color:#5a6e82;margin-top:8px">Max 15 pictures. Currently '+D.length+'.</div>':'<div style="font-size:11px;color:#dc2626;margin-top:8px">Maximum 15 pictures reached.</div>');$('hrPanel').classList.add('on')}
   $('hrList').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var w=im.width,h=im.height,max=900;if(w>max){h=Math.round(h*max/w);w=max}var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);D[Number(e.target.dataset.i)]=c.toDataURL('image/jpeg',0.8);draw();render()};im.src=r.result};r.readAsDataURL(f)});
   $('hrSave').onclick=function(){fetch(U,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(D)}).then(function(r){$('hrMsg').textContent=r.ok?'Saved Successfully':'Save failed - please retry';setTimeout(function(){$('hrMsg').textContent=''},3000)})};
   $('hrClose').onclick=function(){$('hrPanel').classList.remove('on')};
-  fetch(U,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(Array.isArray(v)&&v.length===4){D=v;render()}}).catch(function(){});
+  $('hrAdd').onclick=function(){if(D.length>=15){$('hrMsg').textContent='Maximum 15 pictures';return}D.push(D[0]);draw()};
+  $('hrList').addEventListener('click',function(e){var d=e.target.closest('[data-del]');if(!d)return;if(D.length<=1){$('hrMsg').textContent='At least 1 picture required';return}D.splice(Number(d.dataset.del),1);if(cur>=D.length)cur=0;draw();render()});
+  fetch(U,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(Array.isArray(v)&&v.length>=1&&v.length<=15){D=v;cur=0;render()}}).catch(function(){});
   render();auto();
 })();
 </script>
