@@ -103,7 +103,7 @@ $('loginBtn').onclick=function(){
   if(USERS[key].password!==p){$('loginErr').textContent='Password galat hai';return}
   if(USERS[key].blocked){$('loginErr').textContent='Ye user block hai';return}
   CUR=key;USERS[key].lastLogin=new Date().toLocaleString('en-GB');put('districtUsers',USERS);
-  localStorage.setItem('bu_user',key);$('loginErr').textContent='';hide('loginCard');show('userCard');$('userTitle').textContent=d+' — Incident Bhejein';renderMy();renderUserMsgs();
+  localStorage.setItem('bu_user',key);$('loginErr').textContent='';hide('loginCard');show('userCard');$('userTitle').textContent=d+' — Incident Bhejein';if(!$('iDate').value)$('iDate').value=today();renderMy();renderUserMsgs();
 };
 $('superBtn').onclick=function(){var u=prompt('Username'),p=prompt('Password');if(u==='burn.unit.admin'&&p==='Za@12345far*'){SUPER=true;localStorage.setItem('bu_super','1');hide('loginCard');show('superCard');show('bell');renderBell()}else alert('Wrong Username or Password')};
 $('logoutBtn').onclick=function(){localStorage.removeItem('bu_user');CUR=null;hide('userCard');show('loginCard')};
