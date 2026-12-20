@@ -644,8 +644,8 @@ Object.keys(EXTRA).forEach(function(k){Object.keys(EXTRA[k]).forEach(function(w)
     var host=document.querySelector('.hdr-actions')||document.querySelector('.ha')||document.querySelector('.hdr')||document.querySelector('header');
     if(!host)return;
     var w=document.createElement('div');w.className='lang-wrap';
-    w.innerHTML='<button class="lang-btn" id="langBtn" type="button">🌐 Language ∨</button><div class="lang-menu" id="langMenu"><h4>Select Language</h4>'+LANGS.map(function(x){return '<button type="button" data-lang="'+x[0]+'" class="'+(x[0]===cur?'sel':'')+'"><span>'+esc(x[1])+'</span><span>'+(x[0]===cur?'✓':'')+'</span></button>'}).join('')+'</div>';
-    host.appendChild(w);
+    w.innerHTML='<button class="lang-btn" id="langBtn" type="button">🌐 Language</button><div class="lang-menu" id="langMenu"><h4>Select Language</h4>'+LANGS.map(function(x){return '<button type="button" data-lang="'+x[0]+'" class="'+(x[0]===cur?'sel':'')+'"><span>'+esc(x[1])+'</span><span>'+(x[0]===cur?'✓':'')+'</span></button>'}).join('')+'</div>';
+    var em=host.querySelector('.emerg')||host.querySelector('a[href^="tel:"]');if(em&&em.parentNode)em.parentNode.insertBefore(w,em);else host.appendChild(w);
     document.getElementById('langBtn').onclick=function(e){e.stopPropagation();document.getElementById('langMenu').classList.toggle('on')};
     document.getElementById('langMenu').onclick=function(e){var b=e.target.closest('[data-lang]');if(!b)return;cur=b.dataset.lang;localStorage.setItem('bu_lang',cur);location.reload()};
     document.addEventListener('click',function(e){if(!e.target.closest('.lang-wrap')){var m=document.getElementById('langMenu');if(m)m.classList.remove('on')}});
@@ -662,7 +662,7 @@ Object.keys(EXTRA).forEach(function(k){Object.keys(EXTRA[k]).forEach(function(w)
       if(n.parentElement&&n.parentElement.closest('.lang-wrap'))continue;
       var v=conv(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;
     }
-    var btn=document.querySelector('.lang-btn');if(btn&&btn.textContent.indexOf('Language')<0&&cur==='en')btn.textContent='🌐 Language ∨';
+    var btn=document.querySelector('.lang-btn');if(btn&&btn.textContent.indexOf('Language')<0&&cur==='en')btn.textContent='🌐 Language';
     if(!obs){obs=new MutationObserver(function(){clearTimeout(window.__langT);window.__langT=setTimeout(apply,250)});obs.observe(document.body,{childList:true,subtree:true,characterData:true})}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){build();apply()});else{build();apply()}
