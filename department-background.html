@@ -59,6 +59,22 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
 [dir=rtl] .mh,[dir=rtl] .home-row,[dir=rtl] .topbar,[dir=rtl] .wrap,[dir=rtl] header{direction:rtl}
 [dir=rtl] .lang-menu{right:auto;left:0}
 @media(max-width:600px){.lang-btn{font-size:10px;padding:6px 8px}.lang-menu{width:180px}}
+
+body{background:#EEF8F0!important}
+#page-data{width:90%;max-width:1100px;margin:34px auto;padding:0}
+#page-data .db-card{background:#FFFFFF;border-radius:24px;padding:40px;box-shadow:0 10px 30px rgba(5,46,34,.12);position:relative;overflow:hidden}
+#page-data .db-card:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-24px;height:52px;border-radius:50% 50% 0 0;background:#CDEED6;z-index:0}
+#page-data .db-title{position:relative;z-index:1;margin:-40px -40px 30px;padding:46px 40px 54px;background:linear-gradient(135deg,#052E22 0%,#0A7A44 60%,#1DB954 100%);color:#FFFFFF;text-align:center;border-radius:24px 24px 0 0}
+#page-data .db-title:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-18px;height:38px;border-radius:50% 50% 0 0;background:linear-gradient(90deg,#0A7A44,#1DB954);z-index:0}
+#page-data .db-title h1{font-size:42px;line-height:1.15;font-weight:800;color:#FFFFFF;margin:0;position:relative;z-index:1}
+#page-data .db-date{display:inline-block;background:#E3F3E6;color:#063D2A;border-radius:999px;padding:8px 18px;font-size:20px;font-weight:bold;margin-top:18px;position:relative;z-index:1}
+#page-data .db-sub{display:inline-block;background:rgba(255,255,255,.18);color:#FFFFFF;border-radius:999px;padding:6px 14px;font-size:15px;margin-top:12px;position:relative;z-index:1}
+#page-data .db-para{display:flex;gap:14px;margin-bottom:22px;position:relative;z-index:1}
+#page-data .db-ic{flex:0 0 28px;height:28px;border-radius:50%;background:#E3F3E6;color:#0A7A44;display:grid;place-items:center;font-size:14px}
+#page-data .db-body p{font-size:18px;line-height:1.8;color:#17352A;text-align:left;margin:0}
+#page-data .db-body strong,#page-data .db-body b{color:#063D2A;font-weight:800}
+#page-data .pg-album{margin-top:18px;position:relative;z-index:1}
+@media(max-width:700px){#page-data{width:100%;margin:14px auto;padding:0 8px}#page-data .db-card{padding:18px}#page-data .db-title{margin:-18px -18px 20px;padding:28px 18px 34px}#page-data .db-title h1{font-size:28px}#page-data .db-date{font-size:15px;padding:6px 12px}#page-data .db-sub{font-size:12px}#page-data .db-body p{font-size:16px}#page-data .db-ic{flex-basis:22px;height:22px;font-size:11px}}
 </style></head><body>
 <div class="topbar">
   <div class="left"><span class="gov">Government of<br>Balochistan</span><span class="sep"></span><span>📍 Sandeman Provincial Hospital Quetta, Balochistan</span></div>
@@ -96,7 +112,7 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
   });
 })();
 </script><style id="pg-admin-style">
-#page-data{max-width:900px;margin:34px auto;padding:0 20px}
+
 #page-data .pd-card{background:#fff;border:1px solid #d9e2ee;border-radius:14px;padding:22px;box-shadow:0 6px 16px rgba(15,42,66,.08);text-align:center}
 #page-data .pd-card h2{font-size:32px;color:#0d2b45;margin:0 0 12px}
 #page-data .pd-card p{font-size:15px;color:#37546e;line-height:1.7;white-space:pre-wrap;margin:0 0 14px}
@@ -139,11 +155,17 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     var box=$('page-data');box.innerHTML='';
     var pics=Array.isArray(current.pics)?current.pics:(current.pic?[current.pic]:[]);
     if(!current.heading&&!current.detail&&!pics.length)return;
-    var card=document.createElement('div');card.className='pd-card';
-    if(current.heading){var h=document.createElement('h2');h.textContent=current.heading;card.appendChild(h)}
-    if(current.detail){var p=document.createElement('p');p.textContent=current.detail;card.appendChild(p)}
-    if(pics.length){var album=document.createElement('div');album.className='pg-album';pics.forEach(function(p){var o=typeof p==='string'?{src:p}:p;var wrap=document.createElement('div');var i=document.createElement('img');i.src=o.src;i.alt=o.name||current.heading||'';i.style.objectFit=o.fit||'cover';i.style.objectPosition=(o.x==null?50:o.x)+'% '+(o.y==null?0:o.y)+'%';i.style.transform='scale('+(o.zoom||1)+')';wrap.appendChild(i);if(o.name||o.role){var m=document.createElement('div');m.className='pg-pmeta';if(o.name){var n=document.createElement('div');n.className='pg-pname';n.textContent=o.name;m.appendChild(n)}if(o.role){var r=document.createElement('div');r.className='pg-prole';r.textContent=o.role;m.appendChild(r)}wrap.appendChild(m)}album.appendChild(wrap)});card.appendChild(album)}
-    box.appendChild(card);
+    var head=current.heading||'',parts=head.split(' – '),title=parts[0],dateLine=parts[1]?('📅 '+parts[1]):'';
+    var paras=(current.detail||'').split(/\n\s*\n/).map(function(s){return s.trim()}).filter(Boolean);
+    var sub=paras.shift()||'';
+    var keys=['Sandeman Provincial Hospital Quetta','Government of Balochistan','November 2022','20-bedded ward','Intensive Care Unit (ICU)','24/7','More than 90%','more than 80%'];
+    function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+    function b(s){var t=e(s);keys.forEach(function(k){t=t.split(k).join('<strong>'+k+'</strong>')});return t}
+    var html='<div class="db-card"><div class="db-title"><h1>'+e(title)+'</h1>'+(dateLine?'<div class="db-date">'+e(dateLine)+'</div>':'')+'<div class="db-sub">📖 '+e(sub)+'</div></div><div class="db-body">';
+    paras.forEach(function(p){html+='<div class="db-para"><span class="db-ic">✦</span><p>'+b(p)+'</p></div>'});
+    html+='</div>';
+    if(pics.length){html+='<div class="pg-album">'+pics.map(function(p){var o=typeof p==='string'?{src:p}:p;return '<div><img src="'+e(o.src)+'" alt="'+e(o.name||'')+'" style="object-fit:'+e(o.fit||'cover')+';object-position:'+(o.x==null?50:o.x)+'% '+(o.y==null?0:o.y)+'%;transform:scale('+(o.zoom||1)+')">'+(o.name||o.role?'<div class="pg-pmeta">'+(o.name?'<div class="pg-pname">'+e(o.name)+'</div>':'')+(o.role?'<div class="pg-prole">'+e(o.role)+'</div>':'')+'</div>':'')+'</div>'}).join('')+'</div>'}
+    html+='</div>';box.innerHTML=html;
   }
   function fill(){ $('pgHeading').value=current.heading||'';$('pgDetail').value=current.detail||''; }
   var firstLoad=true;
