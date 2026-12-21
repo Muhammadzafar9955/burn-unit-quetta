@@ -203,7 +203,7 @@ body{background:#EEF8F0!important}
 <script>
 var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-default-rtdb.firebaseio.com',apiKey:'AIzaSyBnpYWLXrLdKNYd_ol88P-JA3zh-X1Zqdc',authDomain:'burn-unit-quetta.firebaseapp.com',storageBucket:'burn-unit-quetta.firebasestorage.app',messagingSenderId:'87647625049',appId:'1:87647625049:web:3c6669b540bf4c5b1f3648',measurementId:'G-3T130EYH7M'};
 (function(){
-  var KEY='burn-prevention-awareness',PATH='burn_unit_records/pages/'+KEY,USER='burn.unit.admin',PASS='Za@12345far*',loggedIn=false,current={};
+  var KEY='burn-prevention-awareness',PATH='burn_unit_records/pages/'+KEY,USER='burn.unit.admin',PASS='Za@12345far*',loggedIn=localStorage.getItem('bu_super')==='1',current={};
   function $(id){return document.getElementById(id)}
   function get(){return fetch(FBCFG.databaseURL+'/'+PATH+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
   function put(o){return fetch(FBCFG.databaseURL+'/'+PATH+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).catch(function(){})}
@@ -226,7 +226,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     else{$('pgErr').textContent='Wrong Username or Password'}
   });
   $('pgAdminBtn').addEventListener('click',function(){if(!loggedIn){$('pgLogin').style.display='flex';$('pgUser').value='';$('pgPass').value='';$('pgErr').textContent=''}else{$('pgEdit').style.display=$('pgEdit').style.display==='none'?'block':'none'}});
-  $('pgClose').addEventListener('click',function(){loggedIn=false;$('pgEdit').style.display='none'});
+  $('pgClose').addEventListener('click',function(){loggedIn=localStorage.getItem('bu_super')==='1';$('pgEdit').style.display='none'});
   function norm(){
     if(!Array.isArray(current.pics))current.pics=current.pic?[{src:current.pic,name:'',role:'',x:50,y:0,zoom:1,fit:'cover'}]:[];
     else current.pics=current.pics.map(function(p){return typeof p==='string'?{src:p,name:'',role:'',x:50,y:0,zoom:1,fit:'cover'}:p});
@@ -499,4 +499,6 @@ Object.keys(EXTRA).forEach(function(k){Object.keys(EXTRA[k]).forEach(function(w)
   render();auto();
 })();
 </script>
+
+<script src="assets/admin-gate.js"></script>
 </body></html>

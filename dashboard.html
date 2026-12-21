@@ -152,7 +152,7 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
 var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-default-rtdb.firebaseio.com',apiKey:'AIzaSyBnpYWLXrLdKNYd_ol88P-JA3zh-X1Zqdc',authDomain:'burn-unit-quetta.firebaseapp.com',storageBucket:'burn-unit-quetta.firebasestorage.app',messagingSenderId:'87647625049',appId:'1:87647625049:web:3c6669b540bf4c5b1f3648',measurementId:'G-3T130EYH7M'};
 (function(){
   var YEARS=[2022,2023,2024,2025,2026,2027],MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],AGES=[["neo","Neonate (0-28 Days)"],["baby","Baby / Infant (1 Month - 1 Year)"],["toddler","Toddler (1-5 Years)"],["child","Child (6-12 Years)"],["teen","Teenager (13-18 Years)"],["adult","Adult (19-40 Years)"],["middle","Middle Age (41-60 Years)"],["old","Old Age (60+ Years)"]],CATS=[["bomb","Bomb Blast"],["homeGas","Home Gas Blast"],["petrol","Petrol Blast"],["other","Other Accidental"],["mortality","Mortality"]];
-  var KEY='burn_unit_records/dashboardNew',D={yearly:{patients:{},surgeries:{},dressing:{}},details:{}},paused=false,loggedIn=false,curCat=null,curYear=2027,dirty=false,saveTimer=null,lastJSON='';
+  var KEY='burn_unit_records/dashboardNew',D={yearly:{patients:{},surgeries:{},dressing:{}},details:{}},paused=false,loggedIn=localStorage.getItem('bu_super')==='1',curCat=null,curYear=2027,dirty=false,saveTimer=null,lastJSON='';
   function $(id){return document.getElementById(id)}
   function get(){return fetch(FBCFG.databaseURL+'/'+KEY+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
   function put(o){return fetch(FBCFG.databaseURL+'/'+KEY+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.ok}).catch(function(){return false})}
@@ -215,7 +215,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
   document.querySelectorAll('#slicer button').forEach(function(b){b.addEventListener('click',function(){if(dirty)commit(false);document.querySelectorAll('#slicer button').forEach(function(x){x.classList.remove('sel')});b.classList.add('sel');openDetail(b.dataset.cat)})});
   document.querySelectorAll('.tab-btn').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.tab-btn').forEach(function(x){x.classList.remove('active')});b.classList.add('active');document.querySelectorAll('.tab-content').forEach(function(x){x.classList.remove('active')});$(b.dataset.tab).classList.add('active')})});
   $('uLogin').onclick=function(){var u=$('uUser').value.trim(),p=$('uPass').value.trim();if(u==='burn.unit.admin'&&p==='Za@12345far*'){loggedIn=true;$('login').style.display='none';$('uErr').textContent='';bindEdit()}else{$('uErr').textContent='Wrong Username or Password'}};
-  $('superBtn').onclick=function(){if(!loggedIn){$('login').style.display='flex';$('uUser').value='';$('uPass').value='';$('uErr').textContent=''}else{if(dirty)commit(false);loggedIn=false;bindEdit()}};
+  $('superBtn').onclick=function(){if(!loggedIn){$('login').style.display='flex';$('uUser').value='';$('uPass').value='';$('uErr').textContent=''}else{if(dirty)commit(false);loggedIn=localStorage.getItem('bu_super')==='1';bindEdit()}};
   $('editBtn').onclick=function(){$('detail').scrollIntoView({behavior:'smooth',block:'start'})};
   $('saveBtn').onclick=function(){commit(true)};
   $('expBtn').onclick=function(){var rows=[['Category'].concat(YEARS).concat(['Grand Total'])];document.querySelectorAll('.tab-content tbody tr').forEach(function(tr){rows.push([tr.querySelector('td').textContent].concat([].slice.call(tr.querySelectorAll('td[data-k]')).map(function(td){return td.textContent})).concat([tr.querySelector('.rtotal').textContent]))});var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(function(r){return r.join(',')}).join('\n')],{type:'text/csv;charset=utf-8;'}));a.download='burn_unit_figures.csv';a.click();URL.revokeObjectURL(a.href)};
@@ -293,5 +293,7 @@ Object.keys(EXTRA).forEach(function(k){Object.keys(EXTRA[k]).forEach(function(w)
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){build();apply()});else{build();apply()}
 })();
 </script>
+
+<script src="assets/admin-gate.js"></script>
 </body>
 </html>

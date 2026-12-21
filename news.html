@@ -116,7 +116,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
   var URL=FBCFG.databaseURL+'/burn_unit_records/news.json';
   var AGES=[['neo','Neonate'],['baby','Baby / Infant'],['toddler','Toddler'],['child','Child'],['teen','Teenager'],['adult','Adult'],['middle','Middle Age'],['old','Old Age']];
   var TYPES=['Bomb Blast','Home Gas Blast','Petrol Blast','Other Accidental'];
-  var D=[],loggedIn=false,editId=null,formImgs=[],msgTimer=null;
+  var D=[],loggedIn=localStorage.getItem('bu_super')==='1',editId=null,formImgs=[],msgTimer=null;
   function $(id){return document.getElementById(id)}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -170,7 +170,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
   $('dateSel').onchange=render;
   $('searchBtn').onclick=function(){var box=$('searchBox');box.style.display=box.style.display==='none'?'block':'none';if(box.style.display==='block')$('searchInput').focus()};
   $('searchGo').onclick=function(){var q=$('searchInput').value.trim();if(!q)return;var a=[].slice.call(document.querySelectorAll('nav a')).find(function(x){return x.textContent.toLowerCase().indexOf(q.toLowerCase())>=0});if(a)location.href=a.href};
-  $('superBtn').onclick=function(){if(!loggedIn){$('login').classList.add('on');$('uErr').textContent=''}else{loggedIn=false;$('superBtn').textContent='Super Admin';render()}};
+  $('superBtn').onclick=function(){if(!loggedIn){$('login').classList.add('on');$('uErr').textContent=''}else{loggedIn=localStorage.getItem('bu_super')==='1';$('superBtn').textContent='Super Admin';render()}};
   $('uLogin').onclick=function(){if($('uUser').value.trim()==='burn.unit.admin'&&$('uPass').value.trim()==='Za@12345far*'){loggedIn=true;$('login').classList.remove('on');$('superBtn').textContent='Logout Admin';render()}else{$('uErr').textContent='Wrong Username or Password'}};
   $('agesBox')||(function(){var box=$('fAges');box.innerHTML=AGES.map(function(a){return '<div><label>'+a[1]+'</label><input type="number" min="0" data-age="'+a[0]+'" value="0"></div>'}).join('');box.addEventListener('input',totForm)})();
   function totForm(){var n=0;[].slice.call($('fAges').querySelectorAll('input')).forEach(function(i){n+=Number(i.value||0)});$('fTotal').value=n}
@@ -290,4 +290,6 @@ Object.keys(EXTRA).forEach(function(k){Object.keys(EXTRA[k]).forEach(function(w)
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){build();apply()});else{build();apply()}
 })();
 </script>
+
+<script src="assets/admin-gate.js"></script>
 
