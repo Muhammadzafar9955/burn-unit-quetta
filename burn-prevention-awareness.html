@@ -59,6 +59,48 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
 [dir=rtl] .mh,[dir=rtl] .home-row,[dir=rtl] .topbar,[dir=rtl] .wrap,[dir=rtl] header{direction:rtl}
 [dir=rtl] .lang-menu{right:auto;left:0}
 @media(max-width:600px){.lang-btn{font-size:10px;padding:6px 8px}.lang-menu{width:180px}}
+
+body{background:#EEF8F0!important}
+#page-data{display:none!important}
+.bp-wrap{max-width:1180px;margin:22px auto;padding:0 16px}
+.bp-banner{position:relative;height:340px;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,#052E22 0%,#0A7A44 60%,#1DB954 100%);box-shadow:0 10px 30px rgba(5,46,34,.18)}
+.bp-text{position:absolute;left:0;top:0;bottom:0;width:44%;padding:30px;color:#fff;display:flex;flex-direction:column;justify-content:center;z-index:4}
+.bp-text b{font-size:clamp(24px,2.8vw,38px);line-height:1.1;font-weight:800;display:block}
+.bp-text small{display:inline-block;align-self:flex-start;background:rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;font-size:14px;margin-top:14px;color:#fff}
+.bp-text .fa-small{background:#E3F3E6;color:#063D2A;font-weight:bold}
+.bp-text .fa-en{font-size:12px;margin-top:8px;color:#fff;text-align:center;align-self:center}
+.bp-text .ur{font-family:"Noto Nastaliq Urdu",Arial,sans-serif;font-size:clamp(26px,3vw,42px);line-height:1.4}
+.bp-pics{position:absolute;right:0;top:0;bottom:0;width:60%;overflow:hidden;border-top-left-radius:46% 100%;border-bottom-left-radius:46% 100%}
+.bp-s{position:absolute;inset:0;transform:translateX(100%);transition:transform .55s ease;display:flex;align-items:center;justify-content:center}
+.bp-s.on{transform:translateX(0)}.bp-s.prev{transform:translateX(-100%)}
+.bp-s img{width:100%;height:100%;object-fit:cover;display:block}
+.bp-wave{position:absolute;left:-8%;right:-8%;bottom:-18px;height:48px;border-radius:50% 50% 0 0;background:#1DB954;z-index:2;opacity:.92}
+.bp-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:6;width:38px;height:38px;border:0;border-radius:50%;background:#fff;color:#052E22;font-size:18px;font-weight:bold;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.bp-arrow.l{left:41%}.bp-arrow.r{right:10px}
+.bp-dots{position:absolute;bottom:10px;left:44%;right:0;z-index:6;display:flex;justify-content:center;gap:7px}
+.bp-dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.6);border:1px solid #fff;cursor:pointer;display:block}
+.bp-dots i.on{background:#F5B301}
+.bp-edit{display:none;position:absolute;top:10px;right:10px;z-index:7;border:0;border-radius:8px;background:#fff;color:#052E22;font-size:11px;font-weight:bold;padding:7px 11px;cursor:pointer}
+.bp-title{background:#063D2A;color:#fff;border-radius:999px;padding:13px 22px;font-size:20px;font-weight:bold;display:inline-block;margin:30px 0 18px}
+.bp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:34px}
+.bp-card{background:#fff;border-radius:20px;padding:16px;box-shadow:0 8px 22px rgba(5,46,34,.10)}
+.bp-card img{width:100%;height:150px;object-fit:contain;background:#E3F3E6;border-radius:12px;display:block}
+.bp-card h3{color:#063D2A;font-size:20px;margin:12px 0 6px}
+.bp-card p{color:#17352A;font-size:16px;line-height:1.6;margin:0}
+.fa-head{background:#063D2A;color:#fff;border-radius:999px;padding:13px 22px;font-size:22px;font-weight:bold;display:inline-block;margin:0 0 18px;direction:rtl}
+.fa-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:18px;direction:rtl}
+.fa-card{background:#fff;border-radius:20px;padding:14px;box-shadow:0 8px 22px rgba(5,46,34,.10);text-align:right}
+.fa-card img{width:100%;height:130px;object-fit:contain;background:#E3F3E6;border-radius:12px;display:block}
+.fa-card h3{color:#063D2A;font-size:18px;margin:10px 0 5px}
+.fa-card p{color:#17352A;font-size:15px;line-height:1.7;margin:0}
+.bp-note{background:#E3F3E6;color:#063D2A;border-radius:999px;padding:12px 18px;text-align:center;font-weight:bold;font-size:16px;margin-bottom:34px;direction:rtl}
+.bp-modal{position:fixed;inset:0;z-index:400;background:rgba(8,20,36,.7);display:none;align-items:center;justify-content:center;padding:16px}.bp-modal.on{display:flex}
+.bp-box{width:min(460px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:14px;padding:20px}
+.bp-box h3{margin:0 0 10px;color:#063D2A}.bp-box label{display:block;font-size:11px;font-weight:bold;margin:8px 0 4px}
+.bp-box input[type=file]{width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px}
+.bp-box img{width:70px;height:90px;object-fit:cover;border-radius:5px;display:block;margin:6px 0}
+.bp-btn{border:0;border-radius:8px;padding:9px 14px;background:#063D2A;color:#fff;font-weight:bold;font-size:12px;cursor:pointer}
+@media(max-width:800px){.bp-wrap{padding:0 8px;margin:12px auto}.bp-banner{height:260px}.bp-text{width:46%;padding:14px}.bp-text b{font-size:19px}.bp-text small{font-size:10px}.bp-pics{width:58%}.bp-dots{left:46%}.bp-arrow{width:28px;height:28px;font-size:15px}.bp-arrow.l{left:44%}.bp-grid,.fa-grid{grid-template-columns:1fr}.bp-title,.fa-head{font-size:16px;border-radius:14px;display:block;text-align:center}.bp-card p{font-size:15px}}
 </style></head><body>
 <div class="topbar">
   <div class="left"><span class="gov">Government of<br>Balochistan</span><span class="sep"></span><span>📍 Sandeman Provincial Hospital Quetta, Balochistan</span></div>
@@ -84,7 +126,37 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
     <a class="emerg" href="tel:+92819216123">☎ 24/7 Emergency<br>081-9216123</a>
   </div>
   <div id="searchBox" style="display:none"><input id="searchInput" type="text" placeholder="Search"><button id="searchGo" type="button">Go</button></div>
-</header><main><section class="simple"></section></main><script>
+</header><main><section class="bp-wrap" id="bpPage">
+<div class="bp-banner" id="bpBanner">
+  <div class="bp-text" id="bpText"></div>
+  <div class="bp-pics" id="bpPics"></div>
+  <button class="bp-arrow l" id="bpPrev" type="button">‹</button>
+  <button class="bp-arrow r" id="bpNext" type="button">›</button>
+  <div class="bp-dots" id="bpDots"></div>
+  <button class="bp-edit" id="bpEditBtn" type="button">Banner Edit</button>
+</div>
+<div class="bp-title">Mehfooz Raho — Burn Prevention Awareness</div>
+<div class="bp-grid">
+  <div class="bp-card"><img src="assets/safety/heater.svg" alt="Gas heater safety"><h3>Gas Heater Safety</h3><p>Gas se bachao, heater ke paas kapra na rakho, sone se pehle heater band karo, gas ki boo aaye to bijli ka button na dabao.</p></div>
+  <div class="bp-card"><img src="assets/safety/kettle.svg" alt="Kitchen safety"><h3>Kitchen Safety</h3><p>Garam chai, doodh, tel bachon se door rakho.</p></div>
+  <div class="bp-card"><img src="assets/safety/flame.svg" alt="Petrol fire safety"><h3>Petrol Fire Safety</h3><p>Petrol aag se door rakho, aag par petrol na dalo.</p></div>
+  <div class="bp-card"><img src="assets/safety/cross.svg" alt="Electric safety"><h3>Electric Safety</h3><p>Geelay haath se bijli ka button na dabao, kati taar ko haath na lagao.</p></div>
+  <div class="bp-card"><img src="assets/safety/bucket.svg" alt="Children safety"><h3>Children Safety</h3><p>Garam pani ki balti akeli na choro, bache ko kitchen me akela na choro.</p></div>
+  <div class="bp-card"><img src="assets/safety/tap.svg" alt="First aid"><h3>First Aid</h3><p>Jal jaye to 20 minute thanda saaf pani dalo, barf nahi lagani, saaf kapre se dhako, foran Burn Unit le aao.</p></div>
+</div>
+<div class="fa-head">آگ سے جلنے پر ابتدائی طبی امداد</div>
+<div class="fa-grid">
+  <div class="fa-card"><img src="assets/safety/blanket.svg" alt="آگ بجھاؤ"><h3>مرحلہ 1 آگ بجھاؤ</h3><p>زمین پر لیٹ جائیں اور کمبل سے ڈھک کر آگ بجھائیں</p></div>
+  <div class="fa-card"><img src="assets/safety/cloth.svg" alt="چپکا کپڑا"><h3>مرحلہ 2 چپکا کپڑا نہ اتاریں</h3><p>جلد سے چپکا ہوا کپڑا کبھی کھینچ کر نہ اتاریں</p></div>
+  <div class="fa-card"><img src="assets/safety/water.svg" alt="ٹھنڈا پانی"><h3>مرحلہ 3 20 منٹ ٹھنڈا پانی</h3><p>جلے ہوئے حصے کو 20 منٹ بہتے ٹھنڈے پانی کے نیچے رکھیں</p></div>
+  <div class="fa-card"><img src="assets/safety/dress.svg" alt="صاف کپڑے"><h3>مرحلہ 4 صاف کپڑے سے ڈھانکیں</h3><p>جلے ہوئے حصے کو صاف اور نرم کپڑے سے ہلکا سا ڈھانک دیں</p></div>
+  <div class="fa-card"><img src="assets/safety/hospital.svg" alt="ہسپتال"><h3>مرحلہ 5 فوراً ہسپتال لے جائیں</h3><p>بڑی یا گہری جلن کی صورت میں فوراً Burn Unit, Sandeman Provincial Hospital Quetta جائیں</p></div>
+  <div class="fa-card"><img src="assets/safety/cross.svg" alt="یہ نہ کریں"><h3>مرحلہ 6 یہ نہ کریں</h3><p>ٹوتھ پیسٹ، ہلدی اور تیل بالکل نہ لگائیں</p></div>
+</div>
+<div class="bp-note">یاد رکھیں: جلن پر برف نہ لگائیں اور گھریلو ٹوٹکے استعمال نہ کریں</div>
+</section>
+<div class="bp-modal" id="bpLogin"><div class="bp-box" style="max-width:360px"><h3>Super Admin Login</h3><label>Username</label><input id="bpUser" type="text" style="width:100%;padding:9px"><label>Password</label><input id="bpPass" type="password" style="width:100%;padding:9px"><button class="bp-btn" id="bpLoginBtn" type="button" style="margin-top:12px;width:100%">Login</button><div id="bpErr" style="color:#dc2626;font-size:12px;font-weight:bold"></div></div></div>
+<div class="bp-modal" id="bpPanel"><div class="bp-box"><h3>Edit Banner Pictures</h3><div id="bpList"></div><div id="bpMsg" style="color:#16a34a;font-weight:bold;font-size:13px"></div><div style="display:flex;gap:8px"><button class="bp-btn" id="bpSave" type="button">Save</button><button class="bp-btn" id="bpClose" type="button" style="background:#64748b">Close</button></div></div></div></main><script>
 (function(){
   var b=document.getElementById('searchBtn'),box=document.getElementById('searchBox'),inp=document.getElementById('searchInput');
   b.addEventListener('click',function(){box.style.display=box.style.display==='none'?'block':'none';if(box.style.display==='block')inp.focus()});
@@ -387,6 +459,44 @@ Object.keys(EXTRA).forEach(function(k){Object.keys(EXTRA[k]).forEach(function(w)
     if(!obs){obs=new MutationObserver(function(){clearTimeout(window.__langT);window.__langT=setTimeout(apply,250)});obs.observe(document.body,{childList:true,subtree:true,characterData:true})}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){build();apply()});else{build();apply()}
+})();
+</script>
+
+<script>
+(function(){
+  var U='https://burn-unit-quetta-default-rtdb.firebaseio.com/burn_unit_records/burnPreventionBanner.json';
+  var DEF=[
+    {img:'assets/safety/heater.svg',title:'Gas Heater Se Ehtiyat Karo',sub:'Heater ke paas kapra, kambal, parda na rakho'},
+    {img:'assets/safety/kettle.svg',title:'Garam Chai Bachon Se Door Rakho',sub:'Garam bartan ka handle andar ki taraf rakho'},
+    {img:'assets/safety/bucket.svg',title:'Bachon Ko Aag Se Door Rakho',sub:'Maachis aur lighter bachon ko na do'},
+    {img:'assets/safety/tap.svg',title:'جلنے پر فرسٹ ایڈ',sub:'20 منٹ تک ٹھنڈا پانی بہائیں',en:'BURN FIRST AID',ur:true}
+  ];
+  var D=DEF.slice(),cur=0,t=null,logged=false;
+  function $(i){return document.getElementById(i)}
+  function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function render(){
+    var d=D[cur]||DEF[0];
+    $('bpText').innerHTML='<b class="'+(d.ur?'ur':'')+'">'+e(d.title)+'</b><small class="'+(d.ur?'fa-small':'')+'">'+e(d.sub)+'</small>'+(d.en?'<small class="fa-en">'+e(d.en)+'</small>':'');
+    $('bpPics').innerHTML=D.map(function(x,i){return '<div class="bp-s'+(i===cur?' on':'')+'"><img src="'+e(x.img)+'" alt="Slide '+(i+1)+'"><div class="bp-wave"></div></div>'}).join('');
+    $('bpDots').innerHTML=D.map(function(_,i){return '<i class="'+(i===cur?'on':'')+'" data-i="'+i+'"></i>'}).join('');
+    [].slice.call($('bpDots').children).forEach(function(x,i){x.onclick=function(){go(i);auto()}});
+    try{if(localStorage.getItem('bu_super')==='1')$('bpEditBtn').style.display='block'}catch(err){}
+  }
+  function go(i){if(!D.length)return;var old=cur;cur=(i+D.length)%D.length;var s=[].slice.call($('bpPics').children);s.forEach(function(x,k){x.classList.remove('on','prev');if(k===old&&old!==cur)x.classList.add('prev')});if(s[cur])s[cur].classList.add('on');renderText();[].slice.call($('bpDots').children).forEach(function(x,k){x.classList.toggle('on',k===cur)})}
+  function renderText(){var d=D[cur]||DEF[0];$('bpText').innerHTML='<b class="'+(d.ur?'ur':'')+'">'+e(d.title)+'</b><small class="'+(d.ur?'fa-small':'')+'">'+e(d.sub)+'</small>'+(d.en?'<small class="fa-en">'+e(d.en)+'</small>':'')}
+  function auto(){clearInterval(t);t=setInterval(function(){go(cur+1)},4000)}
+  $('bpNext').onclick=function(){go(cur+1);auto()};$('bpPrev').onclick=function(){go(cur-1);auto()};
+  var b=$('bpBanner');b.onmouseenter=function(){clearInterval(t)};b.onmouseleave=auto;
+  var sy=null;b.addEventListener('touchstart',function(x){sy=x.touches[0].clientY},{passive:true});
+  b.addEventListener('touchend',function(x){if(sy!=null){var dy=x.changedTouches[0].clientY-sy;if(Math.abs(dy)>30)go(dy<0?cur+1:cur-1);sy=null;auto()}},{passive:true});
+  $('bpEditBtn').onclick=function(){if(!logged){$('bpLogin').classList.add('on');$('bpErr').textContent=''}else draw()};
+  $('bpLoginBtn').onclick=function(){if($('bpUser').value.trim()==='burn.unit.admin'&&$('bpPass').value.trim()==='Za@12345far*'){logged=true;$('bpLogin').classList.remove('on');draw()}else $('bpErr').textContent='Wrong Username or Password'};
+  function draw(){$('bpList').innerHTML=D.map(function(x,i){return '<div><label>Slide '+(i+1)+'</label><img src="'+e(x.img)+'"><input type="file" accept="image/*" data-i="'+i+'"></div>'}).join('');$('bpPanel').classList.add('on')}
+  $('bpList').addEventListener('change',function(ev){var f=ev.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var w=im.width,h=im.height,m=900;if(w>m){h=Math.round(h*m/w);w=m}var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);D[Number(ev.target.dataset.i)].img=c.toDataURL('image/jpeg',0.8);draw();render()};im.src=r.result};r.readAsDataURL(f)});
+  $('bpSave').onclick=function(){fetch(U,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(D)}).then(function(r){$('bpMsg').textContent=r.ok?'Saved Successfully':'Save failed - please retry';setTimeout(function(){$('bpMsg').textContent=''},3000)})};
+  $('bpClose').onclick=function(){$('bpPanel').classList.remove('on')};
+  fetch(U,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(Array.isArray(v)&&v.length===4){D=v;cur=0;render()}}).catch(function(){});
+  render();auto();
 })();
 </script>
 </body></html>
