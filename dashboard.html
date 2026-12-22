@@ -179,8 +179,7 @@ body{background:#EEF8F0!important}
 
 
   <div class="chart-card" id="summaryCard"><div class="ch-head"><div class="ch-left"><div class="ch-bar" style="background:#0E7490"></div><div><h3>Dashboard Summary</h3><small>Total Count by Category</small></div></div><span class="ch-right">All Categories</span></div><div class="bar-wrap" id="summaryBars"></div></div>
-<div class="chart-card" id="burnTypeCard"><div class="ch-head"><div class="ch-left"><div class="ch-bar" style="background:#EA580C"></div><div><h3>Burn Type</h3><small>Distribution of Patients by Burn Type</small></div></div><span class="ch-right">Share of Cases</span></div><div class="burn-body"><div class="donut-wrap"><div class="donut-holder"><svg class="donut-svg" id="burnSvg" viewBox="0 0 210 210"></svg><div class="donut-center"><b id="burnTotal">0</b><small>Total Patients</small></div></div></div><div class="bl-list" id="burnLegend"></div><div class="insight" id="burnInsight"></div></div></div>
-<div class="modal" id="login" style="display:none"><div class="box"><h3>Super Admin Login</h3><p style="font-size:12px;color:#5f7a90">burn.unit.admin only</p><label>Username</label><input id="uUser" type="text"><label>Password</label><input id="uPass" type="password"><button id="uLogin" type="button">Login</button><div class="err" id="uErr"></div></div></div>
+</div></div>
 
 <div class="main">
     <section class="panel">
@@ -216,6 +215,7 @@ body{background:#EEF8F0!important}
   </div>
 </div>
 
+<div class="modal" id="login" style="display:none"><div class="box"><h3>Super Admin Login</h3><p style="font-size:12px;color:#5f7a90">burn.unit.admin only</p><label>Username</label><input id="uUser" type="text"><label>Password</label><input id="uPass" type="password"><button id="uLogin" type="button">Login</button><div class="err" id="uErr"></div></div></div>
 <footer>Hand-coded with HTML5 &bull; CSS3 &bull; JavaScript</footer>
 
 <script>
@@ -244,7 +244,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
   $('summaryBars').innerHTML=ticks+rows.map(function(r){var w=r[1]?Math.max(2,r[1]/axisMax*100):0;return '<div class="bar-row"><div class="bar-label">'+r[0]+'</div><div class="bar-track"><div class="bar-fill" style="width:'+w+'%;background:'+r[2]+'"></div></div><div class="bar-val">'+(r[1]||'—')+'</div></div>'}).join('');
   var bc=[['Bomb Blast','bomb','#DC2626'],['Home Gas Blast','homeGas','#EA580C'],['Petrol Blast','petrol','#DB2777'],['Other Accidental','other','#94A3B8']];
   var vals=bc.map(function(x){return catTotal(x[1])}),tot=vals.reduce(function(a,b){return a+b},0);
-  $('burnTotal').textContent=tot;
+  ($('burnTotal')||{textContent:'',innerHTML:''}).textContent=tot;
   var cx=105,cy=105,r=82,sw=34,C=2*Math.PI*r,off=0,svg='';
   if(tot>0){
     bc.forEach(function(x,i){
@@ -255,11 +255,11 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
       off+=len;
     });
   }else svg='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="#e2e8f0" stroke-width="'+sw+'"></circle>';
-  $('burnSvg').innerHTML=svg;
-  $('burnLegend').innerHTML=bc.map(function(x,i){var pct=tot?Math.round(vals[i]/tot*100):0;return '<div class="bl-row"><i style="background:'+x[2]+'"></i><span>'+x[0]+'</span><b>'+(vals[i]||'—')+'</b><em>'+pct+'%</em></div>'}).join('');
+  ($('burnSvg')||{textContent:'',innerHTML:''}).innerHTML=svg;
+  ($('burnLegend')||{textContent:'',innerHTML:''}).innerHTML=bc.map(function(x,i){var pct=tot?Math.round(vals[i]/tot*100):0;return '<div class="bl-row"><i style="background:'+x[2]+'"></i><span>'+x[0]+'</span><b>'+(vals[i]||'—')+'</b><em>'+pct+'%</em></div>'}).join('');
   var best=0;for(var i=1;i<bc.length;i++)if(vals[i]>vals[best])best=i;
   var bp=tot?Math.round(vals[best]/tot*100):0;
-  $('burnInsight').innerHTML='<b>💡 Insight</b>'+(tot?'Sab se zyada mareez <strong>'+bc[best][0]+'</strong> ke hain ('+bp+'%).':'Abhi koi burn case data nahi hai.');
+  ($('burnInsight')||{textContent:'',innerHTML:''}).innerHTML='<b>💡 Insight</b>'+(tot?'Sab se zyada mareez <strong>'+bc[best][0]+'</strong> ke hain ('+bp+'%).':'Abhi koi burn case data nahi hai.');
 }
   function renderCards(){
     var p=catTotal('patients'),s=catTotal('surgeries'),d=catTotal('dressing'),parts=CATS.map(function(c){return catTotal(c[0])});
