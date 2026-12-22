@@ -19,18 +19,18 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#0d2b45;background:li
 .super-btn .av{width:26px;height:26px;border-radius:50%;background:#7c3aed;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:bold}
 .super-btn b{display:block;font-size:11px}.super-btn small{display:block;font-size:9px;color:#5f7a90}
 .wrap{max-width:1280px;margin:20px auto;padding:0 18px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 .card{border-radius:14px;padding:16px;color:#fff;box-shadow:0 6px 16px rgba(15,42,66,.16);display:flex;gap:12px;align-items:center}
 .card .ic{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:21px;flex:0 0 42px}
 .card b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .card small{display:block;font-size:10px;opacity:.85;margin-top:2px}
 .card .v{font-size:28px;font-weight:800;margin-top:4px;line-height:1}
-.c-blue{background:linear-gradient(135deg,#1d4ed8,#60a5fa)}.c-green{background:linear-gradient(135deg,#15803d,#4ade80)}.c-orange{background:linear-gradient(135deg,#c2410c,#fb923c)}.c-purple{background:linear-gradient(135deg,#6d28d9,#a78bfa)}
+.c-blue{background:linear-gradient(135deg,#1d4ed8,#60a5fa)}.c-pink{background:linear-gradient(135deg,#DB2777,#0E7490)}.c-green{background:linear-gradient(135deg,#15803d,#4ade80)}.c-orange{background:linear-gradient(135deg,#c2410c,#fb923c)}.c-purple{background:linear-gradient(135deg,#6d28d9,#a78bfa)}
 .main{display:grid;grid-template-columns:1fr 320px;gap:18px;margin-top:18px}
 .panel{background:#fff;border:1px solid #d9e2ee;border-radius:14px;padding:16px;box-shadow:0 5px 14px rgba(15,42,66,.08)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .tab-btn{border:0;border-radius:9px;padding:10px 14px;color:#fff;font-size:12px;font-weight:bold;cursor:pointer;box-shadow:0 4px 10px rgba(15,23,42,.16)}
-.tab-btn.blue{background:linear-gradient(135deg,#1d4ed8,#60a5fa)}.tab-btn.green{background:linear-gradient(135deg,#15803d,#4ade80)}.tab-btn.orange{background:linear-gradient(135deg,#c2410c,#fb923c)}
+.tab-btn.blue{background:linear-gradient(135deg,#1d4ed8,#60a5fa)}.tab-btn.pink{background:linear-gradient(135deg,#DB2777,#0E7490)}.tab-btn.green{background:linear-gradient(135deg,#15803d,#4ade80)}.tab-btn.orange{background:linear-gradient(135deg,#c2410c,#fb923c)}
 .tab-btn.active{outline:3px solid rgba(255,255,255,.8);outline-offset:2px}
 .tab-content{display:none}.tab-content.active{display:block}
 table{width:100%;border-collapse:collapse;font-size:12px}
@@ -45,6 +45,7 @@ td:first-child{text-align:left;font-weight:bold;background:#f8fafc}
 .hole span{display:block;font-size:10px;font-weight:normal;color:#5a6e82}
 .legend{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-size:10px}
 .legend i{display:inline-block;width:10px;height:10px;margin-right:4px}
+#otable{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}#otable th,#otable td{border:1px solid #d9e2ee;padding:6px;text-align:center}#otable th{background:#0E7490;color:#fff;font-size:10px}#oyears{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}#oyears button{border:0;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:bold;background:#e2e8f0;color:#0d2b45;cursor:pointer}#oyears button.active{background:#DB2777;color:#fff}
 #detail{display:none;margin-top:14px}
 #detail h3{font-size:16px;color:#0d2b45;margin:0 0 10px}
 #years{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
@@ -110,6 +111,7 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
     <div class="card c-blue"><div class="ic">📋</div><div><b>Total Patients</b><small>2022 to 2027</small><div class="v" id="vPatients">—</div></div></div>
     <div class="card c-green"><div class="ic">⚕</div><div><b>Surgeries</b><small>2022 to 2026</small><div class="v" id="vSurgeries">—</div></div></div>
     <div class="card c-orange"><div class="ic">✂</div><div><b>Total Dressing</b><small>2022 to 2026</small><div class="v" id="vDressing">—</div></div></div>
+    <div class="card c-pink"><div class="ic">✂</div><div><b>Out Door Dressing</b><small>2022 to 2026</small><div class="v" id="vOutdoor">—</div></div></div>
     <div class="card c-purple"><div class="ic">Σ</div><div><b>Grand Total</b><small>All Categories Combined</small><div class="v" id="vGrand">—</div></div></div>
   </div>
 
@@ -119,9 +121,11 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
         <button class="tab-btn blue active" data-tab="tPatients">📋 Yearly Total Patients</button>
         <button class="tab-btn green" data-tab="tSurgeries">⚕ Surgeries Yearly</button>
         <button class="tab-btn orange" data-tab="tDressing">✂ Total Dressing Yearly</button>
+        <button class="tab-btn pink" data-tab="tOutdoor">✂ Out Door Dressing Yearly</button>
       </div>
       <div class="tab-content active" id="tPatients"><table><thead><tr><th>Category</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th><th>2027</th><th>Grand Total</th></tr></thead><tbody><tr><td>Total Patients</td><td data-k="patients" data-y="2022">—</td><td data-k="patients" data-y="2023">—</td><td data-k="patients" data-y="2024">—</td><td data-k="patients" data-y="2025">—</td><td data-k="patients" data-y="2026">—</td><td data-k="patients" data-y="2027">—</td><td class="rtotal">—</td></tr></tbody></table></div>
       <div class="tab-content" id="tSurgeries"><table><thead><tr><th>Category</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th><th>2027</th><th>Grand Total</th></tr></thead><tbody><tr><td>Surgeries</td><td data-k="surgeries" data-y="2022">—</td><td data-k="surgeries" data-y="2023">—</td><td data-k="surgeries" data-y="2024">—</td><td data-k="surgeries" data-y="2025">—</td><td data-k="surgeries" data-y="2026">—</td><td data-k="surgeries" data-y="2027">—</td><td class="rtotal">—</td></tr></tbody></table></div>
+      <div class="tab-content" id="tOutdoor"><table><thead><tr><th>Category</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th><th>Grand Total</th></tr></thead><tbody><tr><td>Out Door Dressing</td><td data-k="outdoor" data-y="2022">—</td><td data-k="outdoor" data-y="2023">—</td><td data-k="outdoor" data-y="2024">—</td><td data-k="outdoor" data-y="2025">—</td><td data-k="outdoor" data-y="2026">—</td><td class="rtotal">—</td></tr></tbody></table><div id="oyears"></div><div id="otable-wrap"></div></div>
       <div class="tab-content" id="tDressing"><table><thead><tr><th>Category</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th><th>2027</th><th>Grand Total</th></tr></thead><tbody><tr><td>Total Dressing</td><td data-k="dressing" data-y="2022">—</td><td data-k="dressing" data-y="2023">—</td><td data-k="dressing" data-y="2024">—</td><td data-k="dressing" data-y="2025">—</td><td data-k="dressing" data-y="2026">—</td><td data-k="dressing" data-y="2027">—</td><td class="rtotal">—</td></tr></tbody></table></div>
 
       <div class="slicer" id="slicer"><button data-cat="bomb" style="background:#dc2626" type="button">💣 BOMB BLAST</button><button data-cat="homeGas" style="background:#7c3aed" type="button">🔥 HOME GAS BLAST</button><button data-cat="petrol" style="background:#db2777" type="button">⛽ PETROL BLAST</button><button data-cat="other" style="background:#0d9488" type="button">⚠ OTHER ACCIDENTAL</button><button data-cat="mortality" style="background:#1f2937" type="button">⚫ MORTALITY</button></div>
@@ -151,8 +155,8 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
 <script>
 var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-default-rtdb.firebaseio.com',apiKey:'AIzaSyBnpYWLXrLdKNYd_ol88P-JA3zh-X1Zqdc',authDomain:'burn-unit-quetta.firebaseapp.com',storageBucket:'burn-unit-quetta.firebasestorage.app',messagingSenderId:'87647625049',appId:'1:87647625049:web:3c6669b540bf4c5b1f3648',measurementId:'G-3T130EYH7M'};
 (function(){
-  var YEARS=[2022,2023,2024,2025,2026,2027],MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],AGES=[["neo","Neonate (0-28 Days)"],["baby","Baby / Infant (1 Month - 1 Year)"],["toddler","Toddler (1-5 Years)"],["child","Child (6-12 Years)"],["teen","Teenager (13-18 Years)"],["adult","Adult (19-40 Years)"],["middle","Middle Age (41-60 Years)"],["old","Old Age (60+ Years)"]],CATS=[["bomb","Bomb Blast"],["homeGas","Home Gas Blast"],["petrol","Petrol Blast"],["other","Other Accidental"],["mortality","Mortality"]];
-  var KEY='burn_unit_records/dashboardNew',D={yearly:{patients:{},surgeries:{},dressing:{}},details:{}},paused=false,loggedIn=localStorage.getItem('bu_super')==='1',curCat=null,curYear=2027,dirty=false,saveTimer=null,lastJSON='';
+  var YEARS=[2022,2023,2024,2025,2026,2027],MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],AGES=[["neo","Neonate (0-28 Days)"],["baby","Baby / Infant (1 Month - 1 Year)"],["toddler","Toddler (1-5 Years)"],["child","Child (6-12 Years)"],["teen","Teenager (13-18 Years)"],["adult","Adult (19-40 Years)"],["middle","Middle Age (41-60 Years)"],["old","Old Age (60+ Years)"]],OYEARS=[2022,2023,2024,2025,2026],oYear=2026,CATS=[["bomb","Bomb Blast"],["homeGas","Home Gas Blast"],["petrol","Petrol Blast"],["other","Other Accidental"],["mortality","Mortality"]];
+  var KEY='burn_unit_records/dashboardNew',D={yearly:{patients:{},surgeries:{},dressing:{},outdoor:{}},details:{},outdoorMonths:{}},paused=false,loggedIn=localStorage.getItem('bu_super')==='1',curCat=null,curYear=2027,dirty=false,saveTimer=null,lastJSON='';
   function $(id){return document.getElementById(id)}
   function get(){return fetch(FBCFG.databaseURL+'/'+KEY+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
   function put(o){return fetch(FBCFG.databaseURL+'/'+KEY+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.ok}).catch(function(){return false})}
@@ -163,20 +167,20 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
   function renderCards(){
     var p=catTotal('patients'),s=catTotal('surgeries'),d=catTotal('dressing'),parts=CATS.map(function(c){return catTotal(c[0])});
     var grand=parts.reduce(function(a,b){return a+b},0);
-    $('vPatients').textContent=p||'—';$('vSurgeries').textContent=s||'—';$('vDressing').textContent=d||'—';
+    $('vPatients').textContent=p||'—';$('vSurgeries').textContent=s||'—';$('vDressing').textContent=d||'—';$('vOutdoor').textContent=catTotal('outdoor')||'—';
     $('vGrand').textContent=grand||'—';$('pieTotal').textContent=grand||248;
     var tot=grand,cols=['#2563eb','#16a34a','#ea580c','#7c3aed','#dc2626'];
     if(tot){var acc=0,st=cols.map(function(c,i){var a=acc/tot*100;acc+=parts[i];return c+' '+a+'% '+(acc/tot*100)+'%'});document.querySelector('.donut').style.background='conic-gradient('+st.join(',')+')'}
   }
   function recalc(){
-    document.querySelectorAll('.tab-content tbody tr').forEach(function(tr){var s=0;tr.querySelectorAll('td[data-k]').forEach(function(td){s+=val(clean(td.textContent))});tr.querySelector('.rtotal').textContent=s||'—'});
+    document.querySelectorAll('.tab-content tbody tr').forEach(function(tr){var s=0;tr.querySelectorAll('td[data-k]').forEach(function(td){s+=val(clean(td.textContent))});var rt=tr.querySelector('.rtotal');if(rt)rt.textContent=s||'—'});
     var tb=document.querySelector('#dtable tbody');
     if(tb){
       var rows=[].slice.call(tb.rows),last=rows.pop();
       rows.forEach(function(tr){var s=0;tr.querySelectorAll('.dc').forEach(function(td){s+=val(clean(td.textContent))});var mt=tr.querySelector('.mt');if(mt)mt.textContent=s});
       if(last){var cells=[].slice.call(last.cells);cells.slice(1,cells.length-1).forEach(function(td,i){var s=0;rows.forEach(function(tr){var dc=tr.querySelectorAll('.dc')[i];if(dc)s+=val(clean(dc.textContent))});td.textContent=s});var grand=0;rows.forEach(function(tr){tr.querySelectorAll('.dc').forEach(function(dc){grand+=val(clean(dc.textContent))})});if(cells.length)cells[cells.length-1].textContent=grand}
     }
-    renderCards();
+    syncOutdoor();renderCards();
   }
   function renderTabs(){document.querySelectorAll('.tab-content td[data-k]').forEach(function(td){td.textContent=num((D.yearly[td.dataset.k]||{})[td.dataset.y])});recalc()}
   function saveView(){try{localStorage.setItem('bu_dash_view',JSON.stringify({cat:curCat,year:curYear}))}catch(e){}}
@@ -190,11 +194,30 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     $('dtable-wrap').innerHTML=h;bindEdit();recalc();
   }
   function bindEdit(){
-    document.querySelectorAll('#dtable .dc,.tab-content td[data-k]').forEach(function(td){td.className=(td.classList.contains('dc')?'dc':'')+(loggedIn?' ed':'');td.contentEditable=loggedIn?'true':'false';td.spellcheck=false});
+    document.querySelectorAll('#dtable .dc,#otable .om,.tab-content td[data-k]').forEach(function(td){td.className=((td.classList.contains('dc')||td.classList.contains('om'))?(td.classList.contains('dc')?'dc':'om'):'')+(loggedIn?' ed':'');td.contentEditable=loggedIn?'true':'false';td.spellcheck=false});
     $('saveBtn').style.display=loggedIn?'inline-block':'none';$('editBtn').style.display=loggedIn?'inline-block':'none';
+  }
+  function syncOutdoor(){
+    var t=document.querySelector('#otable tbody');if(!t)return;
+    var rows=[].slice.call(t.rows),last=rows.pop(),sum=0,any=false;
+    rows.forEach(function(tr){var c=tr.querySelector('.om');if(!c)return;var v=clean(c.textContent);if(v)any=true;sum+=val(v);var mt=tr.querySelector('.mt');if(mt)mt.textContent=v||'—'});
+    if(last&&last.cells[1])last.cells[1].textContent=sum||'—';
+    if(any){var yc=document.querySelector('.tab-content td[data-k="outdoor"][data-y="'+oYear+'"]');if(yc)yc.textContent=sum||'—'}
+  }
+  function renderOutdoor(){
+    var b=$('oyears');if(!b)return;b.innerHTML='';
+    OYEARS.forEach(function(y){var x=document.createElement('button');x.type='button';x.textContent=y;x.className=y===oYear?'active':'';x.onclick=function(){if(dirty)commit(false);oYear=y;renderOutdoor()};b.appendChild(x)});
+    var mm=(D.outdoorMonths&&D.outdoorMonths[oYear])||{},hh='<table id="otable"><thead><tr><th>Month</th><th>Out Door Dressing</th></tr></thead><tbody>';
+    MONTHS.forEach(function(m){hh+='<tr><td>'+m+'</td><td class="om" data-m="'+m+'">'+num(mm[m])+'</td></tr>'});
+    hh+='<tr><td>Year Total</td><td>—</td></tr></tbody></table>';
+    $('otable-wrap').innerHTML=hh;bindEdit();syncOutdoor();
   }
   function collect(){
     document.querySelectorAll('.tab-content td[data-k]').forEach(function(td){if(!D.yearly[td.dataset.k])D.yearly[td.dataset.k]={};var v=clean(td.textContent);if(v)D.yearly[td.dataset.k][td.dataset.y]=v;else delete D.yearly[td.dataset.k][td.dataset.y]});
+    if(!D.outdoorMonths)D.outdoorMonths={};var om=D.outdoorMonths[oYear]={},osum=0,oany=false;
+    document.querySelectorAll('#otable .om').forEach(function(td){var v=clean(td.textContent),m=td.dataset.m;if(v){om[m]=v;oany=true;osum+=val(v)}else delete om[m]});
+    if(!Object.keys(om).length)delete D.outdoorMonths[oYear];
+    if(oany){if(!D.yearly.outdoor)D.yearly.outdoor={};D.yearly.outdoor[oYear]=String(osum)}
     if(curCat){
       if(!D.details[curCat])D.details[curCat]={};var dt=D.details[curCat][curYear]={};
       document.querySelectorAll('#dtable .dc').forEach(function(td){var v=clean(td.textContent),m=td.dataset.m,a=td.dataset.a;if(v){if(!dt[m])dt[m]={};dt[m][a]=v}else if(dt[m]){delete dt[m][a];if(!Object.keys(dt[m]).length)delete dt[m]}});
@@ -220,14 +243,14 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
   $('saveBtn').onclick=function(){commit(true)};
   $('expBtn').onclick=function(){var rows=[['Category'].concat(YEARS).concat(['Grand Total'])];document.querySelectorAll('.tab-content tbody tr').forEach(function(tr){rows.push([tr.querySelector('td').textContent].concat([].slice.call(tr.querySelectorAll('td[data-k]')).map(function(td){return td.textContent})).concat([tr.querySelector('.rtotal').textContent]))});var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(function(r){return r.join(',')}).join('\n')],{type:'text/csv;charset=utf-8;'}));a.download='burn_unit_figures.csv';a.click();URL.revokeObjectURL(a.href)};
   $('prtBtn').onclick=function(){window.print()};
-  document.addEventListener('input',function(e){var td=e.target&&e.target.closest?e.target.closest('#dtable .dc,.tab-content td[data-k]'):null;if(!td||!loggedIn)return;dirty=true;collect();recalc();schedule()});
+  document.addEventListener('input',function(e){var td=e.target&&e.target.closest?e.target.closest('#dtable .dc,#otable .om,.tab-content td[data-k]'):null;if(!td||!loggedIn)return;dirty=true;collect();recalc();schedule()});
   document.addEventListener('blur',function(e){var td=e.target&&e.target.closest?e.target.closest('#dtable .dc,.tab-content td[data-k]'):null;if(!td||!loggedIn)return;var v=clean(td.textContent);td.textContent=v?num(v):'—';if(dirty)commit(false)},true);
   document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.closest&&e.target.closest('#dtable .dc,.tab-content td[data-k]')){e.preventDefault();e.target.blur()}});
   function load(initial){
     get().then(function(v){
       if(paused)return;var changed=false;
-      if(v&&typeof v==='object'){var s=JSON.stringify(v);if(s!==lastJSON){lastJSON=s;D.yearly=v.yearly||D.yearly;D.details=v.details||D.details;changed=true}}
-      if(initial||changed)renderDetail();if(initial&&curCat)$('detail').style.display='block';if(changed){renderCards();renderTabs()}
+      if(v&&typeof v==='object'){var s=JSON.stringify(v);if(s!==lastJSON){lastJSON=s;D.yearly=v.yearly||D.yearly;D.details=v.details||D.details;D.outdoorMonths=v.outdoorMonths||{};changed=true}}
+      if(initial||changed){renderDetail();renderOutdoor()}if(initial&&curCat)$('detail').style.display='block';if(changed){renderCards();renderTabs()}
     });
   }
   try{var ls=localStorage.getItem('bu_dash_view');if(ls){var o=JSON.parse(ls);if(CATS.some(function(c){return c[0]===o.cat}))curCat=o.cat;if(YEARS.indexOf(o.year)>=0)curYear=o.year}}catch(e){}
