@@ -103,6 +103,7 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
 @media(max-width:600px){.lang-btn{font-size:10px;padding:6px 8px}.lang-menu{width:180px}}
 
 body{background:#EEF8F0!important}
+#slicer{display:none!important}
 .main{display:block}
 .chart-card{background:#fff;border:1px solid #d9e2ee;border-radius:18px;padding:20px 24px;box-shadow:0 8px 24px rgba(5,46,34,.10);margin-top:18px}
 .ch-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:18px}
@@ -128,6 +129,35 @@ body{background:#EEF8F0!important}
 .bl-legend span{display:inline-flex;align-items:center;gap:6px}
 .bl-legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
 @media(max-width:600px){.chart-card{padding:14px}.axis{left:128px;right:48px}.bar-label{width:118px;flex-basis:118px;font-size:9px}.bar-val{width:46px;flex-basis:46px;font-size:11px}.donut-svg,.donut-holder{width:170px;height:170px}.donut-center b{font-size:20px}.bl-legend{gap:10px;font-size:10px}}
+
+body{background:#EEF8F0!important}
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.cards .card{background:#fff;border:1px solid #e2ece6;border-radius:20px;padding:14px 12px;box-shadow:0 6px 18px rgba(5,46,34,.08);display:flex;flex-direction:column;gap:8px;color:#17352A;min-width:0}
+.cards .card:last-child{background:#063D2A;border-color:#063D2A;color:#fff}
+.cards .card .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;color:#fff;flex:0 0 34px}
+.cards .card b{font-size:11px;letter-spacing:.02em;text-transform:none;color:#17352A;line-height:1.25}
+.cards .card:last-child b{color:#fff}
+.cards .card small{font-size:10px;opacity:.65}
+.cards .card .v{font-size:26px;font-weight:800;margin:0;color:#0d2b45}
+.cards .card:last-child .v{color:#fff}
+.tabs{background:#E3F3E6;border-radius:14px;padding:8px;gap:6px;margin-bottom:12px}
+.tab-btn{border:1px solid #d9e2ee;border-radius:10px;background:#fff;color:#17352A;box-shadow:none!important;font-size:11px;padding:9px 12px}
+.tab-btn.active{background:#063D2A!important;color:#fff!important;border-color:#063D2A}
+.tab-content>table tr:last-child td{background:#E3F3E6!important;font-weight:bold;color:#063D2A}
+.ch-head{justify-content:space-between;align-items:center;margin-bottom:14px}
+.ch-left{display:flex;align-items:flex-start;gap:10px}
+.ch-right{font-size:11px;font-weight:bold;color:#063D2A;background:#E3F3E6;border-radius:999px;padding:6px 12px}
+.burn-body{display:grid;grid-template-columns:230px 1fr 280px;gap:20px;align-items:center}
+.bl-list{display:flex;flex-direction:column;gap:10px}
+.bl-row{display:flex;align-items:center;gap:8px;font-size:12px;color:#17352A}
+.bl-row i{width:10px;height:10px;border-radius:50%;flex:0 0 10px}
+.bl-row span{flex:1}
+.bl-row b{color:#0d2b45}
+.bl-row em{font-style:normal;color:#5a6e82;font-size:11px;width:42px;text-align:right}
+.insight{background:#E3F3E6;border-radius:14px;padding:14px;font-size:12px;color:#17352A;line-height:1.6}
+.insight b{display:block;color:#063D2A;font-size:13px;margin-bottom:4px}
+@media(max-width:950px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.burn-body{grid-template-columns:1fr}.donut-wrap{order:1}}
+@media(max-width:560px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -139,30 +169,40 @@ body{background:#EEF8F0!important}
 
 <div class="wrap">
   <div class="cards">
-    <div class="card c-green"><div class="ic">⚕</div><div><b>Surgeries</b><small>2022 to 2026</small><div class="v" id="vSurgeries">—</div></div></div>
-    <div class="card c-orange"><div class="ic">✂</div><div><b>Dressing with Anaesthesia</b><small>2022 to 2026</small><div class="v" id="vDressing">—</div></div></div>
-    <div class="card c-pink"><div class="ic">✂</div><div><b>Out Door Dressing</b><small>2022 to 2026</small><div class="v" id="vOutdoor">—</div></div></div>
-    <div class="card c-violet"><div class="ic">🛏</div><div><b>Admission Patients</b><small>2022 to 2026</small><div class="v" id="vAdmission">—</div></div></div>
-    <div class="card c-purple"><div class="ic">Σ</div><div><b>Grand Total</b><small>All Categories Combined</small><div class="v" id="vGrand">—</div></div></div>
+    <div class="card"><div class="ic" style="background:#2563EB">📋</div><div><b>Total Patients</b><small>2022 to 2027</small><div class="v" id="vPatients">—</div></div></div>
+    <div class="card"><div class="ic" style="background:#16A34A">⚕</div><div><b>Surgeries</b><small>2022 to 2026</small><div class="v" id="vSurgeries">—</div></div></div>
+    <div class="card"><div class="ic" style="background:#EA580C">✂</div><div><b>Dressing with Anaesthesia</b><small>2022 to 2026</small><div class="v" id="vDressing">—</div></div></div>
+    <div class="card"><div class="ic" style="background:#0E7490">✂</div><div><b>Out Door Dressing</b><small>2022 to 2026</small><div class="v" id="vOutdoor">—</div></div></div>
+    <div class="card"><div class="ic" style="background:#7C3AED">🛏</div><div><b>Admission Patients</b><small>2022 to 2026</small><div class="v" id="vAdmission">—</div></div></div>
+    <div class="card"><div class="ic" style="background:#1DB954">Σ</div><div><b>Grand Total</b><small>All Categories Combined</small><div class="v" id="vGrand">—</div></div></div>
   </div>
 
-  <div class="main">
+
+  <div class="chart-card" id="summaryCard"><div class="ch-head"><div class="ch-left"><div class="ch-bar" style="background:#0E7490"></div><div><h3>Dashboard Summary</h3><small>Total Count by Category</small></div></div><span class="ch-right">All Categories</span></div><div class="bar-wrap" id="summaryBars"></div></div>
+<div class="chart-card" id="burnTypeCard"><div class="ch-head"><div class="ch-left"><div class="ch-bar" style="background:#EA580C"></div><div><h3>Burn Type</h3><small>Distribution of Patients by Burn Type</small></div></div><span class="ch-right">Share of Cases</span></div><div class="burn-body"><div class="donut-wrap"><div class="donut-holder"><svg class="donut-svg" id="burnSvg" viewBox="0 0 210 210"></svg><div class="donut-center"><b id="burnTotal">0</b><small>Total Patients</small></div></div></div><div class="bl-list" id="burnLegend"></div><div class="insight" id="burnInsight"></div></div></div>
+<div class="modal" id="login" style="display:none"><div class="box"><h3>Super Admin Login</h3><p style="font-size:12px;color:#5f7a90">burn.unit.admin only</p><label>Username</label><input id="uUser" type="text"><label>Password</label><input id="uPass" type="password"><button id="uLogin" type="button">Login</button><div class="err" id="uErr"></div></div></div>
+
+<div class="main">
     <section class="panel">
       <div class="tabs">
-        <button class="tab-btn green active" data-tab="tSurgeries">⚕ Surgeries Yearly</button>
-        <button class="tab-btn orange" data-tab="tDressing">✂ Dressing with Anaesthesia Yearly</button>
-        <button class="tab-btn pink" data-tab="tOutdoor">✂ Out Door Dressing Yearly</button>
-        <button class="tab-btn violet" data-tab="tAdmission">🛏 Admission Patients Yearly</button>
+        <button class="tab-btn active" data-tab="tPatients">📋 Yearly Total Patients</button>
+        <button class="tab-btn" data-tab="tSurgeries">⚕ Surgeries Yearly</button>
+        <button class="tab-btn" data-tab="tDressing">✂ Dressing with Anaesthesia Yearly</button>
+        <button class="tab-btn" data-tab="tOutdoor">✂ Out Door Dressing Yearly</button>
+        <button class="tab-btn" data-tab="tAdmission">🛏 Admission Patients Yearly</button>
       </div>
+
       
-      <div class="tab-content active" id="tSurgeries"><div class="surg-wrap"><table id="surgTable"><thead><tr><th>YEAR</th><th>FASCIOTOMIES</th><th>EXCISION</th><th>GRAFTING / FLAP / RECONSTRUCTION</th><th>OTHER SURGERIES</th><th>TOTAL</th></tr></thead><tbody><tr data-y="2022"><td class="yr">2022</td><td class="srg" data-y="2022" data-c="fasciotomies">—</td><td class="srg" data-y="2022" data-c="excision">—</td><td class="srg" data-y="2022" data-c="grafting">—</td><td class="srg" data-y="2022" data-c="other">—</td><td class="st">—</td></tr><tr data-y="2023"><td class="yr">2023</td><td class="srg" data-y="2023" data-c="fasciotomies">—</td><td class="srg" data-y="2023" data-c="excision">—</td><td class="srg" data-y="2023" data-c="grafting">—</td><td class="srg" data-y="2023" data-c="other">—</td><td class="st">—</td></tr><tr data-y="2024"><td class="yr">2024</td><td class="srg" data-y="2024" data-c="fasciotomies">—</td><td class="srg" data-y="2024" data-c="excision">—</td><td class="srg" data-y="2024" data-c="grafting">—</td><td class="srg" data-y="2024" data-c="other">—</td><td class="st">—</td></tr><tr data-y="2025"><td class="yr">2025</td><td class="srg" data-y="2025" data-c="fasciotomies">—</td><td class="srg" data-y="2025" data-c="excision">—</td><td class="srg" data-y="2025" data-c="grafting">—</td><td class="srg" data-y="2025" data-c="other">—</td><td class="st">—</td></tr><tr data-y="2026"><td class="yr">2026</td><td class="srg" data-y="2026" data-c="fasciotomies">—</td><td class="srg" data-y="2026" data-c="excision">—</td><td class="srg" data-y="2026" data-c="grafting">—</td><td class="srg" data-y="2026" data-c="other">—</td><td class="st">—</td></tr></tbody><tfoot><tr><td>GRAND TOTAL</td><td id="gt-fasciotomies">—</td><td id="gt-excision">—</td><td id="gt-grafting">—</td><td id="gt-other">—</td><td id="gt-all">—</td></tr></tfoot></table></div></div>
+      <div class="tab-content active" id="tPatients"><table><thead><tr><th>Category</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th><th>2027</th><th>Grand Total</th></tr></thead><tbody><tr><td>Total Patients</td><td data-k="patients" data-y="2022">—</td><td data-k="patients" data-y="2023">—</td><td data-k="patients" data-y="2024">—</td><td data-k="patients" data-y="2025">—</td><td data-k="patients" data-y="2026">—</td><td data-k="patients" data-y="2027">—</td><td class="rtotal">—</td></tr></tbody></table></div>
+<div class="tab-content" id="tSurgeries"><div class="surg-wrap"><table id="surgTable"><thead><tr><th>YEAR</th><th>FASCIOTOMIES</th><th>EXCISION</th><th>GRAFTING / FLAP / RECONSTRUCTION</th><th>OTHER SURGERIES</th><th>TOTAL</th></tr></thead><tbody><tr data-y="2022"><td class="yr">2022</td><td class="srg" data-y="2022" data-c="fasciotomies">—</td><td class="srg" data-y="2022" data-c="excision">—</td><td class="srg" data-y="2022" data-c="grafting">—</td><td class="srg" data-y="2022" data-c="other">—</td><td class="st">—</td></tr><tr data-y="2023"><td class="yr">2023</td><td class="srg" data-y="2023" data-c="fasciotomies">—</td><td class="srg" data-y="2023" data-c="excision">—</td><td class="srg" data-y="2023" data-c="grafting">—</td><td class="srg" data-y="2023" data-c="other">—</td><td class="st">—</td></tr><tr data-y="2024"><td class="yr">2024</td><td class="srg" data-y="2024" data-c="fasciotomies">—</td><td class="srg" data-y="2024" data-c="excision">—</td><td class="srg" data-y="2024" data-c="grafting">—</td><td class="srg" data-y="2024" data-c="other">—</td><td class="st">—</td></tr><tr data-y="2025"><td class="yr">2025</td><td class="srg" data-y="2025" data-c="fasciotomies">—</td><td class="srg" data-y="2025" data-c="excision">—</td><td class="srg" data-y="2025" data-c="grafting">—</td><td class="srg" data-y="2025" data-c="other">—</td><td class="st">—</td></tr><tr data-y="2026"><td class="yr">2026</td><td class="srg" data-y="2026" data-c="fasciotomies">—</td><td class="srg" data-y="2026" data-c="excision">—</td><td class="srg" data-y="2026" data-c="grafting">—</td><td class="srg" data-y="2026" data-c="other">—</td><td class="st">—</td></tr></tbody><tfoot><tr><td>GRAND TOTAL</td><td id="gt-fasciotomies">—</td><td id="gt-excision">—</td><td id="gt-grafting">—</td><td id="gt-other">—</td><td id="gt-all">—</td></tr></tfoot></table></div></div>
       <div class="tab-content" id="tAdmission"><table><thead><tr><th>Category</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th><th>Grand Total</th></tr></thead><tbody><tr><td>Admission Patients</td><td data-k="admission" data-y="2022">—</td><td data-k="admission" data-y="2023">—</td><td data-k="admission" data-y="2024">—</td><td data-k="admission" data-y="2025">—</td><td data-k="admission" data-y="2026">—</td><td class="rtotal">—</td></tr></tbody></table><div id="ayears"></div><div id="atable-wrap"></div></div>
       <div class="tab-content" id="tOutdoor"><table><thead><tr><th>Category</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th><th>Grand Total</th></tr></thead><tbody><tr><td>Out Door Dressing</td><td data-k="outdoor" data-y="2022">—</td><td data-k="outdoor" data-y="2023">—</td><td data-k="outdoor" data-y="2024">—</td><td data-k="outdoor" data-y="2025">—</td><td data-k="outdoor" data-y="2026">—</td><td class="rtotal">—</td></tr></tbody></table><div id="oyears"></div><div id="otable-wrap"></div></div>
       <div class="tab-content" id="tDressing"><table><thead><tr><th>Category</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th><th>Grand Total</th></tr></thead><tbody><tr><td>Dressing with Anaesthesia</td><td data-k="dressing" data-y="2022">—</td><td data-k="dressing" data-y="2023">—</td><td data-k="dressing" data-y="2024">—</td><td data-k="dressing" data-y="2025">—</td><td data-k="dressing" data-y="2026">—</td><td class="rtotal">—</td></tr></tbody></table><div id="dyears"></div><div id="dm-wrap"></div></div>
 
-      <div class="slicer" id="slicer"><button data-cat="bomb" style="background:#dc2626" type="button">💣 BOMB BLAST</button><button data-cat="homeGas" style="background:#7c3aed" type="button">🔥 HOME GAS BLAST</button><button data-cat="petrol" style="background:#db2777" type="button">⛽ PETROL BLAST</button><button data-cat="other" style="background:#0d9488" type="button">⚠ OTHER ACCIDENTAL</button><button data-cat="mortality" style="background:#1f2937" type="button">⚫ MORTALITY</button></div>
+      
 
-      <div id="detail">
+      <div class="slicer" id="slicer"><button data-cat="bomb" style="background:#dc2626" type="button">💣 BOMB BLAST</button><button data-cat="homeGas" style="background:#7c3aed" type="button">🔥 HOME GAS BLAST</button><button data-cat="petrol" style="background:#db2777" type="button">⛽ PETROL BLAST</button><button data-cat="other" style="background:#0d9488" type="button">⚠ OTHER ACCIDENTAL</button><button data-cat="mortality" style="background:#1f2937" type="button">⚫ MORTALITY</button></div>
+<div id="detail">
         <h3 id="dTitle">Monthly Breakdown</h3>
         <div id="years"></div>
         <div id="dtable-wrap"></div>
@@ -175,10 +215,6 @@ body{background:#EEF8F0!important}
     
   </div>
 </div>
-
-<div class="chart-card" id="summaryCard"><div class="ch-head"><div class="ch-bar" style="background:#0E7490"></div><div><h3>Dashboard Summary</h3><small>Patient services overview</small></div></div><div class="bar-wrap" id="summaryBars"></div></div>
-<div class="chart-card" id="burnTypeCard"><div class="ch-head"><div class="ch-bar" style="background:#EA580C"></div><div><h3>Burn Type</h3><small>Distribution of burn cases by type</small></div></div><div class="donut-wrap"><div class="donut-holder"><svg class="donut-svg" id="burnSvg" viewBox="0 0 210 210"></svg><div class="donut-center"><small>Total Cases</small><b id="burnTotal">0</b><small>Burn patients</small></div></div><div class="bl-legend" id="burnLegend"></div></div></div>
-<div class="modal" id="login" style="display:none"><div class="box"><h3>Super Admin Login</h3><p style="font-size:12px;color:#5f7a90">burn.unit.admin only</p><label>Username</label><input id="uUser" type="text"><label>Password</label><input id="uPass" type="password"><button id="uLogin" type="button">Login</button><div class="err" id="uErr"></div></div></div>
 
 <footer>Hand-coded with HTML5 &bull; CSS3 &bull; JavaScript</footer>
 
@@ -197,16 +233,16 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
   function catTotal(k){if(k==='surgeries'&&D.surgeryRows&&Object.keys(D.surgeryRows).length)return surgeryGrand();if(D.yearly[k])return YEARS.reduce(function(s,y){return s+val(D.yearly[k][y])},0);var y=D.details[k]||{};var s=0;Object.keys(y).forEach(function(yr){MONTHS.forEach(function(m){AGES.forEach(function(a){s+=val((y[yr][m]||{})[a[0]])})})});return s}
   function renderCharts(){
   var rows=[
-    ['Out Door Dressing',catTotal('outdoor'),'#0E7490'],
+    ['Surgeries',catTotal('surgeries'),'#16A34A'],
     ['Dressing with Anaesthesia',catTotal('dressing'),'#EA580C'],
-    ['Admission Patients',catTotal('admission'),'#1D4ED8'],
-    ['Surgeries',catTotal('surgeries'),'#16A34A']
+    ['Out Door Dressing',catTotal('outdoor'),'#0E7490'],
+    ['Admission Patients',catTotal('admission'),'#7C3AED']
   ].sort(function(a,b){return b[1]-a[1]});
-  var max=Math.max.apply(null,rows.map(function(r){return r[1]}).concat([5000]));
-  var step=max<=5000?2500:Math.ceil(max/4/1000)*1000,axisMax=Math.ceil(max/step)*step;
+  var max=Math.max.apply(null,rows.map(function(r){return r[1]}).concat([10000]));
+  var step=max<=10000?5000:Math.ceil(max/4/5000)*5000,axisMax=Math.ceil(max/step)*step;
   var ticks='<div class="axis">';for(var t=0;t<=axisMax;t+=step)ticks+='<span style="left:'+(t/axisMax*100)+'%"><em>'+t+'</em></span>';ticks+='</div>';
   $('summaryBars').innerHTML=ticks+rows.map(function(r){var w=r[1]?Math.max(2,r[1]/axisMax*100):0;return '<div class="bar-row"><div class="bar-label">'+r[0]+'</div><div class="bar-track"><div class="bar-fill" style="width:'+w+'%;background:'+r[2]+'"></div></div><div class="bar-val">'+(r[1]||'—')+'</div></div>'}).join('');
-  var bc=[['Home Gas Blast','homeGas','#EA580C'],['Petrol Blast','petrol','#DB2777'],['Bomb Blast','bomb','#DC2626'],['Other Accidental','other','#94A3B8']];
+  var bc=[['Bomb Blast','bomb','#DC2626'],['Home Gas Blast','homeGas','#EA580C'],['Petrol Blast','petrol','#DB2777'],['Other Accidental','other','#94A3B8']];
   var vals=bc.map(function(x){return catTotal(x[1])}),tot=vals.reduce(function(a,b){return a+b},0);
   $('burnTotal').textContent=tot;
   var cx=105,cy=105,r=82,sw=34,C=2*Math.PI*r,off=0,svg='';
@@ -215,13 +251,15 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
       if(!vals[i])return;
       var frac=vals[i]/tot,len=frac*C,pct=Math.round(frac*100);
       svg+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+x[2]+'" stroke-width="'+sw+'" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 '+cx+' '+cy+')"></circle>';
-      var ang=(-90+(off+len/2)/C*360)*Math.PI/180,lx=cx+Math.cos(ang)*(r-sw/2),ly=cy+Math.sin(ang)*(r-sw/2);
-      if(frac>0.04)svg+='<text x="'+lx+'" y="'+(ly+4)+'" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">'+pct+'%</text>';
+      if(frac>0.08){var ang=(-90+(off+len/2)/C*360)*Math.PI/180,lx=cx+Math.cos(ang)*(r-sw/2),ly=cy+Math.sin(ang)*(r-sw/2);svg+='<text x="'+lx+'" y="'+(ly+4)+'" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">'+pct+'%</text>'}
       off+=len;
     });
   }else svg='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="#e2e8f0" stroke-width="'+sw+'"></circle>';
   $('burnSvg').innerHTML=svg;
-  $('burnLegend').innerHTML=bc.map(function(x,i){return '<span><i style="background:'+x[2]+'"></i>'+x[0]+'</span>'}).join('');
+  $('burnLegend').innerHTML=bc.map(function(x,i){var pct=tot?Math.round(vals[i]/tot*100):0;return '<div class="bl-row"><i style="background:'+x[2]+'"></i><span>'+x[0]+'</span><b>'+(vals[i]||'—')+'</b><em>'+pct+'%</em></div>'}).join('');
+  var best=0;for(var i=1;i<bc.length;i++)if(vals[i]>vals[best])best=i;
+  var bp=tot?Math.round(vals[best]/tot*100):0;
+  $('burnInsight').innerHTML='<b>💡 Insight</b>'+(tot?'Sab se zyada mareez <strong>'+bc[best][0]+'</strong> ke hain ('+bp+'%).':'Abhi koi burn case data nahi hai.');
 }
   function renderCards(){
     var p=catTotal('patients'),s=catTotal('surgeries'),d=catTotal('dressing'),parts=CATS.map(function(c){return catTotal(c[0])});
@@ -358,7 +396,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     get().then(function(v){
       if(paused)return;var changed=false;
       if(v&&typeof v==='object'){var s=JSON.stringify(v);if(s!==lastJSON){lastJSON=s;D.yearly=v.yearly||D.yearly;D.details=v.details||D.details;D.outdoorMonths=v.outdoorMonths||{};D.admissionMonths=v.admissionMonths||{};D.dressingMonths=v.dressingMonths||{};D.surgeryRows=v.surgeryRows||{};changed=true}}
-      if(initial||changed){renderDetail();renderOutdoor();renderAdmission();renderDressing();syncSurgery()}if(initial&&curCat)$('detail').style.display='block';if(changed){renderCards();renderTabs()}
+      if(initial||changed){renderDetail();renderOutdoor();renderAdmission();renderDressing();syncSurgery()}if(initial)$('detail').style.display='none';if(changed){renderCards();renderTabs()}
     });
   }
   try{var ls=localStorage.getItem('bu_dash_view');if(ls){var o=JSON.parse(ls);if(CATS.some(function(c){return c[0]===o.cat}))curCat=o.cat;if(YEARS.indexOf(o.year)>=0)curYear=o.year}}catch(e){}
