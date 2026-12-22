@@ -108,7 +108,6 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
 
 <div class="wrap">
   <div class="cards">
-    <div class="card c-blue"><div class="ic">📋</div><div><b>Total Patients</b><small>2022 to 2027</small><div class="v" id="vPatients">—</div></div></div>
     <div class="card c-green"><div class="ic">⚕</div><div><b>Surgeries</b><small>2022 to 2026</small><div class="v" id="vSurgeries">—</div></div></div>
     <div class="card c-orange"><div class="ic">✂</div><div><b>Total Dressing</b><small>2022 to 2026</small><div class="v" id="vDressing">—</div></div></div>
     <div class="card c-pink"><div class="ic">✂</div><div><b>Out Door Dressing</b><small>2022 to 2026</small><div class="v" id="vOutdoor">—</div></div></div>
@@ -170,7 +169,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
   function renderCards(){
     var p=catTotal('patients'),s=catTotal('surgeries'),d=catTotal('dressing'),parts=CATS.map(function(c){return catTotal(c[0])});
     var grand=parts.reduce(function(a,b){return a+b},0);
-    $('vPatients').textContent=p||'—';$('vSurgeries').textContent=s||'—';$('vDressing').textContent=d||'—';$('vOutdoor').textContent=catTotal('outdoor')||'—';$('vAdmission').textContent=catTotal('admission')||'—';
+    if($('vPatients'))$('vPatients').textContent=p||'—';$('vSurgeries').textContent=s||'—';$('vDressing').textContent=d||'—';$('vOutdoor').textContent=catTotal('outdoor')||'—';$('vAdmission').textContent=catTotal('admission')||'—';
     $('vGrand').textContent=grand||'—';$('pieTotal').textContent=grand||248;
     var tot=grand,cols=['#2563eb','#16a34a','#ea580c','#7c3aed','#dc2626'];
     if(tot){var acc=0,st=cols.map(function(c,i){var a=acc/tot*100;acc+=parts[i];return c+' '+a+'% '+(acc/tot*100)+'%'});document.querySelector('.donut').style.background='conic-gradient('+st.join(',')+')'}
