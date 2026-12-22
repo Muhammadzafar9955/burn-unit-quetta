@@ -159,39 +159,20 @@ body{background:#EEF8F0!important}
 @media(max-width:950px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.burn-body{grid-template-columns:1fr}.donut-wrap{order:1}}
 @media(max-width:560px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* Per-tab original distinct colors */
-.tab-btn{box-shadow:none!important;font-weight:bold}
-.tab-btn[data-tab="tPatients"]{background:#DBEAFE!important;color:#1E3A8A!important;border-color:#93C5FD!important}
-.tab-btn[data-tab="tPatients"].active{background:#1D4ED8!important;color:#fff!important;border-color:#1D4ED8!important}
-.tab-btn[data-tab="tPatients"]:hover{background:#2563EB!important;color:#fff!important}
-.tab-btn[data-tab="tSurgeries"]{background:#DCFCE7!important;color:#14532D!important;border-color:#86EFAC!important}
-.tab-btn[data-tab="tSurgeries"].active{background:#15803D!important;color:#fff!important;border-color:#15803D!important}
-.tab-btn[data-tab="tSurgeries"]:hover{background:#16A34A!important;color:#fff!important}
-.tab-btn[data-tab="tDressing"]{background:#FFEDD5!important;color:#7C2D12!important;border-color:#FDBA74!important}
-.tab-btn[data-tab="tDressing"].active{background:#EA580C!important;color:#fff!important;border-color:#EA580C!important}
-.tab-btn[data-tab="tDressing"]:hover{background:#F97316!important;color:#fff!important}
-.tab-btn[data-tab="tOutdoor"]{background:#CFFAFE!important;color:#164E63!important;border-color:#67E8F9!important}
-.tab-btn[data-tab="tOutdoor"].active{background:#0E7490!important;color:#fff!important;border-color:#0E7490!important}
-.tab-btn[data-tab="tOutdoor"]:hover{background:#0891B2!important;color:#fff!important}
-.tab-btn[data-tab="tAdmission"]{background:#E0E7FF!important;color:#1E3A8A!important;border-color:#A5B4FC!important}
-.tab-btn[data-tab="tAdmission"].active{background:#1E3A8A!important;color:#fff!important;border-color:#1E3A8A!important}
-.tab-btn[data-tab="tAdmission"]:hover{background:#3730A3!important;color:#fff!important}
-#slicer button{opacity:1!important;transform:none!important;box-shadow:none!important;font-weight:bold}
-#slicer button[data-cat="bomb"]{background:#FEE2E2!important;color:#7F1D1D!important;border-color:#FCA5A5!important}
-#slicer button[data-cat="bomb"].sel{background:#DC2626!important;color:#fff!important}
-#slicer button[data-cat="bomb"]:hover{background:#B91C1C!important;color:#fff!important}
-#slicer button[data-cat="homeGas"]{background:#FFEDD5!important;color:#7C2D12!important;border-color:#FDBA74!important}
-#slicer button[data-cat="homeGas"].sel{background:#C2410C!important;color:#fff!important}
-#slicer button[data-cat="homeGas"]:hover{background:#EA580C!important;color:#fff!important}
-#slicer button[data-cat="petrol"]{background:#FCE7F3!important;color:#831843!important;border-color:#F9A8D4!important}
-#slicer button[data-cat="petrol"].sel{background:#DB2777!important;color:#fff!important}
-#slicer button[data-cat="petrol"]:hover{background:#BE185D!important;color:#fff!important}
-#slicer button[data-cat="other"]{background:#F1F5F9!important;color:#334155!important;border-color:#CBD5E1!important}
-#slicer button[data-cat="other"].sel{background:#64748B!important;color:#fff!important}
-#slicer button[data-cat="other"]:hover{background:#475569!important;color:#fff!important}
-#slicer button[data-cat="mortality"]{background:#E5E7EB!important;color:#1F2937!important;border-color:#9CA3AF!important}
-#slicer button[data-cat="mortality"].sel{background:#1F2937!important;color:#fff!important}
-#slicer button[data-cat="mortality"]:hover{background:#111827!important;color:#fff!important}
+/* Pic gradients for all tabs */
+.tab-btn,#slicer button{color:#fff!important;font-weight:bold!important;opacity:1!important;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.tab-btn:hover,#slicer button:hover{filter:brightness(.88)}
+.tab-btn.active,#slicer button.sel{outline:2px solid #fff;box-shadow:0 0 0 3px rgba(6,61,42,.45),0 5px 14px rgba(0,0,0,.25)!important}
+.tab-btn[data-tab="tPatients"]{background:linear-gradient(90deg,#0B63CE,#073B8A)!important}
+.tab-btn[data-tab="tSurgeries"]{background:linear-gradient(90deg,#16B364,#067647)!important}
+.tab-btn[data-tab="tDressing"]{background:linear-gradient(90deg,#FF8A00,#F25C05)!important}
+.tab-btn[data-tab="tOutdoor"]{background:linear-gradient(90deg,#12B5A5,#078273)!important}
+.tab-btn[data-tab="tAdmission"]{background:linear-gradient(90deg,#2E90FA,#175CD3)!important}
+#slicer button[data-cat="bomb"]{background:linear-gradient(90deg,#F04438,#B42318)!important}
+#slicer button[data-cat="homeGas"]{background:linear-gradient(90deg,#9E4EDD,#6D28A8)!important}
+#slicer button[data-cat="petrol"]{background:linear-gradient(90deg,#EC2C8C,#C2186B)!important}
+#slicer button[data-cat="other"]{background:linear-gradient(90deg,#0FA3B1,#067A8A)!important}
+#slicer button[data-cat="mortality"]{background:linear-gradient(90deg,#2B2F36,#0B0D10)!important}
 </style>
 </head>
 <body>
