@@ -183,7 +183,7 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
   <div id="searchBox" style="display:none"><input id="searchInput" type="text" placeholder="Search"><button id="searchGo" type="button">Go</button></div>
 </header>
 <main>
-<section class="hb-new" id="home"><img class="hb-full" src="home-bg.jpg" alt="Department of Burn, Sandeman Provincial Hospital Quetta"></section>
+<section class="hb-new" id="home"><img class="hb-full" src="home-bg.jpg" alt="Department of Burn, Sandeman Provincial Hospital Quetta"><nav class="hb-nav" aria-label="Banner menu"><a href="index.html">Home</a><a href="department-background.html">Department Background</a><a href="official-activity.html">Official Activity</a><a href="burn-prevention-awareness.html">Burn Prevention Awareness</a><a href="dashboard.html">Dashboard</a><a href="team.html">Team</a><a href="news.html">News</a><a href="district-login.html">District Login</a></nav></section>
 <section class="home-cards" id="services">
   <a class="hc" href="team.html#contact"><span class="hc-ic" style="background:#E3F3E6;color:#0A7A44">🏥</span><b>Emergency Care</b><small>Emergency &amp; ICU Care</small></a>
   <a class="hc" href="#services"><span class="hc-ic" style="background:#DBEAFE;color:#1D4ED8">✚</span><b>Our Services</b><small>Specialized Burn Care</small></a>
@@ -462,6 +462,12 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
 .hb-stage{position:relative}@media(max-width:800px){.hb-stage{display:block}.hb-news{position:static!important;width:calc(100% - 32px)!important;max-height:none!important;margin:12px 16px 0!important}}
 
 .hb-new{min-height:0;background:none;display:block;box-shadow:none}.hb-full{width:100%;height:auto;display:block}
+
+.hb-new{position:relative}
+.hb-nav{position:absolute;left:0;right:0;top:0;height:8.2%;background:#103B5E;display:flex;align-items:center;justify-content:center;gap:14px;padding:0 16px;box-sizing:border-box;flex-wrap:nowrap;overflow:hidden}
+.hb-nav a{color:#fff;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;white-space:nowrap}
+.hb-nav a:hover{text-decoration:underline}
+@media(max-width:600px){.hb-nav{height:30px;min-height:30px;padding:0 8px;gap:10px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto}.hb-nav a{font-size:8px}}
 </style><section id="staff-slides" class="wide">
   <button id="slidesAdminBtn" type="button">Slides Admin</button>
   <div id="slidesPanel"></div>
