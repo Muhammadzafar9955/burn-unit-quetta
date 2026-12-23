@@ -505,9 +505,9 @@ body{background:#EEF8F0!important}
 .hdr-actions #searchBtn{background:rgba(255,255,255,.6)!important;color:#0B5D3B!important;border:1px solid #8ec08a!important;border-radius:8px!important;width:32px!important;height:32px!important}
 .nav-strip .emerg{background:#FF7A00!important;color:#fff!important;text-decoration:none;border-radius:9px;padding:8px 13px;font-size:11px;font-weight:800;line-height:1.2;box-shadow:0 3px 0 #cc5e00;white-space:nowrap}
 .nav-strip .lang-btn{background:#EEF8F0!important;color:#0B5D3B!important;border:1px solid #0B5D3B!important}
-.hero2{position:relative;min-height:540px;background:url(home-bg.jpg) center/cover no-repeat;display:flex;align-items:center;overflow:hidden}
-.hero2-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(238,248,240,.94) 0%,rgba(238,248,240,.76) 36%,rgba(238,248,240,.18) 62%,rgba(11,93,59,0) 76%)}
-.hero2-content{position:relative;z-index:2;padding:0 4%;max-width:52%;color:#0B5D3B}
+.hero2{position:relative;min-height:540px;background:url(home-bg.jpg) center/cover no-repeat;display:flex;align-items:flex-end;overflow:hidden}
+.hero2-shade{display:none}
+.hero2-content{position:relative;z-index:2;padding:0 4% 24px;max-width:52%;color:#0B5D3B}
 .h2-badge{display:inline-block;background:#0B5D3B;color:#fff;border-radius:999px;padding:6px 13px;font-size:10px;font-weight:700;letter-spacing:.08em}
 .hero2 h1{font-size:clamp(26px,3.2vw,42px);margin:14px 0 2px;color:#0B5D3B;font-weight:800;line-height:1.05;text-shadow:0 1px 0 rgba(255,255,255,.4)}
 .h2-burn{font-size:clamp(38px,5vw,68px);font-weight:900;color:#0B5D3B;line-height:1;margin:0;text-shadow:0 1px 0 rgba(255,255,255,.45)}
@@ -517,7 +517,7 @@ body{background:#EEF8F0!important}
 .h2-o,.h2-w{text-decoration:none;border-radius:9px;padding:10px 18px;font-size:12px;font-weight:800;display:inline-block}
 .h2-o{background:#FF7A00;color:#fff;box-shadow:0 3px 0 #cc5e00}
 .h2-w{background:rgba(255,255,255,.85);color:#0B5D3B;border:1px solid #0B5D3B}
-.h2-perks{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;font-weight:700;color:#0B5D3B}
+.h2-perks{display:inline-flex;gap:14px;flex-wrap:wrap;font-size:11px;font-weight:700;color:#fff;background:rgba(11,93,59,.72);padding:6px 12px;border-radius:8px}
 .h2-perks span{padding-right:14px;border-right:1px solid rgba(11,93,59,.35)}
 .h2-perks span:last-child{border:0}
 .h2-news{position:absolute;right:24px;top:50%;transform:translateY(-50%);z-index:3;width:270px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(11,93,59,.22)}
@@ -532,6 +532,8 @@ body{background:#EEF8F0!important}
 @media(max-width:800px){.ts-right a[href^="mailto"],.ts-soc{display:none}.brand-band{flex-wrap:wrap;padding:10px 12px}.brand img{width:62px;height:62px}.bb-urdu{text-align:left;width:100%}.bb-emblem{display:none}.nav-strip{padding:0 8px}.nav-strip nav{flex:1 1 auto!important;min-width:0!important;gap:14px!important}.nav-strip nav a{font-size:11px!important}.hero2{min-height:auto;display:block;padding-top:219px;background-size:100% 219px;background-repeat:no-repeat;background-position:top center;background-color:#EEF8F0}.hero2-shade{display:none}.hero2-content{max-width:100%;padding:16px;background:#E3F3E6}.hero2 h1{font-size:24px}.h2-burn{font-size:34px}.h2-news{position:static;transform:none;width:calc(100% - 24px);margin:12px auto;box-shadow:0 6px 16px rgba(11,93,59,.14)}.home-cards{grid-template-columns:repeat(2,1fr)}}
 
 .h2-burn,.hero2 h1{text-shadow:0 1px 0 rgba(255,255,255,.8)}
+
+.h2-perks span{border-color:rgba(255,255,255,.5)!important}
 </style><section id="staff-slides" class="wide">
   <button id="slidesAdminBtn" type="button">Slides Admin</button>
   <div id="slidesPanel"></div>
