@@ -322,7 +322,7 @@ body:not(.super-on) #dashBackupBar,#dashBackupBar{display:none!important}body.su
 var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-default-rtdb.firebaseio.com',apiKey:'AIzaSyBnpYWLXrLdKNYd_ol88P-JA3zh-X1Zqdc',authDomain:'burn-unit-quetta.firebaseapp.com',storageBucket:'burn-unit-quetta.firebasestorage.app',messagingSenderId:'87647625049',appId:'1:87647625049:web:3c6669b540bf4c5b1f3648',measurementId:'G-3T130EYH7M'};
 (function(){
   var YEARS=[2022,2023,2024,2025,2026,2027],MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],AGES=[["neo","Neonate (0-28 Days)"],["baby","Baby / Infant (1 Month - 1 Year)"],["toddler","Toddler (1-5 Years)"],["child","Child (6-12 Years)"],["teen","Teenager (13-18 Years)"],["adult","Adult (19-40 Years)"],["middle","Middle Age (41-60 Years)"],["old","Old Age (60+ Years)"]],OYEARS=[2022,2023,2024,2025,2026],oYear=2026,aYear=2026,dYear=2026,CATS=[["bomb","Bomb Blast"],["homeGas","Home Gas Blast"],["petrol","Petrol Blast"],["other","Other Accidental"],["mortality","Mortality"]];
-  var KEY='burn_unit_records/dashboardNew',D={yearly:{patients:{},surgeries:{},dressing:{},outdoor:{},admission:{}},details:{},outdoorMonths:{},admissionMonths:{},dressingMonths:{},surgeryRows:{}},paused=false,ready=false,loggedIn=localStorage.getItem('bu_super')==='1',curCat=null,curYear=2027,dirty=false,saveTimer=null,lastJSON='';
+  var KEY='burn_unit_records/dashboardNew',D={yearly:{patients:{},surgeries:{},dressing:{},outdoor:{},admission:{}},details:{},outdoorMonths:{},admissionMonths:{},dressingMonths:{},surgeryRows:{}},paused=false,ready=false,loggedIn=localStorage.getItem('bu_super')==='1',curCat=null,curYear=2027,dirty=false,saveTimer=null,lastJSON='',saving=0,lastSaveAt=0;
   function $(id){return document.getElementById(id)}
   function get(){return fetch(FBCFG.databaseURL+'/'+KEY+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
   function patch(path,o){return fetch(FBCFG.databaseURL+'/'+KEY+'/'+path+'.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.ok}).catch(function(){return false})}
@@ -330,7 +330,7 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
   function num(v){return (v===null||v===undefined||v==='')?'—':String(v)}
   function val(v){var n=Number(v);return isNaN(n)?0:n}
   function clean(v){v=String(v).trim();if(v==='—'||v==='-')return '';return /^\d+(\.\d+)?$/.test(v)?v:''}
-  function surgeryGrand(){var s=0;Object.keys(D.surgeryRows||{}).forEach(function(y){['fasciotomies','excision','grafting','other'].forEach(function(c){s+=val(D.surgeryRows[y][c])})});return s}
+  function surgeryGrand(){var s=0;Object.keys(D.surgeryRows||{}).forEach(function(y){if(+y<2022||+y>2026)return;['fasciotomies','excision','grafting','other'].forEach(function(c){s+=val(D.surgeryRows[y][c])})});return s}
   function catTotal(k){if(k==='surgeries'&&D.surgeryRows&&Object.keys(D.surgeryRows).length)return surgeryGrand();if(D.yearly[k])return YEARS.reduce(function(s,y){return s+val(D.yearly[k][y])},0);var y=D.details[k]||{};var s=0;Object.keys(y).forEach(function(yr){MONTHS.forEach(function(m){AGES.forEach(function(a){s+=val((y[yr][m]||{})[a[0]])})})});return s}
   function renderCharts(){
   var rows=[['Out Door Dressing',catTotal('outdoor'),'#12B5A5','#078273'],['Dressing with Anaesthesia',catTotal('dressing'),'#FF8A00','#F25C05'],['Admission Patients',catTotal('admission'),'#2E90FA','#175CD3'],['Surgeries',catTotal('surgeries'),'#16B364','#067647']];
@@ -417,6 +417,15 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     hh+='<tr><td>Year Total</td><td>—</td></tr></tbody></table>';
     $('dm-wrap').innerHTML=hh;bindEdit();syncDressing();
   }
+  function renderSurgery(){
+    document.querySelectorAll('#surgTable tbody tr').forEach(function(tr){
+      var y=tr.dataset.y,row=(D.surgeryRows||{})[y]||{};
+      ['fasciotomies','excision','grafting','other'].forEach(function(c){
+        var td=tr.querySelector('.srg[data-c="'+c+'"]');if(td)td.textContent=num(row[c]);
+      });
+    });
+    syncSurgery();
+  }
   function syncSurgery(){
     var cols=['fasciotomies','excision','grafting','other'],tot=[0,0,0,0],grand=0;
     [].slice.call(document.querySelectorAll('#surgTable tbody tr')).forEach(function(tr){
@@ -460,18 +469,18 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     return null;
   }
   function applyLocal(info,v){
-    var p=info.path.split('/');
-    if(p[0]==='yearly'){if(!D.yearly[p[1]])D.yearly[p[1]]={};if(v)D.yearly[p[1]][p[2]]=v;else delete D.yearly[p[1]][p[2]]}
-    else if(p[0]==='surgeryRows'){if(!D.surgeryRows[p[1]])D.surgeryRows[p[1]]={};if(v)D.surgeryRows[p[1]][p[2]]=v;else delete D.surgeryRows[p[1]][p[2]]}
-    else if(p[0].endsWith('Months')){var mm=p[0];if(!D[mm])D[mm]={};if(!D[mm][p[1]])D[mm][p[1]]={};if(v)D[mm][p[1]][p[2]]=v;else delete D[mm][p[1]][p[2]]}
-    else if(p[0]==='details'){if(!D.details[p[1]])D.details[p[1]]={};if(!D.details[p[1]][p[2]])D.details[p[1]][p[2]]={};if(!D.details[p[1]][p[2]][p[3]])D.details[p[1]][p[2]][p[3]]={};if(v)D.details[p[1]][p[2]][p[3]][p[4]]=v;else delete D.details[p[1]][p[2]][p[3]][p[4]]}
+    var p=info.path.split('/'),o=D;
+    for(var i=0;i<p.length;i++){if(!o[p[i]]||typeof o[p[i]]!=='object')o[p[i]]={};o=o[p[i]]}
+    Object.keys(info.body).forEach(function(k){if(info.body[k]===null)delete o[k];else o[k]=info.body[k]});
   }
   function saveCell(td){
     if(!loggedIn||!ready)return;
     var v=clean(td.textContent),info=cellPath(td,v);if(!info)return;
+    saving++;lastSaveAt=Date.now();
     patch(info.path,info.body).then(function(ok){
+      saving--;lastSaveAt=Date.now();
       msg(ok?'Saved':'Save nahi hua, dobara koshish karo',ok);
-      if(ok){applyLocal(info,v);recalc()}
+      if(ok){applyLocal(info,v);lastJSON=JSON.stringify(D);recalc()}
     });
   }
   function openDetail(cat,keepYear){curCat=cat;if(!keepYear)curYear=2027;saveView();$('detail').style.display='block';renderDetail()}
@@ -488,9 +497,9 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
   document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.closest&&e.target.closest('#dtable .dc,.tab-content td[data-k]')){e.preventDefault();e.target.blur()}});
   function load(initial){
     get().then(function(v){
-      if(paused)return;var changed=false;
+      if(paused||saving>0||Date.now()-lastSaveAt<2500)return;var changed=false;
       ready=true;if(v&&typeof v==='object'){var s=JSON.stringify(v);if(s!==lastJSON){lastJSON=s;D.yearly=v.yearly||D.yearly;D.details=v.details||D.details;D.outdoorMonths=v.outdoorMonths||{};D.admissionMonths=v.admissionMonths||{};D.dressingMonths=v.dressingMonths||{};D.surgeryRows=v.surgeryRows||{};changed=true}}
-      if(initial||changed){renderDetail();renderOutdoor();renderAdmission();renderDressing();syncSurgery()}if(initial)$('detail').style.display='none';if(changed){renderCards();renderTabs()}
+      if(initial||changed){renderDetail();renderOutdoor();renderAdmission();renderDressing();renderSurgery()}if(initial)$('detail').style.display='none';if(changed){renderCards();renderTabs()}
     });
   }
   try{var ls=localStorage.getItem('bu_dash_view');if(ls){var o=JSON.parse(ls);if(CATS.some(function(c){return c[0]===o.cat}))curCat=o.cat;if(YEARS.indexOf(o.year)>=0)curYear=o.year}}catch(e){}
