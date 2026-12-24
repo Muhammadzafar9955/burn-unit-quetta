@@ -126,13 +126,26 @@ body{background:#EEF8F0!important}
     <a class="emerg" href="tel:+92819216123">☎ 24/7 Emergency<br>081-9216123</a>
   </div>
   <div id="searchBox" style="display:none"><input id="searchInput" type="text" placeholder="Search"><button id="searchGo" type="button">Go</button></div>
-</header><main><section id="staff-slides" class="thin">
+</header><main><section class="bp-wrap" id="tbWrap">
+<div class="bp-banner" id="tbBanner">
+  <div class="bp-text" id="tbText"></div>
+  <div class="bp-pics" id="tbPics"></div>
+  <button class="bp-arrow l" id="tbPrev" type="button">‹</button>
+  <button class="bp-arrow r" id="tbNext" type="button">›</button>
+  <div class="bp-dots" id="tbDots"></div>
+  <button class="bp-edit" id="tbEditBtn" type="button">Banner Edit</button>
+</div>
+</section>
+<section id="staff-slides" class="thin">
   <button id="slidesAdminBtn" type="button">Slides Admin</button>
   <div id="slidesPanel"></div>
   
   <div style="margin-left:18px"><p class="sl-head"></p><div class="viewport"><div class="track" id="slidesTrack"></div></div></div>
   <div id="slidesMsg"></div>
-</section></main><script>
+</section></main>
+<div class="bp-modal" id="tbLogin"><div class="bp-box"><h3>Super Admin Login</h3><label>Username</label><input id="tbUser" type="text"><label>Password</label><input id="tbPass" type="password"><div class="bp-err" id="tbErr" style="min-height:18px;color:#dc2626;font-size:12px"></div><button class="bp-btn" id="tbLoginBtn" type="button">Login</button></div></div>
+<div class="bp-modal" id="tbPanel"><div class="bp-box"><h3>Team Banner Edit</h3><div id="tbList"></div><button class="bp-btn" id="tbSave" type="button">Save Banner</button> <button class="bp-btn" id="tbClose" type="button" style="background:#64748b">Close</button><div id="tbMsg" style="font-size:12px;color:#16a34a;font-weight:bold;margin-top:8px"></div></div></div>
+<script>
 (function(){
   var b=document.getElementById('searchBtn'),box=document.getElementById('searchBox'),inp=document.getElementById('searchInput');
   b.addEventListener('click',function(){box.style.display=box.style.display==='none'?'block':'none';if(box.style.display==='block')inp.focus()});
@@ -324,6 +337,12 @@ header nav a:hover,header nav button:hover,.mh nav a:hover,.topbar nav a:hover,.
 
 #staff-slides{padding:26px 0 40px}
 #staff-slides .sl-head{font-size:22px;font-weight:bold;color:#063D2A;margin:0 0 14px 18px}
+
+body:not(.super-on) #tbEditBtn{display:none!important}
+#tbList>div{border-top:1px solid #d9e2ee;padding:8px 0}
+#tbList label{display:block;font-size:11px;font-weight:bold;margin:6px 0 3px}
+#tbList input[type=text]{width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;font-size:12px}
+#tbList img{width:70px;height:56px;object-fit:cover;border-radius:5px;display:block;margin:6px 0}
 </style><script>
 var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-default-rtdb.firebaseio.com',apiKey:'AIzaSyBnpYWLXrLdKNYd_ol88P-JA3zh-X1Zqdc',authDomain:'burn-unit-quetta.firebaseapp.com',storageBucket:'burn-unit-quetta.firebasestorage.app',messagingSenderId:'87647625049',appId:'1:87647625049:web:3c6669b540bf4c5b1f3648',measurementId:'G-3T130EYH7M'};
 (function(){
@@ -404,6 +423,46 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
   var btn=document.getElementById('slidesAdminBtn'),panel=document.getElementById('slidesPanel');
   if(btn)btn.addEventListener('click',function(){var open=getComputedStyle(panel).display==='none';panel.style.display=open?'block':'none';if(open)renderAdmin()});
   render();load();
+})();
+</script>
+<script>
+(function(){
+  var U="https://burn-unit-quetta-default-rtdb.firebaseio.com/burn_unit_records/teamBanner.json";
+  var D=[],cur=0,t=null,logged=false;
+  function $(i){return document.getElementById(i)}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
+  function isAdmin(){return document.body.classList.contains("super-on")||localStorage.getItem("bu_super")==="1"}
+  function norm(v){return Array.isArray(v)?v:(v&&typeof v==="object"?Object.keys(v).sort(function(a,b){return +a-+b}).map(function(k){return v[k]}):[])}
+  function txt(d){return "<b>"+esc(d.title)+"</b><small>"+esc(d.sub)+"</small>"}
+  function showBtn(){var e=$("tbEditBtn");if(e)e.style.display=isAdmin()?"block":"none"}
+  function render(){
+    var e=$("tbBanner");if(!e||!D.length)return;
+    $("tbText").innerHTML=txt(D[cur]);
+    $("tbPics").innerHTML=D.map(function(x,i){return "<div class=\"bp-s"+(i===cur?" on":"")+"\"><img src=\""+esc(x.img)+"\" alt=\"Team slide "+(i+1)+"\"><div class=\"bp-wave\"></div></div>"}).join("");
+    $("tbDots").innerHTML=D.map(function(_,i){return "<i class=\""+(i===cur?"on":"")+"\" data-i=\""+i+"\"></i>"}).join("");
+    [].slice.call($("tbDots").children).forEach(function(x,i){x.onclick=function(){go(i);auto()}});
+    showBtn();
+  }
+  function go(i){if(!D.length)return;var old=cur;cur=(i+D.length)%D.length;var s=[].slice.call($("tbPics").children);s.forEach(function(x,k){x.classList.remove("on","prev");if(k===old&&old!==cur)x.classList.add("prev")});if(s[cur])s[cur].classList.add("on");$("tbText").innerHTML=txt(D[cur]);[].slice.call($("tbDots").children).forEach(function(x,k){x.classList.toggle("on",k===cur)})}
+  function auto(){clearInterval(t);if(D.length>1)t=setInterval(function(){go(cur+1)},4000)}
+  $("tbNext").onclick=function(){go(cur+1);auto()};
+  $("tbPrev").onclick=function(){go(cur-1);auto()};
+  var b=$("tbBanner");b.onmouseenter=function(){clearInterval(t)};b.onmouseleave=auto;
+  var sy=null;b.addEventListener("touchstart",function(x){sy=x.touches[0].clientY},{passive:true});
+  b.addEventListener("touchend",function(x){if(sy!=null){var dy=x.changedTouches[0].clientY-sy;if(Math.abs(dy)>30)go(dy<0?cur+1:cur-1);sy=null;auto()}},{passive:true});
+  $("tbEditBtn").onclick=function(){if(!isAdmin())return;draw()};
+  $("tbLoginBtn").onclick=function(){if($("tbUser").value.trim()==="burn.unit.admin"&&$("tbPass").value.trim()==="Za@12345far*"){logged=true;$("tbLogin").classList.remove("on");draw()}else $("tbErr").textContent="Wrong Username or Password"};
+  function draw(){$("tbList").innerHTML=D.map(function(x,i){return "<div><label>Slide "+(i+1)+"</label><img src=\""+esc(x.img)+"\"><label>Title</label><input type=\"text\" data-i=\""+i+"\" data-f=\"title\" value=\""+esc(x.title)+"\"><label>Subtitle</label><input type=\"text\" data-i=\""+i+"\" data-f=\"sub\" value=\""+esc(x.sub)+"\"><label>Photo</label><input type=\"file\" accept=\"image/*\" data-i=\""+i+"\"></div>"}).join("");$("tbPanel").classList.add("on")}
+  $("tbList").addEventListener("change",function(ev){
+    var el=ev.target,i=Number(el.dataset.i);if(!D[i])return;
+    if(el.dataset.f){D[i][el.dataset.f]=el.value;render();return}
+    var f=el.files&&el.files[0];if(!f)return;var r=new FileReader();
+    r.onload=function(){var im=new Image();im.onload=function(){var w=im.width,hh=im.height,m=900;if(w>m){hh=Math.round(hh*m/w);w=m}var c=document.createElement("canvas");c.width=w;c.height=hh;c.getContext("2d").drawImage(im,0,0,w,hh);D[i].img=c.toDataURL("image/jpeg",0.8);draw();render()};im.src=r.result};r.readAsDataURL(f);
+  });
+  $("tbSave").onclick=function(){fetch(U,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(D)}).then(function(r){var m=$("tbMsg");m.style.color=r.ok?"#16a34a":"#dc2626";m.textContent=r.ok?"Saved":"Save nahi hua, dobara koshish karo";setTimeout(function(){m.textContent=""},3000)})};
+  $("tbClose").onclick=function(){$("tbPanel").classList.remove("on")};
+  showBtn();
+  fetch(U,{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(v){var a=norm(v);if(a.length){D=a;cur=0;render();auto()}}).catch(function(){});
 })();
 </script>
 <script>
