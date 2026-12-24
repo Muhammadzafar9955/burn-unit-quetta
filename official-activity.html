@@ -124,7 +124,10 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
 .pg-save{background:#0e9f9a}.pg-pic-add{background:#0e9f9a}.pg-pic-change{background:#2563eb}.pg-pic-delete{background:#dc2626}
 .pg-close{background:#e2e8f0;color:#0d2b45}.pg-msg{color:#16a34a;font-size:13px;font-weight:bold;min-height:18px;margin-top:8px}
 </style>
-<div id="page-data"></div>
+<div id="page-data"></div><button id="gpAddBtn" type="button">+ Add New Pic</button><div id="gpMsg"></div><input id="gpFile" type="file" accept="image/*" style="display:none">
+<div class="gp-modal" id="gpConfirm"><div class="gp-box"><h3>Kya aap ye pic delete karna chahte hain?</h3><button id="gpYes" type="button" style="background:#dc2626">Yes</button><button id="gpNo" type="button" style="background:#64748b">No</button></div></div>
+<div id="gpLightbox"><button class="x" id="gpCloseLb" type="button">×</button><button class="nav l" id="gpPrev" type="button">‹</button><img id="gpLbImg" alt=""><button class="nav r" id="gpNext" type="button">›</button></div>
+
 <button class="pg-admin-btn" id="pgAdminBtn" type="button">Super Admin</button>
 <div class="pg-modal" id="pgLogin" style="display:none"><div class="card"><h3>Super Admin Login</h3><p>burn.unit.admin only</p><label>Username</label><input id="pgUser" type="text"><label>Password</label><input id="pgPass" type="password"><button id="pgLoginBtn" type="button">Login</button><div class="pg-err" id="pgErr"></div></div></div>
 <div class="pg-edit" id="pgEdit"><h3>Edit Page Data</h3><label>Heading</label><input id="pgHeading" type="text"><label>Detail / Text</label><textarea id="pgDetail"></textarea><label>Picture</label><div class="pg-act"><button id="pgAddPic" class="pg-pic-add" type="button">Pic Add</button><button id="pgChangePic" class="pg-pic-change" type="button">Pic Change</button><button id="pgDeletePic" class="pg-pic-delete" type="button">Pic Delete</button></div><div id="pgPicEditors"></div><input id="pgFile" type="file" accept="image/*" multiple style="display:none"><div class="pg-act"><button id="pgSave" class="pg-save" type="button">Save to Firebase</button><button id="pgClose" class="pg-close" type="button">Close</button></div><div class="pg-msg" id="pgMsg"></div></div>
@@ -135,19 +138,51 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
   function $(id){return document.getElementById(id)}
   function get(){return fetch(FBCFG.databaseURL+'/'+PATH+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
   function put(o){return fetch(FBCFG.databaseURL+'/'+PATH+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).catch(function(){})}
+  var busy=false,gpMode="add",gpIndex=-1,gpConfirmIndex=-1,lbIndex=-1;
+  function isAdmin(){return document.body.classList.contains("super-on")||localStorage.getItem("bu_super")==="1"}
+  function gmsg(t,ok){var m=$("gpMsg");if(!m)return;m.style.color=ok?"#16a34a":"#dc2626";m.textContent=t;setTimeout(function(){if(m.textContent===t)m.textContent=""},3200)}
+  function gpPics(){return Array.isArray(current.pics)?current.pics:(current.pic?[current.pic]:[])}
+  function savePics(arr,okMsg){busy=true;gmsg("Upload ho raha hai",true);var body=arr.length?arr:null;
+    fetch(FBCFG.databaseURL+"/"+PATH+".json",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({pics:body})}).then(function(r){
+      busy=false;if(!r.ok)throw 0;current.pics=arr;delete current.pic;render();fill();gmsg(okMsg||"Save ho gaya",true)
+    }).catch(function(){busy=false;gmsg("Upload nahi hua, dobara koshish karo",false);render()});
+  }
+  function compressImg(file){return new Promise(function(res,rej){var r=new FileReader();
+    r.onload=function(){var im=new Image();im.onload=function(){var w=im.width,hh=im.height,m=1200;
+      if(w>m){hh=Math.round(hh*m/w);w=m}
+      var c=document.createElement("canvas");c.width=w;c.height=hh;c.getContext("2d").drawImage(im,0,0,w,hh);res(c.toDataURL("image/jpeg",0.82))};
+      im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)});
+  }
+  function galleryLightbox(i){var a=gpPics();if(!a.length)return;lbIndex=(i+a.length)%a.length;
+    $("gpLbImg").src=(typeof a[lbIndex]==="string"?{src:a[lbIndex]}:a[lbIndex]).src;$("gpLightbox").classList.add("on")}
   function render(){
-    var box=$('page-data');box.innerHTML='';
-    var pics=Array.isArray(current.pics)?current.pics:(current.pic?[current.pic]:[]);
+    var box=$("page-data");box.innerHTML="";
+    var pics=gpPics();
     if(!current.heading&&!current.detail&&!pics.length)return;
-    var card=document.createElement('div');card.className='pd-card';
-    if(current.heading){var h=document.createElement('h2');h.textContent=current.heading;card.appendChild(h)}
-    if(current.detail){var p=document.createElement('p');p.textContent=current.detail;card.appendChild(p)}
-    if(pics.length){var album=document.createElement('div');album.className='pg-album';pics.forEach(function(p){var o=typeof p==='string'?{src:p}:p;var wrap=document.createElement('div');var i=document.createElement('img');i.src=o.src;i.alt=o.name||current.heading||'';i.style.objectFit=o.fit||'cover';i.style.objectPosition=(o.x==null?50:o.x)+'% '+(o.y==null?0:o.y)+'%';i.style.transform='scale('+(o.zoom||1)+')';wrap.appendChild(i);if(o.name||o.role){var m=document.createElement('div');m.className='pg-pmeta';if(o.name){var n=document.createElement('div');n.className='pg-pname';n.textContent=o.name;m.appendChild(n)}if(o.role){var r=document.createElement('div');r.className='pg-prole';r.textContent=o.role;m.appendChild(r)}wrap.appendChild(m)}album.appendChild(wrap)});card.appendChild(album)}
+    var card=document.createElement("div");card.className="pd-card";
+    if(current.heading){var h=document.createElement("h2");h.textContent=current.heading;card.appendChild(h)}
+    if(current.detail){var p=document.createElement("p");p.textContent=current.detail;card.appendChild(p)}
+    if(pics.length){var album=document.createElement("div");album.className="pg-album";
+      pics.forEach(function(p,i){var o=typeof p==="string"?{src:p}:p;
+        var cell=document.createElement("div");
+        var wrap=document.createElement("div");wrap.className="gallery-pic";wrap.dataset.i=i;
+        var im=document.createElement("img");im.src=o.src;im.alt=o.name||current.heading||"";
+        im.style.objectFit=o.fit||"cover";im.style.objectPosition=(o.x==null?50:o.x)+"% "+(o.y==null?0:o.y)+"%";
+        im.style.setProperty("--z",String(o.zoom||1));wrap.appendChild(im);
+        if(isAdmin()){var acts=document.createElement("div");acts.className="gp-actions";
+          var ch=document.createElement("button");ch.type="button";ch.className="ch";ch.dataset.gp="change";ch.dataset.i=i;ch.textContent="Change";
+          var dl=document.createElement("button");dl.type="button";dl.className="dl";dl.dataset.gp="delete";dl.dataset.i=i;dl.textContent="Delete";
+          acts.appendChild(ch);acts.appendChild(dl);wrap.appendChild(acts)}
+        cell.appendChild(wrap);
+        if(o.name||o.role){var m=document.createElement("div");m.className="pg-pmeta";
+          if(o.name){var n=document.createElement("div");n.className="pg-pname";n.textContent=o.name;m.appendChild(n)}
+          if(o.role){var r=document.createElement("div");r.className="pg-prole";r.textContent=o.role;m.appendChild(r)}cell.appendChild(m)}
+        album.appendChild(cell)});card.appendChild(album)}
     box.appendChild(card);
   }
   function fill(){ $('pgHeading').value=current.heading||'';$('pgDetail').value=current.detail||''; }
   var firstLoad=true;
-  function load(){get().then(function(v){if(firstLoad){firstLoad=false;if(v&&typeof v==='object'){current=v;render();fill()}}else if(v&&typeof v==='object'){current=v;render()}})}
+  function load(){if(busy)return;get().then(function(v){if(busy)return;if(firstLoad){firstLoad=false;if(v&&typeof v==='object'){current=v;render();fill()}}else if(v&&typeof v==='object'){current=v;render()}})}
   $('pgLoginBtn').addEventListener('click',function(){
     var u=$('pgUser').value.trim(),p=$('pgPass').value.trim();
     if(u===USER&&p===PASS){loggedIn=true;$('pgLogin').style.display='none';$('pgEdit').style.display='block';$('pgErr').textContent='';fill();renderEditors()}
@@ -200,7 +235,33 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     var out=[],done=0;
     files.forEach(function(f){var r=new FileReader();r.onload=function(){out.push({src:r.result,name:'',role:'',x:50,y:0,zoom:1,fit:'cover'});if(++done===files.length){current.pics=picMode==='change'?out:pics().concat(out);commit(picMode==='change'?'Pics changed and saved':'Pics added and saved')}};r.readAsDataURL(f)});
   });
-  load();setInterval(load,10000);load();setInterval(load,10000);
+  $("page-data").addEventListener("click",function(e){
+    var ab=e.target.closest?e.target.closest("[data-gp]"):null;
+    if(ab&&isAdmin()){var i=Number(ab.dataset.i);
+      if(ab.dataset.gp==="change"){gpMode="change";gpIndex=i;$("gpFile").value="";$("gpFile").click()}
+      else if(ab.dataset.gp==="delete"){gpConfirmIndex=i;$("gpConfirm").classList.add("on")}
+      return}
+    var w=e.target.closest?e.target.closest(".gallery-pic"):null;
+    if(w&&!ab)galleryLightbox(Number(w.dataset.i));
+  });
+  if($("gpAddBtn"))$("gpAddBtn").addEventListener("click",function(){if(!isAdmin())return;gpMode="add";gpIndex=-1;$("gpFile").value="";$("gpFile").click()});
+  $("gpFile").addEventListener("change",function(){
+    var fl=this.files&&this.files[0];if(!fl||!isAdmin())return;
+    gmsg("Upload ho raha hai",true);busy=true;
+    compressImg(fl).then(function(src){busy=false;var a=gpPics().map(function(x){return typeof x==="string"?{src:x,fit:"cover"}:x});
+      if(gpMode==="change"&&a[gpIndex])a[gpIndex].src=src;else a.push({src:src,name:"",role:"",x:50,y:0,zoom:1,fit:"cover"});
+      savePics(a,"Save ho gaya")}).catch(function(){busy=false;gmsg("Upload nahi hua, dobara koshish karo",false)});
+    this.value="";
+  });
+  $("gpYes").onclick=function(){$("gpConfirm").classList.remove("on");if(!isAdmin())return;var a=gpPics().map(function(x){return typeof x==="string"?{src:x,fit:"cover"}:x});a.splice(gpConfirmIndex,1);savePics(a,"Save ho gaya")};
+  $("gpNo").onclick=function(){$("gpConfirm").classList.remove("on");gpConfirmIndex=-1};
+  $("gpCloseLb").onclick=function(){$("gpLightbox").classList.remove("on")};
+  $("gpPrev").onclick=function(){galleryLightbox(lbIndex-1)};
+  $("gpNext").onclick=function(){galleryLightbox(lbIndex+1)};
+  $("gpLightbox").addEventListener("click",function(e){if(e.target===this||e.target.id==="gpLbImg")this.classList.remove("on")});
+  document.addEventListener("keydown",function(e){var l=$("gpLightbox");if(!l.classList.contains("on"))return;
+    if(e.key==="Escape")l.classList.remove("on");if(e.key==="ArrowLeft")galleryLightbox(lbIndex-1);if(e.key==="ArrowRight")galleryLightbox(lbIndex+1)});
+  load();setInterval(function(){if(!busy&&!$("gpLightbox").classList.contains("on"))load()},10000);
 })();
 </script><style id="site-footer-style">
 #site-footer{background:#0b5c46;color:#d9f5e8;padding:28px 18px 24px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.75}
@@ -273,6 +334,28 @@ header nav a:hover,header nav button:hover,.mh nav a:hover,.topbar nav a:hover,.
   border-bottom-color:rgba(255,255,255,.75)!important;
 }
 @media(max-width:800px){header nav,.mh nav,.topbar nav,.main-header nav{padding:6px 10px!important;gap:18px!important}}
+
+#page-data .pg-album{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.gallery-pic{position:relative;overflow:hidden;border-radius:12px;cursor:pointer;aspect-ratio:4/3;background:#eef4f8;box-shadow:0 4px 14px rgba(15,42,66,.10)}
+.gallery-pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease;transform:scale(var(--z,1))}
+.gallery-pic:hover img{transform:scale(calc(var(--z,1) * 1.12))}
+.gp-actions{position:absolute;top:8px;right:8px;display:flex;gap:5px;z-index:3}
+.gp-actions button{border:0;border-radius:7px;padding:5px 8px;color:#fff;font-size:10px;font-weight:bold;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.gp-actions .ch{background:#2563eb}.gp-actions .dl{background:#dc2626}
+body:not(.super-on) .gp-actions,body:not(.super-on) #gpAddBtn{display:none!important}
+body.super-on #gpAddBtn{display:inline-block!important}
+#gpAddBtn{display:inline-block;margin:14px auto 0;border:0;border-radius:999px;padding:10px 18px;background:#0e9f9a;color:#fff;font-size:12px;font-weight:bold;cursor:pointer}
+#gpMsg{text-align:center;font-size:12px;font-weight:bold;color:#16a34a;min-height:18px;margin:8px 0}
+.gp-modal{position:fixed;inset:0;z-index:950;background:rgba(8,20,36,.72);display:none;align-items:center;justify-content:center;padding:16px}
+.gp-modal.on{display:flex}.gp-box{background:#fff;border-radius:14px;padding:20px;max-width:360px;width:100%;text-align:center}
+.gp-box h3{margin:0 0 10px;color:#0d2b45;font-size:16px}.gp-box button{border:0;border-radius:8px;padding:9px 16px;color:#fff;font-weight:bold;cursor:pointer;margin:4px}
+#gpLightbox{position:fixed;inset:0;z-index:960;background:rgba(4,12,22,.92);display:none;align-items:center;justify-content:center;padding:20px}
+#gpLightbox.on{display:flex}#gpLightbox img{max-width:92vw;max-height:84vh;border-radius:12px;object-fit:contain;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#gpLightbox .x,#gpLightbox .nav{position:absolute;border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#0d2b45;font-weight:bold;cursor:pointer;z-index:2}
+#gpLightbox .x{top:16px;right:16px;width:38px;height:38px;font-size:20px}
+#gpLightbox .nav{top:50%;transform:translateY(-50%);width:40px;height:40px;font-size:22px}
+#gpLightbox .l{left:14px}#gpLightbox .r{right:14px}
+  @media(max-width:700px){#page-data .pg-album{grid-template-columns:1fr}}
 </style><section id="staff-slides" class="thin">
   <button id="slidesAdminBtn" type="button">Slides Admin</button>
   <div id="slidesPanel"></div>
