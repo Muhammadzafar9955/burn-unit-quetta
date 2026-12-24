@@ -2454,9 +2454,10 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
 (function(){
   var KEY='burn_unit_records/slideshow';
   var DEF={staff:[{"name":"Prof. Dr. Habibullah Khan Khajak","role":"Consultant and Plastic Surgeon (Head of Department)","img":"assets/staff/habibullah.jpg","x":50,"y":0,"zoom":1},{"name":"Prof. Dr. Faiz Muhammad Tareen","role":"Professor of Anaesthesiology","img":"assets/staff/faiz.jpg","x":50,"y":0,"zoom":1},{"name":"Dr. Nadeem Niazi","role":"Master Trainer","img":"assets/staff/nadeem.jpg","x":50,"y":0,"zoom":1},{"name":"Dr. Farman Mahmood","role":"Consultant Plastic Surgeon","img":"assets/staff/farman.jpg","x":50,"y":0,"zoom":1},{"name":"Dr. Muhammad Qayyum","role":"Hematologist Pathologist","img":"assets/staff/qayyum.jpg","x":50,"y":0,"zoom":1},{"name":"Dr. Sher M Tareen","role":"MO and LMO","img":"assets/staff/sher.jpg","x":50,"y":0,"zoom":1},{"name":"GM Magsi","role":"Admin and Accounts","img":"assets/staff/ghulam.jpg","x":50,"y":0,"zoom":1},{"name":"Wasy Basit","role":"Health Card Focal Person","img":"assets/staff/wasey.jpg","x":50,"y":0,"zoom":1},{"name":"Muhammad Zafar Tareen","role":"I.T Section and Technical Support","img":"assets/staff/zafar.jpg","x":50,"y":0,"zoom":1},{"name":"Zia ur Rehman","role":"I.T Section and Technical Support","img":"assets/staff/zia.jpg","x":50,"y":0,"zoom":1}],activities:[]};
-  var data={staff:DEF.staff.slice(),activities:[]};
+  var data={staff:DEF.staff.slice(),activities:[]},ready=false;
   function get(){return fetch(FBCFG.databaseURL+'/'+KEY+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
-  function put(o){return fetch(FBCFG.databaseURL+'/'+KEY+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).catch(function(){})}
+  function patch(path,body){return fetch(FBCFG.databaseURL+'/'+KEY+'/'+path+'.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.ok}).catch(function(){return false})}
+  function done(ok){msg(ok?'Saved':'Save nahi hua, dobara koshish karo');render();return ok}
   function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
   function card(o,kind){
     var adj=o.zoom?'transform:scale('+o.zoom+');':'';
@@ -2470,13 +2471,16 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     var one=items.map(function(o){return card(o)}).join('');
     t.innerHTML=one+one;
   }
-  function load(){get().then(function(v){if(v&&typeof v==='object'){data.staff=Array.isArray(v.staff)?v.staff:DEF.staff;data.activities=Array.isArray(v.activities)?v.activities:[];render();renderAdmin()}})}
+  function load(){get().then(function(v){ready=true;if(v&&typeof v==='object'){data.staff=Array.isArray(v.staff)?v.staff:DEF.staff;data.activities=Array.isArray(v.activities)?v.activities:[];render();renderAdmin()}}).catch(function(){ready=true})}
   function isAdmin(){
+    if(document.body.classList.contains('super-on')||localStorage.getItem('bu_super')==='1')return true;
     var p=document.getElementById('pgEdit'),s=document.getElementById('saEdit');
     return (p&&getComputedStyle(p).display!=='none')||(s&&getComputedStyle(s).display!=='none');
   }
   function msg(t){var m=document.getElementById('slidesMsg');m.textContent=t;setTimeout(function(){m.textContent=''},2500)}
-  function save(){put(data);render();msg('Saved Successfully')}
+  function saveField(kind,i,f,val){if(!ready||!isAdmin())return;var o={};o[f]=val;patch(kind+'/'+i,o).then(done)}
+  function saveItem(kind,i){if(!ready||!isAdmin())return;patch(kind+'/'+i,data[kind][i]).then(done)}
+  function saveActivities(){if(!ready||!isAdmin())return;patch('activities',data.activities.length?data.activities:null).then(done)}
   function renderAdmin(){
     var box=document.getElementById('slidesPanel'),btn=document.getElementById('slidesAdminBtn');
     if(btn)btn.style.display=isAdmin()?'inline-block':'none';
@@ -2494,37 +2498,37 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
     h+='<button class="sl-add" id="slClose">Close</button>';
     box.innerHTML=h;
     box.querySelectorAll('input[data-f]').forEach(function(inp){
-      inp.addEventListener('change',function(){data[this.dataset.kind][this.dataset.i][this.dataset.f]=this.value;save()});
+      inp.addEventListener('change',function(){var k=this.dataset.kind,i=this.dataset.i,f=this.dataset.f;data[k][i][f]=this.value;saveField(k,i,f,this.value)});
     });
     box.querySelectorAll('[data-adj]').forEach(function(b){
       b.addEventListener('click',function(){var o=data.staff[this.dataset.i],a=this.dataset.adj;
         if(a==='y-')o.y=Math.max(0,(o.y||0)-5);if(a==='y+')o.y=Math.min(100,(o.y||0)+5);
         if(a==='x-')o.x=Math.max(0,(o.x==null?50:o.x)-5);if(a==='x+')o.x=Math.min(100,(o.x==null?50:o.x)+5);
         if(a==='z+')o.zoom=Math.min(2.5,(o.zoom||1)+0.1);if(a==='z-')o.zoom=Math.max(0.5,(o.zoom||1)-0.1);
-        save();renderAdmin()});
+        saveItem('staff',this.dataset.i);renderAdmin()});
     });
     box.querySelectorAll('[data-pic]').forEach(function(b){
       b.addEventListener('click',function(){
         var kind=this.dataset.pic,i=this.dataset.i,m=this.dataset.m;
-        if(m==='delete'){data[kind][i].img='';save();return}
+        if(m==='delete'){data[kind][i].img='';saveItem(kind,i);return}
         var inp=document.createElement('input');inp.type='file';inp.accept='image/*';
-        inp.addEventListener('change',function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){data[kind][i].img=r.result;save();renderAdmin()};r.readAsDataURL(f)});
+        inp.addEventListener('change',function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){data[kind][i].img=r.result;saveItem(kind,i);renderAdmin()};r.readAsDataURL(f)});
         inp.click();
       });
     });
-    box.querySelectorAll('[data-actdel]').forEach(function(b){b.addEventListener('click',function(){data.activities.splice(this.dataset.actdel,1);save();renderAdmin()})});
+    box.querySelectorAll('[data-actdel]').forEach(function(b){b.addEventListener('click',function(){data.activities.splice(this.dataset.actdel,1);saveActivities();renderAdmin()})});
     var add=document.getElementById('addActivity');
     if(add)add.addEventListener('click',function(){
       var name=document.getElementById('newActName').value.trim(),f=document.getElementById('newActPic').files[0];
       if(!name)return;
-      function done(src){data.activities.push({name:name,role:'',img:src||'',x:50,y:0,zoom:1});save();renderAdmin()}
+      function done(src){data.activities.push({name:name,role:'',img:src||'',x:50,y:0,zoom:1});saveActivities();renderAdmin()}
       if(f){var r=new FileReader();r.onload=function(){done(r.result)};r.readAsDataURL(f)}else done('');
     });
     var cl=document.getElementById('slClose');if(cl)cl.addEventListener('click',function(){box.style.display='none'});
   }
   var btn=document.getElementById('slidesAdminBtn'),panel=document.getElementById('slidesPanel');
   if(btn)btn.addEventListener('click',function(){var open=getComputedStyle(panel).display==='none';panel.style.display=open?'block':'none';if(open)renderAdmin()});
-  render();load();setInterval(function(){renderAdmin()},2000);
+  render();load();
 })();
 </script>
 <script>
