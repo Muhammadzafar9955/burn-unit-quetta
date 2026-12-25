@@ -538,4 +538,15 @@ header nav a.active,.main-header nav a.active,.topbar nav a.active,.mh nav a.act
 header nav a:hover,.main-header nav a:hover,.topbar nav a:hover,.mh nav a:hover{background:linear-gradient(135deg,#0B3E5B,#12638E)!important;transform:translateY(-2px)!important}
 @media(max-width:800px){header nav,.main-header nav,.topbar nav,.mh nav,header.mh nav{width:100%!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}header nav a:nth-child(n+5),.main-header nav a:nth-child(n+5),.mh nav a:nth-child(n+5){grid-row:auto}header nav a,.main-header nav a,.topbar nav a,.mh nav a,header.mh nav a{font-size:11px!important;padding:8px 6px!important;white-space:normal!important;text-align:center!important}}
 </style>
+
+<style id="navOneLine">
+header.brand-band,header.main-header,header.mh,header.topbar{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:8px 14px!important}
+header .hdr-actions,header .ha,header .hdr,header .bb-tools{order:-2!important;width:100%!important;justify-content:flex-end!important;display:flex!important;gap:8px!important;align-items:center!important}
+header nav,header.brand-band nav.bb-nav,header.main-header nav,header.mh nav,header.topbar nav{order:-1!important;width:100%!important;display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;gap:6px!important;grid-template-columns:none!important;overflow-x:auto!important;padding:2px 0!important}
+header nav a:nth-child(n+5),header.brand-band nav.bb-nav a:nth-child(n+5),.main-header nav a:nth-child(n+5),.mh nav a:nth-child(n+5){grid-row:auto!important}
+header nav a,header.brand-band nav.bb-nav a,header.main-header nav a,header.mh nav a,header.topbar nav a{font-size:11px!important;padding:7px 11px!important;white-space:nowrap!important;flex:0 0 auto!important}
+header .brand,header .bb-row{order:0!important}
+@media(max-width:1180px){header nav a,header.brand-band nav.bb-nav a,header.main-header nav a,header.mh nav a{font-size:10px!important;padding:6px 8px!important}}
+@media(max-width:800px){header nav,header.brand-band nav.bb-nav,header.main-header nav,header.mh nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;justify-content:stretch!important;overflow:visible!important}header nav a,header.brand-band nav.bb-nav a,header.main-header nav a,header.mh nav a{font-size:11px!important;padding:8px 6px!important;white-space:normal!important;text-align:center!important}}
+</style>
 </body></html>
