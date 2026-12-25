@@ -584,6 +584,14 @@ header.brand-band nav.bb-nav a{font-size:11px!important;padding:8px 6px!importan
 
 .top-strip,.brand-band{background:transparent!important;box-shadow:none!important}
 @media(min-width:801px){.brand-band{margin-bottom:-174px!important}.hero2{min-height:auto!important;aspect-ratio:1456/672!important;background:url(home-bg.jpg) center/cover no-repeat!important;padding-top:0!important}}
+
+/* Glass transparent navigation tabs (all pages) */
+header nav,header.brand-band nav.bb-nav{display:grid!important;grid-template-columns:repeat(4,max-content)!important;gap:7px!important;justify-content:end!important;align-items:center!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important;overflow:visible!important;flex-wrap:nowrap!important;min-width:0!important;position:relative!important;top:auto!important;left:auto!important;right:auto!important;height:auto!important}
+header nav a:nth-child(n+5),header.brand-band nav.bb-nav a:nth-child(n+5){grid-row:2}
+header nav a,header.brand-band nav.bb-nav a{display:inline-flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;text-decoration:none!important;background:rgba(255,255,255,0.18)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;border:1px solid rgba(255,255,255,0.45)!important;border-radius:999px!important;color:#fff!important;font-size:11.5px!important;font-weight:700!important;padding:7px 13px!important;line-height:1.2!important;margin:0!important;box-shadow:none!important;transition:background .3s ease,transform .2s ease!important}
+header nav a.active,header.brand-band nav.bb-nav a.active{background:linear-gradient(135deg,#08324B,#0E4D6E)!important;font-weight:800!important;border-color:rgba(255,255,255,0.65)!important}
+header nav a:hover,header.brand-band nav.bb-nav a:hover{background:linear-gradient(135deg,#0B3E5B,#12638E)!important;transform:translateY(-2px)!important}
+@media(max-width:800px){header nav,header.brand-band nav.bb-nav{width:100%!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}header nav a:nth-child(n+5),header.brand-band nav.bb-nav a:nth-child(n+5){grid-row:auto}header nav a,header.brand-band nav.bb-nav a{font-size:11px!important;padding:8px 6px!important;white-space:normal!important;text-align:center!important}}
 </style><section id="staff-slides" class="wide">
   <button id="slidesAdminBtn" type="button">Slides Admin</button>
   <div id="slidesPanel"></div>
