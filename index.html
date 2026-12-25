@@ -801,4 +801,10 @@ header .brand,header .bb-row{order:0!important}
 </style>
 
 <style id="stickyNavFix">header.brand-band,header.main-header,header.mh,header.topbar{position:sticky!important;top:0!important;z-index:1000!important}</style>
+
+<style id="scrolledHeader">header.brand-band.scrolled{background:rgba(255,255,255,.97)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important;box-shadow:0 4px 16px rgba(8,20,36,.18)!important}
+header.brand-band.scrolled nav a{background:linear-gradient(135deg,#0E4D6E,#1677A8)!important;border-color:rgba(255,255,255,.35)!important}
+header.brand-band.scrolled nav a.active{background:linear-gradient(135deg,#072F48,#0E4D6E)!important}
+</style>
+<script>(function(){var h=document.querySelector("header.brand-band");if(!h)return;function f(){h.classList.toggle("scrolled",window.scrollY>20)}window.addEventListener("scroll",f,{passive:true});f()})();</script>
 </body></html>
