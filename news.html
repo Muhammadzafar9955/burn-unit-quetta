@@ -139,7 +139,7 @@ header nav a:hover,header.brand-band nav.bb-nav a:hover{background:linear-gradie
 var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-default-rtdb.firebaseio.com',apiKey:'AIzaSyBnpYWLXrLdKNYd_ol88P-JA3zh-X1Zqdc',authDomain:'burn-unit-quetta.firebaseapp.com',storageBucket:'burn-unit-quetta.firebasestorage.app',messagingSenderId:'87647625049',appId:'1:87647625049:web:3c6669b540bf4c5b1f3648',measurementId:'G-3T130EYH7M'};
 (function(){
   var URL=FBCFG.databaseURL+'/burn_unit_records/news.json';
-  var AGES=[['neo','Neonate'],['baby','Baby / Infant'],['toddler','Toddler'],['child','Child'],['teen','Teenager'],['adult','Adult'],['middle','Middle Age'],['old','Old Age']];
+  var AGES=[['baby','Baby / Infant'],['child','Child'],['teen','Teenager'],['old','Old Age']];
   var TYPES=['Bomb Blast','Home Gas Blast','Petrol Blast','Other Accidental'];
   var D=[],loggedIn=localStorage.getItem('bu_super')==='1',editId=null,formImgs=[],msgTimer=null;
   function $(id){return document.getElementById(id)}
