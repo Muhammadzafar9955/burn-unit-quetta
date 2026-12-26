@@ -149,7 +149,8 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
 .hc b{font-size:15px}
 .hc small{font-size:11px;color:#5a6e82}
 @media(max-width:800px){.hb-new{min-height:420px;align-items:flex-end}.hb-content{max-width:100%;padding:0 16px 18px}.hb-content h1{font-size:28px}.hb-sub{font-size:15px}.hb-line{font-size:11px}.hb-btn1,.hb-btn2{font-size:10px;padding:8px 14px}.hb-news{position:relative;right:auto;bottom:auto;width:calc(100% - 32px);max-height:none;margin:0 16px 14px;z-index:3}.hb-new{flex-direction:column;justify-content:flex-end}.home-cards{grid-template-columns:repeat(2,1fr);margin:12px auto 24px}}
-</style></head><body><style id="idx-splash-style">
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+</head><body><style id="idx-splash-style">
 #idx-splash{position:fixed;inset:0;z-index:9999;background:#EEF8F0;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
 #idx-splash img{width:100%;height:100%;object-fit:contain;display:block}
 #idx-splash .sp-enter{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);border:0;border-radius:999px;background:#0B6B4F;color:#fff;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:bold;padding:9px 20px;cursor:pointer;box-shadow:0 4px 14px rgba(6,61,42,.25)}
@@ -169,7 +170,7 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
 </header>
 </div><div id="searchBox" style="display:none"><input id="searchInput" type="text" placeholder="Search"><button id="searchGo" type="button">Go</button></div>
 <main>
-<section class="hero2" id="home"><div class="hero2-shade"></div><div class="hero2-content"><div class="h2-perks"><span>✚ 24/7 Emergency Care</span><span>👥 Expert Burn Specialists</span><span>♥ Rehabilitation &amp; Support</span></div></div></div><aside class="h2-news"><div class="h2-alert-head">🔔 NEWS ALERT | خبر الرٹ</div><div id="h2NewsList"><div id="h2NewsTrack"></div></div><a class="h2-viewall" href="news.html">View All Alerts →</a></aside></section>
+<section class="hero2" id="home"><div class="hero2-shade"></div><div class="hero2-content"><div class="h2-perks"><span>✚ 24/7 Emergency Care</span><span>👥 Expert Burn Specialists</span><span>♥ Rehabilitation &amp; Support</span></div></div></div><aside class="h2-news"><div class="h2-alert-head">🔔 NEWS ALERT | <span class="h2-urdu">خبر الرٹ</span></div><div id="h2NewsList"><div id="h2NewsTrack"></div></div><a class="h2-viewall" href="news.html">View All Alerts →</a></aside></section>
 
 </main>
 <script>
@@ -817,4 +818,9 @@ body.nav-fixed header.brand-band nav.bb-nav a.active{background:linear-gradient(
 <script>(function(){function fit(){var b=document.querySelector("header.brand-band"),t=document.querySelector(".top-strip");if(!b)return;var hh=(t?t.offsetHeight:0)+b.offsetHeight;if(window.innerWidth>800)b.style.marginBottom=(-hh)+"px";else b.style.marginBottom=""}window.addEventListener("load",fit);window.addEventListener("resize",fit);fit()})();</script>
 
 <style id="newsBelowUrdu">@media(min-width:801px){.h2-news{top:50%!important;max-height:255px!important}}</style>
+
+<style id="newsUrduNastaliq">
+.h2-alert-head{line-height:1.6!important}
+.h2-urdu{font-family:"Noori Nastaliq","Noto Nastaliq Urdu",serif!important;font-size:17px!important;font-weight:700!important;display:inline-block!important;vertical-align:middle!important;line-height:2!important;padding:0 2px!important;direction:rtl!important;unicode-bidi:isolate!important}
+</style>
 </body></html>
