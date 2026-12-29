@@ -72,7 +72,7 @@ th{background:#0E4D6E;color:#fff;font-size:11px}
       <div class="row"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="inRemember" checked> Remember Me</label><a id="forgotLink">Forgot Password?</a></div>
       <div class="msg" id="inMsg"></div>
       <button class="btn" id="inBtn" type="submit">Sign In</button>
-      <div class="foot">Account nahi hai? <a id="goSignUp">Sign Up karen</a></div>
+      <div class="foot">Don't have an account? <a id="goSignUp">Sign Up</a></div>
     </form>
 
     <form id="signUpForm" class="hide">
@@ -101,7 +101,7 @@ th{background:#0E4D6E;color:#fff;font-size:11px}
 
 <div class="modal" id="forgotModal"><div class="mbox">
   <h3>Forgot Password</h3>
-  <div class="field"><label>Apna CNIC ya Email likhen</label><input id="fgId" type="text" placeholder="CNIC or Email"></div>
+  <div class="field"><label>Enter your CNIC or Email</label><input id="fgId" type="text" placeholder="CNIC or Email"></div>
   <div class="msg" id="fgMsg"></div>
   <button class="btn" id="fgEmailBtn" type="button">Send Reset Link to Email</button>
   <button class="btn" id="fgSmsBtn" type="button" style="background:#0E4D6E">Send 6-Digit Code to Mobile</button>
@@ -135,29 +135,29 @@ $('tabSignIn').onclick=function(){setTab('in')};$('tabSignUp').onclick=function(
 $('goSignUp').onclick=function(){setTab('up')};$('goSignIn').onclick=function(){setTab('in')};
 document.querySelectorAll('[data-eye]').forEach(function(b){b.onclick=function(){var i=$(b.dataset.eye);i.type=i.type==='password'?'text':'password'}});
 $('upCnic').oninput=function(){this.value=fmtCnic(this.value)};
-$('upPass').oninput=function(){var v=this.value,strong=v.length>=8&&/[A-Z]/.test(v)&&/[0-9]/.test(v);$('pwStrength').textContent=!v?'':(strong?'Password mazboot hai':'Password kamzor hai — kam se kam 8 harf, 1 bara harf aur 1 number');$('pwStrength').style.color=strong?'#16a34a':'#dc2626'};
+$('upPass').oninput=function(){var v=this.value,strong=v.length>=8&&/[A-Z]/.test(v)&&/[0-9]/.test(v);$('pwStrength').textContent=!v?'':(strong?'Strong password':'Weak password — at least 8 chars, 1 uppercase letter and 1 number');$('pwStrength').style.color=strong?'#16a34a':'#dc2626'};
 
 // SIGN UP
 $('signUpForm').onsubmit=function(e){
   e.preventDefault();
   var name=$('upName').value.trim(),cnic=cleanCnic($('upCnic').value),mobile=$('upMobile').value.trim(),email=$('upEmail').value.trim().toLowerCase(),p=$('upPass').value,p2=$('upPass2').value;
   var ok=true;
-  if(!name){msg('upMsg','Full Name likhein',false);return}
-  if(cnic.length!==13){msg('upMsg','CNIC 13 number ka hona chahiye',false);return}
-  if(!/^03\d{9}$/.test(mobile)){msg('upMsg','Mobile number 03XXXXXXXXX format me likhein',false);return}
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg('upMsg','Sahi Email ID likhein',false);return}
-  if(!(p.length>=8&&/[A-Z]/.test(p)&&/[0-9]/.test(p))){msg('upMsg','Password kamzor hai — 8 harf, 1 bara harf aur 1 number lazmi hai',false);return}
-  if(p!==p2){msg('upMsg','Dono password ek jaisay nahi hain',false);return}
-  msg('upMsg','Account bana raha hai...',true);
+  if(!name){msg('upMsg','Enter Full Name',false);return}
+  if(cnic.length!==13){msg('upMsg','CNIC must be 13 digits',false);return}
+  if(!/^03\d{9}$/.test(mobile)){msg('upMsg','Enter mobile number in 03XXXXXXXXX format',false);return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg('upMsg','Enter a valid Email ID',false);return}
+  if(!(p.length>=8&&/[A-Z]/.test(p)&&/[0-9]/.test(p))){msg('upMsg','Weak password — at least 8 characters, 1 uppercase letter and 1 number required',false);return}
+  if(p!==p2){msg('upMsg','Passwords do not match',false);return}
+  msg('upMsg','Creating account...',true);
   hashText(cnic).then(function(ch){
     return Promise.all([
       db.collection(COLL).where('cnicHash','==',ch).get(),
       db.collection(COLL).where('email','==',email).get(),
       db.collection(COLL).where('mobile','==',mobile).get()
     ]).then(function(rs){
-      if(!rs[0].empty)throw 'Is CNIC se pehle hi account bana hua hai, Sign In karen';
-      if(!rs[1].empty)throw 'Is Email se pehle hi account bana hua hai';
-      if(!rs[2].empty)throw 'Is Mobile Number se pehle hi account bana hua hai';
+      if(!rs[0].empty)throw 'An account already exists with this CNIC. Please Sign In';
+      if(!rs[1].empty)throw 'An account already exists with this Email';
+      if(!rs[2].empty)throw 'An account already exists with this Mobile Number';
       return auth.createUserWithEmailAndPassword(email,p).then(function(res){
         var u=res.user;
         return u.sendEmailVerification().then(function(){
@@ -166,22 +166,22 @@ $('signUpForm').onsubmit=function(e){
       });
     });
   }).then(function(u){
-    var check=setInterval(function(){u.reload().then(function(){if(u.emailVerified){clearInterval(check);msg('upMsg','Email verify ho gaya! Sign In kar raha hai...',true);$('inId').value=$('upEmail').value;$('inPass').value=$('upPass').value;setTab('in');$('signInForm').requestSubmit()}})},2000);
+    var check=setInterval(function(){u.reload().then(function(){if(u.emailVerified){clearInterval(check);msg('upMsg','Email verified! Signing in...',true);$('inId').value=$('upEmail').value;$('inPass').value=$('upPass').value;setTab('in');$('signInForm').requestSubmit()}})},2000);
     setTimeout(function(){clearInterval(check)},300000);
-    msg('upMsg','Account ban gaya hai. Apne email par tasdeeq (verification) link bhej diya gaya hai — link dabane par Sign In ho jayega.',true);
-  }).catch(function(e){msg('upMsg',typeof e==='string'?e:'Account nahi ban saka, dobara koshish karo',false)});
+    msg('upMsg','Account created. A verification link has been sent to your email — click it to Sign In.',true);
+  }).catch(function(e){msg('upMsg',typeof e==='string'?e:'Could not create account, please try again',false)});
 };
 
 // SIGN IN (5 fails -> 10 min lock)
 $('signInForm').onsubmit=function(e){
   e.preventDefault();
   var id=$('inId').value.trim(),pass=$('inPass').value;
-  if(!id||!pass){msg('inMsg','CNIC / Email aur Password likhein',false);return}
-  msg('inMsg','Sign In ho raha hai...',true);
+  if(!id||!pass){msg('inMsg','Enter CNIC / Email and Password',false);return}
+  msg('inMsg','Signing in...',true);
   hashText(id.toLowerCase()).then(function(key){
     return db.collection(LOCKS).doc(key).get().then(function(s){
       var d=s.data()||{},until=d.until||0;
-      if(until>Date.now()){throw '5 dafa ghalat password ki wajah se login 10 minute ke liye band hai';}
+      if(until>Date.now()){throw 'Login is locked for 10 minutes after 5 failed attempts';}
       var email=id.indexOf('@')>=0?id.toLowerCase():null;
       var p=email?Promise.resolve(null):db.collection(COLL).where('cnic','==',cleanCnic(id)).limit(1).get().then(function(q){return q.empty?null:q.docs[0].data().email});
       return p.then(function(e){if(!e)throw 'bad';
@@ -189,9 +189,9 @@ $('signInForm').onsubmit=function(e){
           .then(function(){return auth.signInWithEmailAndPassword(e,pass)})
           .then(function(res){return db.collection(LOCKS).doc(key).delete().then(function(){return res.user})})
           .then(function(u){return u.reload().then(function(){
-            if(!u.emailVerified)throw 'Apne email par verification link dabayein, phir Sign In karein';
+            if(!u.emailVerified)throw 'Please click the verification link sent to your email, then Sign In';
             return db.collection(COLL).doc(u.uid).get().then(function(pr){
-              var prof=pr.data();if(!prof||prof.disabled)throw 'Aap ka account band kar diya gaya hai';
+              var prof=pr.data();if(!prof||prof.disabled)throw 'Your account has been disabled';
               window.location.href='jobs.html';return u;
             });
           })});
@@ -199,11 +199,11 @@ $('signInForm').onsubmit=function(e){
         var m=String(err&&err.message||err);
         if(m.indexOf('verification')>=0||m.indexOf('band kar diya')>=0||m.indexOf('10 minute')>=0)throw m;
         return db.collection(LOCKS).doc(key).set({fails:(d.fails||0)+1,until:(d.fails||0)+1>=5?Date.now()+600000:0},{merge:true}).then(function(){
-          throw ((d.fails||0)+1>=5)?'5 dafa ghalat password ki wajah se login 10 minute ke liye band hai':'CNIC / Email ya Password ghalat hai';
+          throw ((d.fails||0)+1>=5)?'Login is locked for 10 minutes after 5 failed attempts':'CNIC / Email or Password is incorrect';
         });
       });
     });
-  }).catch(function(e){msg('inMsg',typeof e==='string'?e:'CNIC / Email ya Password ghalat hai',false)});
+  }).catch(function(e){msg('inMsg',typeof e==='string'?e:'CNIC / Email or Password is incorrect',false)});
 };
 
 auth.onAuthStateChanged(function(u){
@@ -214,26 +214,26 @@ $('logoutBtn').onclick=function(){auth.signOut().then(function(){window.location
 // FORGOT PASSWORD
 $('forgotLink').onclick=function(){$('forgotModal').classList.add('on');$('fgMsg').textContent=''};
 $('fgClose').onclick=function(){$('forgotModal').classList.remove('on')};
-function fgEmail(){var id=$('fgId').value.trim();if(!id){msg('fgMsg','CNIC ya Email likhein',false);return Promise.reject()}
+function fgEmail(){var id=$('fgId').value.trim();if(!id){msg('fgMsg','Enter CNIC or Email',false);return Promise.reject()}
   var email=id.indexOf('@')>=0?id.toLowerCase():null;
   var p=email?Promise.resolve(email):db.collection(COLL).where('cnic','==',cleanCnic(id)).limit(1).get().then(function(q){return q.empty?null:q.docs[0].data().email});
-  return p.then(function(e){if(!e)throw 'CNIC ya Email nahi mila';return auth.sendPasswordResetEmail(e).then(function(){msg('fgMsg','Password badalne wala link aap ke email par bhej diya gaya hai',true)})});
+  return p.then(function(e){if(!e)throw 'CNIC or Email not found';return auth.sendPasswordResetEmail(e).then(function(){msg('fgMsg','A password reset link has been sent to your email',true)})});
 }
-$('fgEmailBtn').onclick=function(){fgEmail().catch(function(e){msg('fgMsg',typeof e==='string'?e:'Link nahi bhej saka',false)})};
+$('fgEmailBtn').onclick=function(){fgEmail().catch(function(e){msg('fgMsg',typeof e==='string'?e:'Could not send the link',false)})};
 var phoneConf=null,recap=null;
 $('fgSmsBtn').onclick=function(){
-  var id=$('fgId').value.trim();if(!id){msg('fgMsg','CNIC ya Email likhein',false);return}
+  var id=$('fgId').value.trim();if(!id){msg('fgMsg','Enter CNIC or Email',false);return}
   var p=id.indexOf('@')>=0?db.collection(COLL).where('email','==',id.toLowerCase()).limit(1).get():db.collection(COLL).where('cnic','==',cleanCnic(id)).limit(1).get();
-  p.then(function(q){if(q.empty)throw 'Account nahi mila';var m=q.docs[0].data().mobile;
+  p.then(function(q){if(q.empty)throw 'Account not found';var m=q.docs[0].data().mobile;
     if(!recap){recap=new firebase.auth.RecaptchaVerifier('recaptcha',{size:'invisible'})}
-    return auth.signInWithPhoneNumber('+92'+m.replace(/^0/,''),recap).then(function(c){phoneConf=c;$('forgotModal').classList.remove('on');$('smsModal').classList.add('on');msg('smsMsg','6-number code '+m+' par bhej diya gaya hai (10 minute ke andar)',true)});
-  }).catch(function(e){msg('fgMsg',typeof e==='string'?e:'SMS code nahi bhej saka — Phone Auth enabled hona chahiye',false)});
+    return auth.signInWithPhoneNumber('+92'+m.replace(/^0/,''),recap).then(function(c){phoneConf=c;$('forgotModal').classList.remove('on');$('smsModal').classList.add('on');msg('smsMsg','A 6-digit code has been sent to '+m+' (valid for 10 minutes)',true)});
+  }).catch(function(e){msg('fgMsg',typeof e==='string'?e:'Could not send SMS code — Phone Auth must be enabled',false)});
 };
 $('smsClose').onclick=function(){$('smsModal').classList.remove('on')};
 $('smsVerifyBtn').onclick=function(){
   var code=$('smsCode').value.trim(),np=$('smsNewPass').value;
-  if(!phoneConf||code.length!==6||np.length<8){msg('smsMsg','Code aur naya password likhein',false);return}
-  phoneConf.confirm(code).then(function(){return auth.currentUser.updatePassword(np)}).then(function(){msg('smsMsg','Password badal diya gaya hai',true);setTimeout(function(){window.location.reload()},1500)}).catch(function(){msg('smsMsg','Code galat ya expire ho gaya hai',false)});
+  if(!phoneConf||code.length!==6||np.length<8){msg('smsMsg','Enter the code and new password',false);return}
+  phoneConf.confirm(code).then(function(){return auth.currentUser.updatePassword(np)}).then(function(){msg('smsMsg','Password has been updated',true);setTimeout(function(){window.location.reload()},1500)}).catch(function(){msg('smsMsg','Code is invalid or has expired',false)});
 };
 
 // SUPER ADMIN candidate accounts
@@ -244,15 +244,15 @@ function loadAdmin(){
     var accs=rs[0].docs.map(function(d){return Object.assign({_id:d.id},d.data())}),apps=rs[1]||{};
     var cnt={};Object.keys(apps).forEach(function(k){var a=apps[k];if(a&&a.cnic)cnt[a.cnic]=(cnt[a.cnic]||0)+1});
     var tb=$('accTable').querySelector('tbody');
-    tb.innerHTML=accs.length?accs.map(function(a){return '<tr><td>'+esc(a.name)+'</td><td>'+esc(fmtCnic(a.cnic))+'</td><td>'+esc(a.mobile)+'</td><td>'+esc(a.email)+'</td><td>'+(cnt[a.cnic]||0)+'</td><td>'+(a.disabled?'Band':'Active')+'</td><td><button class="mini warn" data-dis="'+esc(a._id)+'" data-val="'+(a.disabled?'0':'1')+'">'+(a.disabled?'Enable':'Disable')+'</button> <button class="mini del" data-del="'+esc(a._id)+'">Delete</button> <button class="mini ok" data-res="'+esc(a._id)+'">Reset</button></td></tr>'}).join(''):'<tr><td colspan="7">Abhi koi candidate account nahi</td></tr>';
+    tb.innerHTML=accs.length?accs.map(function(a){return '<tr><td>'+esc(a.name)+'</td><td>'+esc(fmtCnic(a.cnic))+'</td><td>'+esc(a.mobile)+'</td><td>'+esc(a.email)+'</td><td>'+(cnt[a.cnic]||0)+'</td><td>'+(a.disabled?'Disabled':'Active')+'</td><td><button class="mini warn" data-dis="'+esc(a._id)+'" data-val="'+(a.disabled?'0':'1')+'">'+(a.disabled?'Enable':'Disable')+'</button> <button class="mini del" data-del="'+esc(a._id)+'">Delete</button> <button class="mini ok" data-res="'+esc(a._id)+'">Reset</button></td></tr>'}).join(''):'<tr><td colspan="7">No candidate accounts yet</td></tr>';
   });
 }
 document.addEventListener('click',function(e){
   var t=e.target,b=t.closest&&t.closest('[data-dis]'),d=t.closest&&t.closest('[data-del]'),r=t.closest&&t.closest('[data-res]');
   if(!isSuper())return;
   if(b){db.collection(COLL).doc(b.dataset.dis).update({disabled:b.dataset.val==='1'}).then(loadAdmin);return}
-  if(d){if(!confirm('Kya aap ye account delete karna chahte hain?'))return;db.collection(COLL).doc(d.dataset.del).delete().then(loadAdmin);return}
-  if(r){if(!confirm('Kya aap ye account delete karna chahte hain?'))return;db.collection(COLL).doc(r.dataset.res).get().then(function(s){var a=s.data();return auth.deleteUser(a.uid).catch(function(){}).then(function(){return db.collection(COLL).doc(r.dataset.res).delete()})}).then(loadAdmin)}
+  if(d){if(!confirm('Are you sure you want to delete this account?'))return;db.collection(COLL).doc(d.dataset.del).delete().then(loadAdmin);return}
+  if(r){if(!confirm('Are you sure you want to delete this account?'))return;db.collection(COLL).doc(r.dataset.res).get().then(function(s){var a=s.data();return auth.deleteUser(a.uid).catch(function(){}).then(function(){return db.collection(COLL).doc(r.dataset.res).delete()})}).then(loadAdmin)}
 });
 loadAdmin();
 </script>

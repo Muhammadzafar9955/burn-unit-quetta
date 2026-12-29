@@ -199,7 +199,7 @@ function fileToData(file){return new Promise(function(res,rej){var r=new FileRea
   };r.onerror=rej;r.readAsDataURL(file)});
 }
 function renderAdminApps(){var box=byId("adminApps");if(!box||!isAdmin)return;
-  readApps().then(function(v){var a=appList(v);if(!a.length){box.innerHTML="<p style=\"font-size:12px;color:#5f7a90\">Abhi koi application nahi aayi.</p>";return}
+  readApps().then(function(v){var a=appList(v);if(!a.length){box.innerHTML="<p style=\"font-size:12px;color:#5f7a90\">No applications yet aayi.</p>";return}
     box.innerHTML=a.map(function(x){var files=Array.isArray(x.files)?x.files:[];
       return "<div class=\"app-card\"><h4>"+esc(x.name||"")+" <button type=\"button\" class=\"app-del\" data-del=\""+esc(x._key)+"\">Delete</button></h4>"+
       "<div class=\"meta\">Job: "+esc(x.job||"General")+" &bull; "+esc(x.email||"")+" &bull; "+new Date(x.ts||Date.now()).toLocaleString()+"</div>"+
@@ -267,8 +267,8 @@ byId('addJobBtn').addEventListener('click',function(){
   var title=byId('newJob').value.trim();
   if(!title){byId('adminMsg').textContent='Enter post name';return}
   byId('adminMsg').textContent='Saving...';
-  var all=jobs().slice();if(all.some(function(j){return (j.title||'').toLowerCase()===title.toLowerCase()})){byId('adminMsg').textContent='Ye post pehle se announce ho chuki hai';return}var ld=byId("newJobLastDate")?byId("newJobLastDate").value:"";all.push({title:title,lastDate:ld});
-  saveJobs(all).then(function(){loadJobs();byId('newJob').value='';byId('adminMsg').textContent='Job announce ho gayi';renderJobs()}).catch(function(){byId('adminMsg').textContent='Save nahi hua, dobara koshish karo'});
+  var all=jobs().slice();if(all.some(function(j){return (j.title||'').toLowerCase()===title.toLowerCase()})){byId('adminMsg').textContent='This post has already been announced';return}var ld=byId("newJobLastDate")?byId("newJobLastDate").value:"";all.push({title:title,lastDate:ld});
+  saveJobs(all).then(function(){loadJobs();byId('newJob').value='';byId('adminMsg').textContent='Job announced successfully';renderJobs()}).catch(function(){byId('adminMsg').textContent='Save failed, please try again'});
 });
 
 var drop=byId('dropZone');
@@ -290,17 +290,17 @@ byId('submitAppBtn').addEventListener('click',function(){
   var name=byId('appName').value.trim(),email=byId('appEmail').value.trim(),fl=[].slice.call(byId('fileInput').files||[]);
   var msg=function(t,ok){byId('appMsg').textContent=t;byId('appMsg').style.color=ok?'#16a34a':'#dc2626'};
   if(!name||!email){msg('Enter name and email',false);return}
-  if(!jobsData.length){msg('Abhi koi job announce nahi hui — Admin job add kare',false);return}
-  if(!selectedJob){msg('Pehle Available Jobs se Apply Now dabayein',false);return}
+  if(!jobsData.length){msg('No job has been announced yet — Admin can add a job',false);return}
+  if(!selectedJob){msg('Please click Apply Now on an announced job first',false);return}
   if(!fl.length){msg('Please upload documents (CV / CNIC / Certificates)',false);return}
-  msg('Upload ho raha hai...',true);
+  msg('Uploading...',true);
   Promise.all(fl.slice(0,6).map(fileToData)).then(function(files){
     var app={job:selectedJob,name:name,email:email,user:user||'',ts:Date.now(),files:files};
     return fetch(FBCFG.databaseURL+'/'+APP_PATH+'.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(app)}).then(function(r){if(!r.ok)throw 0;return r});
   }).then(function(){
-    msg('Application submit ho gayi',true);byId('appName').value='';byId('appEmail').value='';byId('fileInput').value='';byId('fileList').textContent='';
+    msg('Application submitted successfully',true);byId('appName').value='';byId('appEmail').value='';byId('fileInput').value='';byId('fileList').textContent='';
     renderAdminApps();
-  }).catch(function(){msg('Upload nahi hua, dobara koshish karo',false)});
+  }).catch(function(){msg('Upload failed, please try again',false)});
 });
 document.addEventListener('click',function(e){var d=e.target.closest&&e.target.closest('[data-del]');if(!d||!isAdmin)return;if(!confirm('Delete this application?'))return;fetch(FBCFG.databaseURL+'/'+APP_PATH+'/'+d.dataset.del+'.json',{method:'DELETE'}).then(renderAdminApps)});
 setInterval(function(){if(isAdmin)renderAdminApps()},10000);
