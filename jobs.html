@@ -120,6 +120,7 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
   </section>
 
   <section id="jobView">
+    <div class="box no-print" style="border:2px solid #16a34a;background:#f0fdf4"><h3>Job Application Form</h3><p style="font-size:14px">Candidate form bharein, documents upload karein aur Mr. No hasil karein.</p><a class="btn-green" style="display:inline-block;padding:9px 16px;border-radius:7px;background:#16a34a;color:#fff;text-decoration:none;font-weight:bold" href="job-application-form.html">Open Job Application Form →</a></div>
     <div class="box">
       <h2>Job Section</h2>
       <div class="signed" id="signedIn"></div>
@@ -261,7 +262,7 @@ byId('addJobBtn').addEventListener('click',function(){
   var title=byId('newJob').value.trim();
   if(!title){byId('adminMsg').textContent='Enter post name';return}
   byId('adminMsg').textContent='Saving...';
-  var all=jobs().slice();all.push({title:title});
+  var all=jobs().slice();if(all.some(function(j){return (j.title||'').toLowerCase()===title.toLowerCase()})){byId('adminMsg').textContent='Ye post pehle se announce ho chuki hai';return}all.push({title:title});
   saveJobs(all).then(function(){loadJobs();byId('newJob').value='';byId('adminMsg').textContent='Job announce ho gayi';renderJobs()}).catch(function(){byId('adminMsg').textContent='Save nahi hua, dobara koshish karo'});
 });
 
