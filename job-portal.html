@@ -56,6 +56,7 @@ th{background:#0E4D6E;color:#fff;font-size:11px}
 <body>
 <div class="signed" id="signedBar"><span id="signedName"></span><button id="logoutBtn" type="button">Logout</button></div>
 
+<div class="card hide" id="verifyBox" style="max-width:520px;margin:20px auto;text-align:center"><h2 style="color:#063D2A;margin:0 0 8px">Verify your email first</h2><p style="font-size:13px;color:#37546e">Please open the verification link sent to <b id="verifyEmail"></b>, then come back and Sign In.</p><div class="msg" id="verifyMsg"></div><button class="btn" id="resendVerifyBtn" type="button">Resend Verification Email</button></div>
 <div class="wrap" id="portalWrap">
   <div class="card">
     <div class="brand">
@@ -174,7 +175,7 @@ $('signUpForm').onsubmit=function(e){
           b.set(db.collection(KEYS).doc('email_'+eh),{uid:u.uid,type:'email'});
           b.set(db.collection(KEYS).doc('mobile_'+mh),{uid:u.uid,type:'mobile'});
           b.set(db.collection(LOOK).doc('cnic_'+ch),{uid:u.uid,email:email});
-          return b.commit().then(function(){return u.sendEmailVerification().then(function(){return u})});
+          return b.commit().then(function(){u.sendEmailVerification().catch(function(e){console.warn("[JobPortal] verification email failed",e)});return u});
         });
       });
   }).then(function(u){
@@ -203,24 +204,42 @@ $('signInForm').onsubmit=function(e){
       return auth.setPersistence($('inRemember').checked?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION)
         .then(function(){return auth.signInWithEmailAndPassword(e,pass)})
         .then(function(res){setLock(k,{fails:0,until:0});return res.user.reload().then(function(){return res.user})})
-        .then(function(u){if(!u.emailVerified)throw 'Please click the verification link sent to your email, then Sign In';
-          return db.collection(CAND).doc(u.uid).get().then(function(pr){var prof=pr.data();if(!prof||prof.disabled)throw 'Your account has been disabled';window.location.href='jobs.html';return u});
+        .then(function(u){if(!u.emailVerified){showVerifyNeeded(u);throw 'VERIFY';}
+          return ensureProfile(u).then(function(prof){if(prof.disabled)throw 'Your account has been disabled';window.location.href='job-application-form.html';return u});
         });
     }).catch(function(err){
       var m=String(err&&err.message||err);
-      if(m.indexOf('verification')>=0||m.indexOf('disabled')>=0||m.indexOf('10 minutes')>=0)throw m;
+      if(m==='VERIFY'||m.indexOf('verification')>=0||m.indexOf('disabled')>=0||m.indexOf('10 minutes')>=0)throw m;
       var f=(d.fails||0)+1;setLock(k,{fails:f,until:f>=5?Date.now()+600000:0});
       throw f>=5?'Login is locked for 10 minutes after 5 failed attempts':'Email ID or Password is incorrect';
     });
-  }).catch(function(e){msg('inMsg',typeof e==='string'?e:'CNIC / Email or Password is incorrect',false)});
+  }).catch(function(e){if(e!=='VERIFY')msg('inMsg',typeof e==='string'?e:'Email ID or Password is incorrect',false)});
 };
 
-auth.onAuthStateChanged(function(u){
-  if(!u){$('signedBar').classList.remove('show');$('adminWrap').classList.add('hide');return}
-  if(u.uid===ADMIN_UID){$('signedBar').classList.add('show');$('signedName').textContent='Super Admin';loadAdmin();return}
-  db.collection(CAND).doc(u.uid).get().then(function(s){
-    var a=s.data();if(a&&!a.disabled){$('signedBar').classList.add('show');$('signedName').textContent='Candidate: '+a.name}else{auth.signOut()}
+function ensureProfile(u){
+  return db.collection(CAND).doc(u.uid).get().then(function(s){
+    if(s.exists)return s.data();
+    console.warn('[JobPortal] candidateAccounts document missing for '+u.uid+', recreating from Firebase Auth');
+    var prof={uid:u.uid,name:u.displayName||(u.email||'').split('@')[0],cnic:'',cnicHash:'',mobile:'',email:u.email||'',createdAt:Date.now(),disabled:false,emailVerified:true};
+    return db.collection(CAND).doc(u.uid).set(prof).then(function(){return prof});
   });
+}
+function showVerifyNeeded(u){
+  $('portalWrap').classList.add('hide');$('verifyBox').classList.remove('hide');
+  $('verifyEmail').textContent=u.email||'';
+}
+$('resendVerifyBtn').onclick=function(){var u=auth.currentUser;if(u)u.sendEmailVerification().then(function(){msg('verifyMsg','Verification link resent to '+u.email,true)}) };
+auth.onAuthStateChanged(function(u){
+  if(!u){$('signedBar').classList.remove('show');$('adminWrap').classList.add('hide');$('portalWrap').classList.remove('hide');$('verifyBox').classList.add('hide');return}
+  if(u.uid===ADMIN_UID){$('signedBar').classList.add('show');$('signedName').textContent='Super Admin';$('portalWrap').classList.add('hide');$('verifyBox').classList.add('hide');loadAdmin();return}
+  u.reload().then(function(){
+    if(!u.emailVerified){console.warn('[JobPortal] email not verified for '+u.uid);showVerifyNeeded(u);return}
+    return ensureProfile(u).then(function(prof){
+      if(prof.disabled){console.warn('[JobPortal] account disabled for '+u.uid);$('portalWrap').classList.add('hide');$('verifyBox').classList.remove('hide');$('verifyEmail').textContent='Your account has been disabled. Contact Super Admin.';return}
+      $('signedBar').classList.add('show');$('signedName').textContent='Candidate: '+prof.name;
+      if(location.pathname.indexOf('job-portal.html')>=0)window.location.replace('job-application-form.html');
+    });
+  }).catch(function(e){console.error('[JobPortal] auth state check failed',e);msg('inMsg','Login check failed — please try again',false)});
 });
 $('logoutBtn').onclick=function(){auth.signOut().then(function(){window.location.href='job-portal.html'})};
 

@@ -85,7 +85,7 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
 </head>
 <body>
 <header class="topbar">
-<div class="hdr" style="display:flex;justify-content:flex-end;padding:6px 14px"><a class="jobs-link" href="job-portal.html">Candidate Sign In / Sign Up</a> <a class="jobs-link" href="jobs.html">💼 Jobs</a></div>
+<div class="hdr" style="display:flex;justify-content:flex-end;padding:6px 14px"><a class="jobs-link" id="candPortalLink" href="job-portal.html">Candidate Portal</a> <a class="jobs-link" href="jobs.html">💼 Jobs</a></div>
   <div class="brand">Burn Unit Quetta Dashboard</div>
   <nav>
     <a href="dashboard.html">Dashboard</a>
@@ -98,7 +98,7 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
 <main class="main">
 
   <section class="box" id="loginView">
-    <div style="background:#f0fdf4;border:2px solid #16a34a;border-radius:10px;padding:16px;margin-bottom:14px;text-align:center"><h3 style="margin:0 0 6px;color:#063D2A">Candidate Sign In / Sign Up</h3><p style="font-size:13px">One CNIC, One Account · One Post, One Form</p><a href="job-portal.html" style="display:inline-block;background:#16a34a;color:#fff;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:8px">Open Candidate Portal →</a></div>
+    <div style="background:#f0fdf4;border:2px solid #16a34a;border-radius:10px;padding:16px;margin-bottom:14px;text-align:center"><h3 style="margin:0 0 6px;color:#063D2A">Candidate Sign In / Sign Up</h3><p style="font-size:13px">One CNIC, One Account · One Post, One Form</p><a href="job-portal.html" id="openCandPortal" style="display:inline-block;background:#16a34a;color:#fff;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:8px">Open Candidate Portal →</a></div>
     <details><summary style="cursor:pointer;font-size:12px;color:#7c3aed;font-weight:bold">Super Admin Sign In</summary>
     <h2>Sign In / Sign Up</h2>
     <p style="font-size:14px;">Login Required</p>
@@ -200,14 +200,6 @@ function fileToData(file){return new Promise(function(res,rej){var r=new FileRea
     else res({name:file.name,type:file.type||"application/octet-stream",data:r.result});
   };r.onerror=rej;r.readAsDataURL(file)});
 }
-function renderAdminApps(){var box=byId("adminApps");if(!box||!isAdmin)return;
-  readApps().then(function(v){var a=appList(v);if(!a.length){box.innerHTML="<p style=\"font-size:12px;color:#5f7a90\">No applications yet aayi.</p>";return}
-    box.innerHTML=a.map(function(x){var files=Array.isArray(x.files)?x.files:[];
-      return "<div class=\"app-card\"><h4>"+esc(x.name||"")+" <button type=\"button\" class=\"app-del\" data-del=\""+esc(x._key)+"\">Delete</button></h4>"+
-      "<div class=\"meta\">Job: "+esc(x.job||"General")+" &bull; "+esc(x.email||"")+" &bull; "+new Date(x.ts||Date.now()).toLocaleString()+"</div>"+
-      "<div class=\"app-docs\">"+(files.length?files.map(function(f){return "<a class=\"doc-link\" href=\""+esc(f.data)+"\" target=\"_blank\" rel=\"noopener\" download=\""+esc(f.name)+"\">📄 "+esc(f.name)+"</a>"}).join(""):"<span style=\"font-size:11px;color:#dc2626\">No documents</span>")+"</div></div>"}).join("");
-  });
-}
 
 function renderJobs(){
   var list=byId('jobsList'),all=jobs();
@@ -241,7 +233,7 @@ byId('loginBtn').addEventListener('click',function(){
   fauth.signInWithEmailAndPassword(ADMIN_EMAIL,p).then(function(r){
     if(r.user.uid!==ADMIN_UID)throw 0;
     isAdmin=true;user=ADMIN_USER;byId('loginView').style.display='none';byId('jobView').style.display='block';byId('adminBox').style.display='block';byId('signedIn').textContent='Signed in as '+user;
-    loadJobs();renderAdminApps();
+    loadJobs();
   }).catch(function(){byId('loginMsg').textContent='Invalid credentials'});
 });
 byId('forgotLink').addEventListener('click',function(){byId('forgotBox').style.display='block'});
@@ -266,265 +258,15 @@ byId('addJobBtn').addEventListener('click',function(){
     .catch(function(e){byId('adminMsg').textContent='Save failed — '+(e&&e.message||'please retry')});
 });
 byId('loginView').style.display='none';byId('jobView').style.display='block';loadJobs();setInterval(loadJobs,10000);
-fauth.onAuthStateChanged(function(u){if(u&&u.uid===ADMIN_UID){isAdmin=true;user=ADMIN_USER;byId('adminBox').style.display='block';byId('signedIn').textContent='Signed in as '+user;renderAdminApps()}else{isAdmin=false;byId('adminBox').style.display='none'}});
-</script>
-<style id="readable-cards">
-:is(#doctors,#administration,#it-section) .grid > div{
-  background:#fff!important;
-  border:1px solid #d9e2ee!important;
-  height:auto!important;
-}
-:is(#doctors,#administration,#it-section) .grid > div > div:last-child{
-  background:#f8fafc!important;
-}
-:is(#doctors,#administration,#it-section) .grid > div > div:last-child *{
-  color:#0f2a42!important;
-}
-:is(#doctors,#administration,#it-section) .grid > div > div:last-child > div:first-child{
-  background:#e2e8f0!important;
-  color:#0f2a42!important;
-}
-:is(#doctors,#administration,#it-section) .grid > div img{
-  width:100%!important;
-  height:300px!important;
-  object-fit:cover!important;
-  object-position:top center!important;
-  display:block!important;
-}
-:is(#doctors,#administration,#it-section) .grid > div > div:first-child{
-  height:300px!important;
-  overflow:hidden!important;
-}
-.card{background:#fff!important;color:#1f2d3d!important}
-</style><style id="site-footer-style">
-#site-footer{background:#0b5c46;color:#d9f5e8;padding:28px 18px 24px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.75}
-#site-footer p{margin:0}
-#site-footer .f-line{width:60px;height:1px;background:rgba(255,255,255,.45);margin:14px auto}
-#site-footer .f-small{font-size:11px;opacity:.95}
-#site-footer .wa{display:inline-flex;align-items:center;gap:8px;background:#25d366;color:#053e2c;text-decoration:none;font-weight:bold;font-size:13px;padding:9px 17px;border-radius:999px;margin-top:14px}
-#site-footer .wa svg{width:16px;height:16px;fill:#053e2c}
-</style>
-<footer id="site-footer">
-  <p>Copyright © 2026 Burn Unit Quetta. All Rights Reserved.</p>
-  <p>Property of Burn Unit Quetta, Sandeman Provincial Hospital Quetta, Government of Balochistan.</p>
-  <p>Unauthorized copying or use of any content of this website is strictly prohibited.</p>
-  <div class="f-line"></div>
-  <p class="f-small">Website Designed &amp; Developed by Muhammad Zafar Tareen</p>
-  <p class="f-small">Website Team: GM Magsi | Wasy Basit | Zia Ur Rehman</p>
-  <a class="wa" href="https://wa.me/923318019955" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.11.81.83-3.03-.2-.31a8.18 8.18 0 0 1-1.26-4.38c0-4.53 3.69-8.21 8.22-8.21 2.2 0 4.26.86 5.81 2.41a8.17 8.17 0 0 1 2.4 5.81c0 4.53-3.68 8.22-8.21 8.22zm4.5-6.14c-.25-.12-1.47-.73-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.98-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.01-.39.11-.51.11-.11.25-.29.37-.43.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.84-.86 2.05s.88 2.38 1 2.54c.12.17 1.73 2.64 4.19 3.71.59.25 1.04.4 1.4.52.59.19 1.12.16 1.54.1.47-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.11-.23-.17-.48-.29z"/></svg>WhatsApp: +92 331 8019955</a>
-</footer><style id="slides-style">
-#staff-slides{position:relative;background:#eef8f6;overflow:hidden;padding:18px 0 12px;font-family:Arial,Helvetica,sans-serif}
-#staff-slides.wide{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;max-width:1280px;margin:26px auto;border-radius:16px;padding:22px}
-#staff-slides.thin{padding:10px 0}
-#staff-slides .sl-head{font-size:16px;font-weight:bold;color:#0d2b45;margin:0 0 10px 18px}
-#staff-slides .viewport{overflow:hidden;position:relative;max-width:100%;min-width:0}
-#staff-slides>div{min-width:0}
-#staff-slides .track{display:flex;width:max-content;animation:slidemove 55s linear infinite}
-#staff-slides .viewport:hover .track,#staff-slides .viewport:focus-within .track{animation-play-state:paused}
-@keyframes slidemove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-#staff-slides .sc{width:150px;flex:0 0 150px;margin:0 8px;background:#fff;border:1px solid #d9e2ee;border-radius:12px;overflow:hidden;text-align:center;box-shadow:0 3px 10px rgba(15,42,66,.08)}
-#staff-slides .sc img{width:100%;height:112px;object-fit:cover;display:block;background:#e8f2f0}
-#staff-slides .sc b{display:block;font-size:12px;color:#0d2b45;padding:7px 6px 1px;line-height:1.25}
-#staff-slides .sc small{display:block;font-size:10px;color:#5f7a90;padding:0 6px 9px;line-height:1.3}
-#staff-slides.thin .sc{width:130px;flex-basis:130px}#staff-slides.thin .sc img{height:90px}
-#staff-slides .details{padding:4px 18px}
-#staff-slides .details h3{font-size:20px;color:#0d2b45;margin:0 0 6px}
-#staff-slides .details p{font-size:13px;color:#37546e;line-height:1.6;margin:0 0 14px}
-#staff-slides .dcards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-#staff-slides .dc{background:#fff;border:1px solid #d9e2ee;border-radius:10px;padding:10px;text-align:center}
-#staff-slides .dc b{display:block;font-size:11px;color:#0d2b45}.dc span{display:block;font-size:11px;color:#5a6e82;margin-top:4px}
-#slidesAdminBtn{position:absolute;right:12px;top:8px;display:none;border:0;border-radius:999px;background:#7c3aed;color:#fff;font-size:11px;font-weight:bold;padding:7px 12px;cursor:pointer;z-index:3}
-#slidesPanel{display:none;position:absolute;right:12px;top:40px;z-index:4;width:min(560px,calc(100% - 24px));max-height:70vh;overflow:auto;background:#fff;border:1px solid #d9e2ee;border-radius:12px;padding:14px;box-shadow:0 12px 30px rgba(0,0,0,.18);font-family:Arial,Helvetica,sans-serif}
-#slidesPanel h4{margin:0 0 8px;color:#0d2b45;font-size:14px}
-.sl-row{border-top:1px solid #d9e2ee;padding:8px 0}
-.sl-row input{width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:5px;font-size:12px;margin-bottom:5px;box-sizing:border-box}
-.sl-row button{border:0;border-radius:5px;padding:5px 8px;font-size:11px;font-weight:bold;color:#fff;cursor:pointer;margin-right:4px}
-.sl-add{background:#0e9f9a}.sl-ch{background:#7c3aed}.sl-del{background:#dc2626}.sl-adj{background:#2563eb}
-#slidesMsg{font-size:12px;color:#16a34a;font-weight:bold;min-height:16px}
-@media(max-width:800px){#staff-slides.wide{grid-template-columns:1fr}#staff-slides .details{order:-1}}
-
-/* Flat slate-blue navigation strip */
-header nav,.mh nav,.topbar nav,.main-header nav{
-  background:#3D5A73!important;border:0!important;border-radius:0!important;
-  box-shadow:0 1px 0 rgba(255,255,255,.18),0 2px 6px rgba(8,33,58,.14)!important;
-  padding:7px 16px!important;gap:26px!important;flex-wrap:nowrap!important;
-  overflow-x:auto!important;margin:0!important;display:flex!important;align-items:center!important;
-  width:auto!important;order:0!important;flex-grow:0!important;
-}
-header nav a,header nav button,.mh nav a,.mh nav button,.topbar nav a,.topbar nav button,.main-header nav a,.main-header nav button{
-  background:none!important;border:0!important;border-bottom:2px solid transparent!important;
-  border-radius:0!important;box-shadow:none!important;outline:none!important;
-  color:#fff!important;font-family:Arial,Helvetica,sans-serif!important;font-size:13px!important;
-  font-weight:600!important;padding:4px 0!important;margin:0!important;white-space:nowrap!important;
-  flex:0 0 auto!important;line-height:1.3!important;opacity:.92!important;text-decoration:none!important;
-}
-header nav a.active,header nav button.active,.mh nav a.active,.topbar nav a.active,.main-header nav a.active,
-header nav a[aria-current="page"],header nav button[aria-current="page"]{
-  font-weight:800!important;opacity:1!important;border-bottom-color:#fff!important;color:#fff!important;
-}
-header nav a:hover,header nav button:hover,.mh nav a:hover,.topbar nav a:hover,.main-header nav a:hover{
-  color:#e6f0f8!important;opacity:1!important;background:none!important;
-  border-bottom-color:rgba(255,255,255,.75)!important;
-}
-@media(max-width:800px){header nav,.mh nav,.topbar nav,.main-header nav{padding:6px 10px!important;gap:18px!important}}
-</style><section id="staff-slides" class="thin">
-  <button id="slidesAdminBtn" type="button">Slides Admin</button>
-  <div id="slidesPanel"></div>
-  
-  <div style="margin-left:18px"><p class="sl-head"></p><div class="viewport"><div class="track" id="slidesTrack"></div></div></div>
-  <div id="slidesMsg"></div>
-</section><script>
-var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-default-rtdb.firebaseio.com',apiKey:'AIzaSyBnpYWLXrLdKNYd_ol88P-JA3zh-X1Zqdc',authDomain:'burn-unit-quetta.firebaseapp.com',storageBucket:'burn-unit-quetta.firebasestorage.app',messagingSenderId:'87647625049',appId:'1:87647625049:web:3c6669b540bf4c5b1f3648',measurementId:'G-3T130EYH7M'};
-(function(){
-  var KEY='burn_unit_records/slideshow';
-  var DEF={staff:[{"name":"Prof. Dr. Habibullah Khan Khajak","role":"Consultant and Plastic Surgeon (Head of Department)","img":"assets/staff/habibullah.jpg","x":50,"y":0,"zoom":1},{"name":"Prof. Dr. Faiz Muhammad Tareen","role":"Professor of Anaesthesiology","img":"assets/staff/faiz.jpg","x":50,"y":0,"zoom":1},{"name":"Dr. Nadeem Niazi","role":"Master Trainer","img":"assets/staff/nadeem.jpg","x":50,"y":0,"zoom":1},{"name":"Dr. Farman Mahmood","role":"Consultant Plastic Surgeon","img":"assets/staff/farman.jpg","x":50,"y":0,"zoom":1},{"name":"Dr. Muhammad Qayyum","role":"Hematologist Pathologist","img":"assets/staff/qayyum.jpg","x":50,"y":0,"zoom":1},{"name":"Dr. Sher M Tareen","role":"MO and LMO","img":"assets/staff/sher.jpg","x":50,"y":0,"zoom":1},{"name":"GM Magsi","role":"Admin and Accounts","img":"assets/staff/ghulam.jpg","x":50,"y":0,"zoom":1},{"name":"Wasy Basit","role":"Health Card Focal Person","img":"assets/staff/wasey.jpg","x":50,"y":0,"zoom":1},{"name":"Muhammad Zafar Tareen","role":"I.T Section and Technical Support","img":"assets/staff/zafar.jpg","x":50,"y":0,"zoom":1},{"name":"Zia ur Rehman","role":"I.T Section and Technical Support","img":"assets/staff/zia.jpg","x":50,"y":0,"zoom":1}],activities:[]};
-  var data={staff:DEF.staff.slice(),activities:[]};
-  function get(){return fetch(FBCFG.databaseURL+'/'+KEY+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
-  function put(o){return fetch(FBCFG.databaseURL+'/'+KEY+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).catch(function(){})}
-  function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-  function card(o,kind){
-    var adj=o.zoom?'transform:scale('+o.zoom+');':'';
-    var pos='object-position:'+(o.x==null?50:o.x)+'% '+(o.y==null?0:o.y)+'%;';
-    return '<div class="sc"><img src="'+esc(o.img||'')+'" alt="'+esc(o.name||'')+'" loading="lazy" decoding="async" style="'+pos+adj+'"><b>'+esc(o.name||'')+'</b><small>'+esc(o.role||'')+'</small></div>';
-  }
-  function render(){
-    var t=document.getElementById('slidesTrack');if(!t)return;
-    var items=data.staff.concat(data.activities);
-    if(!items.length){t.innerHTML='';return}
-    var one=items.map(function(o){return card(o)}).join('');
-    t.innerHTML=one+one;
-  }
-  function load(){get().then(function(v){if(v&&typeof v==='object'){data.staff=Array.isArray(v.staff)?v.staff:DEF.staff;data.activities=Array.isArray(v.activities)?v.activities:[];render();renderAdmin()}})}
-  function isAdmin(){
-    var p=document.getElementById('pgEdit'),s=document.getElementById('saEdit');
-    return (p&&getComputedStyle(p).display!=='none')||(s&&getComputedStyle(s).display!=='none');
-  }
-  function msg(t){var m=document.getElementById('slidesMsg');m.textContent=t;setTimeout(function(){m.textContent=''},2500)}
-  function save(){put(data);render();msg('Saved Successfully')}
-  function renderAdmin(){
-    var box=document.getElementById('slidesPanel'),btn=document.getElementById('slidesAdminBtn');
-    if(btn)btn.style.display=isAdmin()?'inline-block':'none';
-    if(!isAdmin())return;
-    var h='<h4>Slides Admin</h4>';
-    data.staff.forEach(function(o,i){
-      h+='<div class="sl-row"><label>Staff '+(i+1)+'</label><input data-kind="staff" data-i="'+i+'" data-f="name" value="'+esc(o.name)+'"><input data-kind="staff" data-i="'+i+'" data-f="role" value="'+esc(o.role)+'">';
-      h+='<button class="sl-ch" data-pic="staff" data-i="'+i+'" data-m="change">Pic Change</button><button class="sl-del" data-pic="staff" data-i="'+i+'" data-m="delete">Pic Delete</button>';
-      h+='<button class="sl-adj" data-adj="y-" data-i="'+i+'">Up</button><button class="sl-adj" data-adj="y+" data-i="'+i+'">Down</button><button class="sl-adj" data-adj="x-" data-i="'+i+'">Left</button><button class="sl-adj" data-adj="x+" data-i="'+i+'">Right</button><button class="sl-adj" data-adj="z+" data-i="'+i+'">Zoom +</button><button class="sl-adj" data-adj="z-" data-i="'+i+'">Zoom -</button></div>';
-    });
-    data.activities.forEach(function(o,i){
-      h+='<div class="sl-row"><label>Activity '+(i+1)+'</label><input data-kind="activities" data-i="'+i+'" data-f="name" value="'+esc(o.name)+'"><button class="sl-ch" data-pic="activities" data-i="'+i+'" data-m="change">Pic Change</button><button class="sl-del" data-actdel="'+i+'">Delete</button></div>';
-    });
-    h+='<div class="sl-row"><input id="newActName" placeholder="Activity name"><input id="newActPic" type="file" accept="image/*"><button class="sl-add" id="addActivity">Add Activity</button></div>';
-    h+='<button class="sl-add" id="slClose">Close</button>';
-    box.innerHTML=h;
-    box.querySelectorAll('input[data-f]').forEach(function(inp){
-      inp.addEventListener('change',function(){data[this.dataset.kind][this.dataset.i][this.dataset.f]=this.value;save()});
-    });
-    box.querySelectorAll('[data-adj]').forEach(function(b){
-      b.addEventListener('click',function(){var o=data.staff[this.dataset.i],a=this.dataset.adj;
-        if(a==='y-')o.y=Math.max(0,(o.y||0)-5);if(a==='y+')o.y=Math.min(100,(o.y||0)+5);
-        if(a==='x-')o.x=Math.max(0,(o.x==null?50:o.x)-5);if(a==='x+')o.x=Math.min(100,(o.x==null?50:o.x)+5);
-        if(a==='z+')o.zoom=Math.min(2.5,(o.zoom||1)+0.1);if(a==='z-')o.zoom=Math.max(0.5,(o.zoom||1)-0.1);
-        save();renderAdmin()});
-    });
-    box.querySelectorAll('[data-pic]').forEach(function(b){
-      b.addEventListener('click',function(){
-        var kind=this.dataset.pic,i=this.dataset.i,m=this.dataset.m;
-        if(m==='delete'){data[kind][i].img='';save();return}
-        var inp=document.createElement('input');inp.type='file';inp.accept='image/*';
-        inp.addEventListener('change',function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){data[kind][i].img=r.result;save();renderAdmin()};r.readAsDataURL(f)});
-        inp.click();
-      });
-    });
-    box.querySelectorAll('[data-actdel]').forEach(function(b){b.addEventListener('click',function(){data.activities.splice(this.dataset.actdel,1);save();renderAdmin()})});
-    var add=document.getElementById('addActivity');
-    if(add)add.addEventListener('click',function(){
-      var name=document.getElementById('newActName').value.trim(),f=document.getElementById('newActPic').files[0];
-      if(!name)return;
-      function done(src){data.activities.push({name:name,role:'',img:src||'',x:50,y:0,zoom:1});save();renderAdmin()}
-      if(f){var r=new FileReader();r.onload=function(){done(r.result)};r.readAsDataURL(f)}else done('');
-    });
-    var cl=document.getElementById('slClose');if(cl)cl.addEventListener('click',function(){box.style.display='none'});
-  }
-  var btn=document.getElementById('slidesAdminBtn'),panel=document.getElementById('slidesPanel');
-  if(btn)btn.addEventListener('click',function(){var open=getComputedStyle(panel).display==='none';panel.style.display=open?'block':'none';if(open)renderAdmin()});
-  render();load();setInterval(function(){renderAdmin()},2000);
-})();
-</script>
-<script>
-(function(){
-  var LANGS=[['en','English'],['ur','Urdu - اردو'],['zh','Chinese - 中文'],['hi','Hindi - हिन्दी'],['es','Spanish - Español'],['fr','French - Français'],['ar','Arabic - العربية'],['ru','Russian - Русский'],['pt','Portuguese - Português'],['de','German - Deutsch'],['ja','Japanese - 日本語']];
-  var D={
-    ur:{'Home':'ہوم','Department Background':'شعبے کا پس منظر','Official Activity':'سرکاری سرگرمیاں','Burn Prevention Awareness':'جلنے کی روک تھام','Dashboard':'ڈیش بورڈ','Team':'ٹیم','News':'خبریں','District Login':'ضلعی لاگ ان','Jobs':'ملازمت','Contact':'رابطہ','Latest News / Events':'تازہ ترین خبریں / واقعات','View All':' سب دیکھیں','Login':'لاگ ان','Username':'صارف نام','Password':'پاس ورڈ','District':'ضلع','Select Language':'زبان منتخب کریں','Super Admin Login':'سپر ایڈمن لاگ ان','Save Data':'ڈیٹا محفوظ کریں','Copy News':'خبر کاپی کریں','Download PDF':'پی ڈی ایف ڈاؤن لوڈ','Add New Incident':'نیا واقعہ شامل کریں','Edit':'ترمیم','Delete':'حذف','Saved Successfully':'کامیابی سے محفوظ ہو گیا','Approve':'منظور','Reject':'مسترد','Bomb Blast':'بم دھماکا','Home Gas Blast':'گھریلو گیس دھماکا','Petrol Blast':'پیٹرول دھماکا','Other Accidental':'دیگر حادثہ','Total Patients':'کل مریض','Total Incidents This Month':'اس ماہ کے واقعات','Total Patients This Month':'اس ماہ کے مریض','Date':'تاریخ','Total':'کل','Location':'مقام','Type':'قسم','Detail':'تفصیل','Advanced Care for':'جدی نگہداشت','Burn Patients':'جلنے کے مریض','Recover with Confidence':'اعتماد کے ساتھ صحت یابی'},
-    zh:{'Home':'首页','Department Background':'科室背景','Official Activity':'官方活动','Burn Prevention Awareness':'烧伤预防','Dashboard':'仪表盘','Team':'团队','News':'新闻','District Login':'地区登录','Jobs':'招聘','Contact':'联系','Latest News / Events':'最新新闻 / 事件','View All':'查看全部','Login':'登录','Username':'用户名','Password':'密码','District':'地区','Select Language':'选择语言','Super Admin Login':'超级管理员登录','Save Data':'保存数据','Copy News':'复制新闻','Download PDF':'下载 PDF','Add New Incident':'添加新事件','Edit':'编辑','Delete':'删除','Saved Successfully':'保存成功','Approve':'批准','Reject':'拒绝','Bomb Blast':'炸弹爆炸','Home Gas Blast':'家庭燃气爆炸','Petrol Blast':'汽油爆炸','Other Accidental':'其他事故','Total Patients':'患者总数','Total Incidents This Month':'本月事件数','Total Patients This Month':'本月患者数','Date':'日期','Total':'总计','Location':'地点','Type':'类型','Detail':'详情','Advanced Care for':'先进护理','Burn Patients':'烧伤患者','Recover with Confidence':'自信康复'},
-    hi:{'Home':'होम','Department Background':'विभाग की पृष्ठभूमि','Official Activity':'आधिकारिक गतिविधि','Burn Prevention Awareness':'जलने की रोकथाम','Dashboard':'डैशबोर्ड','Team':'टीम','News':' samाचार','District Login':'ज़िला लॉगिन','Jobs':'नौकरी','Contact':'संपर्क','Latest News / Events':'नवीनतम समाचार / घटनाएँ','View All':'सभी देखें','Login':'लॉगिन','Username':'उपयोगकर्ता नाम','Password':'पासवर्ड','District':'ज़िला','Select Language':'भाषा चुनें','Super Admin Login':'सुपर एडमिन लॉगिन','Save Data':'डेटा सहेजें','Copy News':'समाचार कॉपी करें','Download PDF':'पीडीएफ डाउनलोड','Add New Incident':'नई घटना जोड़ें','Edit':'संपादित करें','Delete':'हटाएँ','Saved Successfully':'सफलतापूर्वक सहेजा गया','Approve':'स्वीकृत','Reject':'अस्वीकृत','Bomb Blast':'बम विस्फोट','Home Gas Blast':'घरेलू गैस विस्फोट','Petrol Blast':'पेट्रोल विस्फोट','Other Accidental':'अन्य दुर्घटना','Total Patients':'कुल रोगी','Total Incidents This Month':'इस माह की घटनाएँ','Total Patients This Month':'इस माह के रोगी','Date':'तारीख','Total':'कुल','Location':'स्थान','Type':'प्रकार','Detail':'विवरण','Advanced Care for':'उन्नत देखभाल','Burn Patients':'जलने के रोगी','Recover with Confidence':'विश्वास के साथ ठीक होना'},
-    es:{'Home':'Inicio','Department Background':'Historial del departamento','Official Activity':'Actividad oficial','Burn Prevention Awareness':'Prevención de quemaduras','Dashboard':'Panel','Team':'Equipo','News':'Noticias','District Login':'Acceso por distrito','Jobs':'Empleos','Contact':'Contacto','Latest News / Events':'Últimas noticias / eventos','View All':'Ver todo','Login':'Iniciar sesión','Username':'Usuario','Password':'Contraseña','District':'Distrito','Select Language':'Seleccionar idioma','Super Admin Login':'Acceso de superadministrador','Save Data':'Guardar datos','Copy News':'Copiar noticia','Download PDF':'Descargar PDF','Add New Incident':'Añadir incidente','Edit':'Editar','Delete':'Eliminar','Saved Successfully':'Guardado correctamente','Approve':'Aprobar','Reject':'Rechazar','Bomb Blast':'Explosión de bomba','Home Gas Blast':'Explosión de gas doméstico','Petrol Blast':'Explosión de gasolina','Other Accidental':'Otro accidente','Total Patients':'Total de pacientes','Total Incidents This Month':'Incidentes este mes','Total Patients This Month':'Pacientes este mes','Date':'Fecha','Total':'Total','Location':'Ubicación','Type':'Tipo','Detail':'Detalle','Advanced Care for':'Atención avanzada para','Burn Patients':'pacientes quemados','Recover with Confidence':'Recupérate con confianza'},
-    fr:{'Home':'Accueil','Department Background':'Historique du département','Official Activity':'Activité officielle','Burn Prevention Awareness':'Prévention des brûlures','Dashboard':'Tableau de bord','Team':'Équipe','News':'Actualités','District Login':'Connexion par district','Jobs':'Emplois','Contact':'Contact','Latest News / Events':'Dernières nouvelles / événements','View All':'Voir tout','Login':'Connexion','Username':'Nom d’utilisateur','Password':'Mot de passe','District':'District','Select Language':'Choisir la langue','Super Admin Login':'Connexion super admin','Save Data':'Enregistrer','Copy News':'Copier la nouvelle','Download PDF':'Télécharger PDF','Add New Incident':'Ajouter un incident','Edit':'Modifier','Delete':'Supprimer','Saved Successfully':'Enregistré avec succès','Approve':'Approuver','Reject':'Rejeter','Bomb Blast':'Explosion de bombe','Home Gas Blast':'Explosion de gaz domestique','Petrol Blast':'Explosion d’essence','Other Accidental':'Autre accident','Total Patients':'Total des patients','Total Incidents This Month':'Incidents ce mois-ci','Total Patients This Month':'Patients ce mois-ci','Date':'Date','Total':'Total','Location':'Lieu','Type':'Type','Detail':'Détail','Advanced Care for':'Soins avancés pour','Burn Patients':'patients brûlés','Recover with Confidence':'Guérissez en confiance'},
-    ar:{'Home':'الرئيسية','Department Background':'خلفية القسم','Official Activity':'النشاط الرسمي','Burn Prevention Awareness':'الوقاية من الحروق','Dashboard':'لوحة التحكم','Team':'الفريق','News':'الأخبار','District Login':'تسجيل الدخول للمنطقة','Jobs':'الوظائف','Contact':'اتصل بنا','Latest News / Events':'آخر الأخبار / الفعاليات','View All':'عرض الكل','Login':'تسجيل الدخول','Username':'اسم المستخدم','Password':'كلمة المرور','District':'المنطقة','Select Language':'اختر اللغة','Super Admin Login':'دخول المدير العام','Save Data':'حفظ البيانات','Copy News':'نسخ الخبر','Download PDF':'تنزيل PDF','Add New Incident':'إضافة حادث جديد','Edit':'تعديل','Delete':'حذف','Saved Successfully':'تم الحفظ بنجاح','Approve':'موافقة','Reject':'رفض','Bomb Blast':'انفجار قنبلة','Home Gas Blast':'انفجار غاز منزلي','Petrol Blast':'انفجار بنزين','Other Accidental':'حادث آخر','Total Patients':'إجمالي المرضى','Total Incidents This Month':'حوادث هذا الشهر','Total Patients This Month':'مرضى هذا الشهر','Date':'التاريخ','Total':'الإجمالي','Location':'الموقع','Type':'النوع','Detail':'التفاصيل','Advanced Care for':'رعاية متقدمة لـ','Burn Patients':'مرضى الحروق','Recover with Confidence':'تعافَ بثقة'},
-    ru:{'Home':'Главная','Department Background':'История отделения','Official Activity':'Официальная деятельность','Burn Prevention Awareness':'Профилактика ожогов','Dashboard':'Панель','Team':'Команда','News':'Новости','District Login':'Вход по округу','Jobs':'Вакансии','Contact':'Контакты','Latest News / Events':'Последние новости / события','View All':'Смотреть все','Login':'Вход','Username':'Имя пользователя','Password':'Пароль','District':'Округ','Select Language':'Выбрать язык','Super Admin Login':'Вход суперадминистратора','Save Data':'Сохранить','Copy News':'Копировать новость','Download PDF':'Скачать PDF','Add New Incident':'Добавить событие','Edit':'Изменить','Delete':'Удалить','Saved Successfully':'Успешно сохранено','Approve':'Одобрить','Reject':'Отклонить','Bomb Blast':'Взрыв бомбы','Home Gas Blast':'Взрыв бытового газа','Petrol Blast':'Взрыв бензина','Other Accidental':'Другой несчастный случай','Total Patients':'Всего пациентов','Total Incidents This Month':'События за этот месяц','Total Patients This Month':'Пациенты за этот месяц','Date':'Дата','Total':'Итого','Location':'Место','Type':'Тип','Detail':'Подробности','Advanced Care for':'Передовая помощь для','Burn Patients':'пациентов с ожогами','Recover with Confidence':'Выздоравливайте уверенно'},
-    pt:{'Home':'Início','Department Background':'Histórico do departamento','Official Activity':'Atividade oficial','Burn Prevention Awareness':'Prevenção de queimaduras','Dashboard':'Painel','Team':'Equipe','News':'Notícias','District Login':'Login por distrito','Jobs':'Empregos','Contact':'Contato','Latest News / Events':'Últimas notícias / eventos','View All':'Ver tudo','Login':'Entrar','Username':'Usuário','Password':'Senha','District':'Distrito','Select Language':'Selecionar idioma','Super Admin Login':'Login do superadministrador','Save Data':'Salvar dados','Copy News':'Copiar notícia','Download PDF':'Baixar PDF','Add New Incident':'Adicionar incidente','Edit':'Editar','Delete':'Excluir','Saved Successfully':'Salvo com sucesso','Approve':'Aprovar','Reject':'Rejeitar','Bomb Blast':'Explosão de bomba','Home Gas Blast':'Explosão de gás doméstico','Petrol Blast':'Explosão de gasolina','Other Accidental':'Outro acidente','Total Patients':'Total de pacientes','Total Incidents This Month':'Incidentes neste mês','Total Patients This Month':'Pacientes neste mês','Date':'Data','Total':'Total','Location':'Local','Type':'Tipo','Detail':'Detalhe','Advanced Care for':'Cuidados avançados para','Burn Patients':'pacientes queimados','Recover with Confidence':'Recupere-se com confiança'},
-    de:{'Home':'Startseite','Department Background':'Abteilungshintergrund','Official Activity':'Offizielle Aktivität','Burn Prevention Awareness':'Verbrennungsprävention','Dashboard':'Übersicht','Team':'Team','News':'Nachrichten','District Login':'Bezirks-Login','Jobs':'Stellen','Contact':'Kontakt','Latest News / Events':'Neueste Nachrichten / Ereignisse','View All':'Alle ansehen','Login':'Anmelden','Username':'Benutzername','Password':'Passwort','District':'Bezirk','Select Language':'Sprache auswählen','Super Admin Login':'Superadmin-Anmeldung','Save Data':'Daten speichern','Copy News':'Nachricht kopieren','Download PDF':'PDF herunterladen','Add New Incident':'Neuen Vorfall hinzufügen','Edit':'Bearbeiten','Delete':'Löschen','Saved Successfully':'Erfolgreich gespeichert','Approve':'Genehmigen','Reject':'Ablehnen','Bomb Blast':'Bombenexplosion','Home Gas Blast':'Hausgas-Explosion','Petrol Blast':'Benzinexplosion','Other Accidental':'Sonstiger Unfall','Total Patients':'Patienten insgesamt','Total Incidents This Month':'Vorfälle diesen Monat','Total Patients This Month':'Patienten diesen Monat','Date':'Datum','Total':'Gesamt','Location':'Ort','Type':'Typ','Detail':'Detail','Advanced Care for':'Fortgeschrittene Pflege für','Burn Patients':'Verbrennungspatienten','Recover with Confidence':'Gesund werden mit Vertrauen'},
-    ja:{'Home':'ホーム','Department Background':'部署の背景','Official Activity':'公式活動','Burn Prevention Awareness':'火傷防止','Dashboard':'ダッシュボード','Team':'チーム','News':'ニュース','District Login':'地区ログイン','Jobs':'求人','Contact':'連絡先','Latest News / Events':'最新ニュース / イベント','View All':'すべて見る','Login':'ログイン','Username':'ユーザー名','Password':'パスワード','District':'地区','Select Language':'言語を選択','Super Admin Login':'スーパー管理者ログイン','Save Data':'データを保存','Copy News':'ニュースをコピー','Download PDF':'PDFをダウンロード','Add New Incident':'新しい事件を追加','Edit':'編集','Delete':'削除','Saved Successfully':'保存しました','Approve':'承認','Reject':'却下','Bomb Blast':'爆弾爆破','Home Gas Blast':'家庭用ガス爆発','Petrol Blast':'ガソリン爆発','Other Accidental':'その他の事故','Total Patients':'患者総数','Total Incidents This Month':'今月の件数','Total Patients This Month':'今月の患者数','Date':'日付','Total':'合計','Location':'場所','Type':'種類','Detail':'詳細','Advanced Care for':'高度なケア','Burn Patients':'火傷患者','Recover with Confidence':'自信を持って回復'}
-  };
-var EXTRA={
-ur:{gas:'گیس',blast:'دھماکا',incident:'واقعہ',reported:'رپورٹ',area:'علاقہ',city:'شہر',hospital:'ہسپتال',patients:'مریض',injured:'زخمی',treatment:'علاج',medical:'طبی',road:'سڑک',fire:'آگ',burn:'جلنا',news:'خبر',update:'اپ ڈیٹ'},
-ar:{gas:'غاز',blast:'انفجار',incident:'حادثة',reported:'أُبلّغ',area:'منطقة',city:'مدينة',hospital:'مستشفى',patients:'المرضى',injured:'مصابون',treatment:'علاج',medical:'طبي',road:'طريق',fire:'حريق',burn:'حرق',news:'خبر',update:'تحديث'},
-zh:{gas:'燃气',blast:'爆炸',incident:'事件',reported:'据报道',area:'地区',city:'城市',hospital:'医院',patients:'患者',injured:'伤者',treatment:'治疗',medical:'医疗',road:'道路',fire:'火灾',burn:'烧伤',news:'新闻',update:'更新'},
-hi:{gas:'गैस',blast:'विस्फोट',incident:'घटना',reported:'सूचित',area:'क्षेत्र',city:'शहर',hospital:'अस्पताल',patients:'रोगी',injured:'घायल',treatment:'इलाज',medical:'चिकित्सा',road:'सड़क',fire:'आग',burn:'जलना',news:'समाचार',update:'अपडेट'},
-es:{gas:'gas',blast:'explosión',incident:'incidente',reported:'reportado',area:'área',city:'ciudad',hospital:'hospital',patients:'pacientes',injured:'heridos',treatment:'tratamiento',medical:'médico',road:'carretera',fire:'incendio',burn:'quemadura',news:'noticia',update:'actualización'},
-fr:{gas:'gaz',blast:'explosion',incident:'incident',reported:'signalé',area:'zone',city:'ville',hospital:'hôpital',patients:'patients',injured:'blessés',treatment:'traitement',medical:'médical',road:'route',fire:'incendie',burn:'brûlure',news:'nouvelle',update:'mise à jour'},
-ru:{gas:'газ',blast:'взрыв',incident:'происшествие',reported:'сообщается',area:'район',city:'город',hospital:'больница',patients:'пациенты',injured:'пострадавшие',treatment:'лечение',medical:'медицинский',road:'дорога',fire:'пожар',burn:'ожог',news:'новость',update:'обновление'},
-pt:{gas:'gás',blast:'explosão',incident:'incidente',reported:'relatado',area:'área',city:'cidade',hospital:'hospital',patients:'pacientes',injured:'feridos',treatment:'tratamento',medical:'médico',road:'estrada',fire:'incêndio',burn:'queimadura',news:'notícia',update:'atualização'},
-de:{gas:'Gas',blast:'Explosion',incident:'Vorfall',reported:'gemeldet',area:'Gebiet',city:'Stadt',hospital:'Krankenhaus',patients:'Patienten',injured:'Verletzte',treatment:'Behandlung',medical:'medizinisch',road:'Straße',fire:'Feuer',burn:'Verbrennung',news:'Nachricht',update:'Aktualisierung'},
-ja:{gas:'ガス',blast:'爆発',incident:'事件',reported:'報告',area:'地域',city:'都市',hospital:'病院',patients:'患者',injured:'負傷者',treatment:'治療',medical:'医療',road:'道路',fire:'火災',burn:'火傷',news:'ニュース',update:'更新'}
-};
-Object.keys(EXTRA).forEach(function(k){Object.keys(EXTRA[k]).forEach(function(w){if(D[k])D[k][w]=EXTRA[k][w]})});  var cur=localStorage.getItem('bu_lang')||'en',obs=null;
-  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  function build(){
-    var host=document.querySelector('.hdr-actions')||document.querySelector('.ha')||document.querySelector('.hdr')||document.querySelector('header');
-    if(!host)return;
-    var w=document.createElement('div');w.className='lang-wrap';
-    w.innerHTML='<button class="lang-btn" id="langBtn" type="button">🌐 Language</button><div class="lang-menu" id="langMenu"><h4>Select Language</h4>'+LANGS.map(function(x){return '<button type="button" data-lang="'+x[0]+'" class="'+(x[0]===cur?'sel':'')+'"><span>'+esc(x[1])+'</span><span>'+(x[0]===cur?'✓':'')+'</span></button>'}).join('')+'</div>';
-    var em=host.querySelector('.emerg')||host.querySelector('a[href^="tel:"]');if(em&&em.parentNode)em.parentNode.insertBefore(w,em);else host.appendChild(w);
-    document.getElementById('langBtn').onclick=function(e){e.stopPropagation();document.getElementById('langMenu').classList.toggle('on')};
-    document.getElementById('langMenu').onclick=function(e){var b=e.target.closest('[data-lang]');if(!b)return;cur=b.dataset.lang;localStorage.setItem('bu_lang',cur);location.reload()};
-    document.addEventListener('click',function(e){if(!e.target.closest('.lang-wrap')){var m=document.getElementById('langMenu');if(m)m.classList.remove('on')}});
-  }
-  function apply(){
-    document.documentElement.lang=cur;
-    document.documentElement.dir=(cur==='ur'||cur==='ar')?'rtl':'ltr';
-    var map=D[cur]||{};
-    var keys=Object.keys(map).sort(function(a,b){return b.length-a.length});
-    function conv(t){keys.forEach(function(k){t=t.split(k).join(map[k])});return t}
-    var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false),n;
-    while(n=walker.nextNode()){
-      if(!n.nodeValue||!n.nodeValue.trim())continue;
-      if(n.parentElement&&n.parentElement.closest('.lang-wrap'))continue;
-      var v=conv(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;
-    }
-    var btn=document.querySelector('.lang-btn');if(btn&&btn.textContent.indexOf('Language')<0&&cur==='en')btn.textContent='🌐 Language';
-    if(!obs){obs=new MutationObserver(function(){clearTimeout(window.__langT);window.__langT=setTimeout(apply,250)});obs.observe(document.body,{childList:true,subtree:true,characterData:true})}
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){build();apply()});else{build();apply()}
-})();
-</script>
-
-<script src="assets/admin-gate.js"></script>
-
-<style id="jobsLink">
-.jobs-link{display:inline-flex!important;align-items:center;gap:4px;background:linear-gradient(135deg,#0E4D6E,#1677A8)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;border-radius:999px!important;padding:5px 11px!important;font-size:10px!important;font-weight:700!important;text-decoration:none!important;white-space:nowrap!important;box-shadow:0 2px 5px rgba(8,60,90,.2)!important;cursor:pointer!important;transition:background .3s ease,transform .2s ease!important}
-.jobs-link:hover{background:linear-gradient(135deg,#072F48,#0E4D6E)!important;transform:translateY(-1px)!important}
-
-<style id="jobAppsStyle">
-#adminApps{margin-top:10px}
-.app-card{background:#fff;border:1px solid #d9e2ee;border-radius:10px;padding:12px;margin-top:10px;font-size:13px;color:#0d2b45}
-.app-card h4{margin:0 0 4px;font-size:14px;color:#063D2A}
-.app-card .meta{color:#5f7a90;font-size:11px;margin-bottom:8px}
-.app-docs{display:flex;flex-wrap:wrap;gap:6px}
-.doc-link{display:inline-block;background:#e0f2fe;color:#075985;border:1px solid #bae6fd;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:bold;text-decoration:none}
-.doc-link:hover{background:#bae6fd}
-.app-del{background:#dc2626;color:#fff;border:0;border-radius:6px;padding:4px 8px;font-size:10px;cursor:pointer;margin-left:8px}
-</style>
-</style>
-</body>
-</html>
+fauth.onAuthStateChanged(function(u){
+  if(u&&u.uid===ADMIN_UID){isAdmin=true;user=ADMIN_USER;byId('adminBox').style.display='block';byId('signedIn').textContent='Signed in as '+user;loadJobs();return}
+  if(u){u.reload().then(function(){
+    if(!u.emailVerified){byId('loginMsg').textContent='Please verify your email first, then Sign In at the Candidate Portal';return}
+    window.location.replace('job-application-form.html');
+  });return}
+  isAdmin=false;byId('adminBox').style.display='none';
+});
+document.addEventListener('click',function(e){
+  var l=e.target.closest&&e.target.closest('#candPortalLink,#openCandPortal');if(!l)return;
+  var u=fauth.currentUser;if(u&&u.emailVerified){e.preventDefault();window.location.href='job-application-form.html'}
+});
