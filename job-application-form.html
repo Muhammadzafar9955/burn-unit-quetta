@@ -25,7 +25,7 @@ body.super-on .admin-badge{display:inline-flex}
 .head-right{display:flex;gap:10px;align-items:flex-start;flex-shrink:0}
 .mr-box{border:1px solid #0B5D3B;border-radius:8px;padding:8px 10px;font-size:11px;min-width:175px;background:#F4FAF6}
 .mr-box b{display:block;font-size:12px;color:#063D2A;margin-top:3px;word-break:break-all}
-.photo-box{width:88px;height:104px;border:1px dashed #0B5D3B;border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:9px;color:#5f7a90;background:#F8FCF9;overflow:hidden}
+.photo-box{width:88px;height:104px;border:1px dashed #0B5D3B;border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:9px;color:#5f7a90;background:#F8FCF9;overflow:hidden;cursor:pointer;position:relative}.photo-box:hover{border-color:#0E9F9A;background:#eaf8f3}.photo-box:after{content:"📷 Change";position:absolute;bottom:0;left:0;right:0;background:rgba(11,93,59,.85);color:#fff;font-size:8px;font-weight:bold;padding:2px;opacity:0;transition:opacity .2s}.photo-box:hover:after{opacity:1}
 .photo-box img{width:100%;height:100%;object-fit:cover}
 .pad{padding:18px 22px}
 h2.sec{font-size:14px;color:#fff;background:#0E4D6E;border-radius:8px;padding:8px 14px;margin:16px 0 12px;letter-spacing:.04em}
@@ -109,7 +109,7 @@ table.list a{color:#075985;text-decoration:none;font-weight:bold}
     </div>
     <div class="head-right">
       <div class="mr-box"><div>Mr. No</div><b id="mrNoBox">(auto)</b><div style="margin-top:6px">Date: <b id="dateBox"></b></div></div>
-      <div class="photo-box" id="photoPreview">Passport<br>Size Photo</div>
+      <div class="photo-box" id="photoPreview" title="Click to upload passport size photo">Click to Upload<br>Passport Photo</div>
     </div>
   </div>
   <div class="green-band">JOB APPLICATION FORM</div>
@@ -220,11 +220,12 @@ $('fDob').onchange=function(){if(!this.value)return;var b=new Date(this.value),n
 $('fSame').onchange=function(){$('fCurr').value=this.checked?$('fPerm').value:'';$('fCurr').disabled=this.checked};
 
 function compressFile(file,allowPdf){return new Promise(function(res,rej){if((file.type||'').indexOf('application/pdf')===0&&allowPdf){if(file.size>1.5*1024*1024){rej('PDF must be smaller than 1.5MB');return}var r=new FileReader();r.onload=function(){res({name:file.name,type:'application/pdf',data:r.result})};r.onerror=rej;r.readAsDataURL(file);return}
-  var rr=new FileReader();rr.onload=function(){var im=new Image();im.onload=function(){var w=im.width,h=im.height,m=1200;if(w>m){h=Math.round(h*m/w);w=m}var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res({name:file.name,type:'image/jpeg',data:c.toDataURL('image/jpeg',0.8)})};im.onerror=function(){rej('Please upload only an image or PDF')};im.src=rr.result};rr.onerror=rej;rr.readAsDataURL(file)})}
+  var rr=new FileReader();rr.onload=function(){var im=new Image();im.onload=function(){var w=im.width,h=im.height,m=1200;if(w>m){h=Math.round(h*m/w);w=m}var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res({name:file.name,type:'image/jpeg',data:c.toDataURL('image/jpeg',0.8)})};im.onerror=function(){rej('Please upload a JPG, PNG or WebP image')};im.src=rr.result};rr.onerror=rej;rr.readAsDataURL(file)})}
 DOCS.forEach(function(d){var row=document.createElement('div');row.className='doc-row';row.innerHTML='<b>'+d[1]+'</b><input type="file" accept="'+(d[2]?'image/*,application/pdf':'image/*')+'" style="display:none" id="file_'+d[0]+'"><button class="btn btn-u" type="button" id="btn_'+d[0]+'">Upload</button><div class="doc-prev" id="prev_'+d[0]+'"></div>';$('docGrid').appendChild(row);
   $('btn_'+d[0]).onclick=function(){$('file_'+d[0]).click()};
   $('file_'+d[0]).onchange=function(){var f=this.files&&this.files[0];if(!f)return;setMsg('formMsg','Uploading...',true);compressFile(f,d[2]).then(function(o){docData[d[0]]=o;showDoc(d[0]);setMsg('formMsg','Uploaded successfully',true);$('file_'+d[0]).value=''}).catch(function(e){setMsg('formMsg',typeof e==='string'?e:'Upload failed, please try again',false)})};
 });
+$('photoPreview').onclick=function(){$('file_photo').click()};
 function showDoc(k){var o=docData[k],p=$('prev_'+k);if(!o){p.innerHTML='';return}p.innerHTML=(o.type==='application/pdf'?'<span class="pdf-ic">📄</span>':'<img src="'+o.data+'" alt="">')+'<span>'+esc(o.name)+'</span> <button class="btn btn-del" type="button">Delete</button>';p.querySelector('button').onclick=function(){delete docData[k];if(k==='photo'){$('photoPreview').innerHTML='Passport<br>Size Photo'}showDoc(k)};if(k==='photo'&&o.type!=='application/pdf')$('photoPreview').innerHTML='<img src="'+o.data+'" alt="Passport Photo">'}
 function nextMrNo(){var y=new Date().getFullYear();return DB.ref(CNT+'/'+y).transaction(function(c){return (Number(c)||0)+1}).then(function(r){if(!r.committed)throw new Error('counter');return 'BUQ-JOB-'+y+'-'+String(r.snapshot.val()).padStart(3,'0')})}
 function collect(){var trs=function(id){return [].slice.call($(id).querySelectorAll('tbody tr')).map(function(tr){return [].slice.call(tr.querySelectorAll('input')).map(function(i){return i.value.trim()})}).filter(function(a){return a.some(Boolean)})};
