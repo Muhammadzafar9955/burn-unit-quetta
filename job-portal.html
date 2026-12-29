@@ -68,7 +68,7 @@ th{background:#0E4D6E;color:#fff;font-size:11px}
     </div>
 
     <form id="signInForm">
-      <div class="field"><label>CNIC or Email</label><input id="inId" type="text" autocomplete="username" placeholder="CNIC or Email"></div>
+      <div class="field"><label>Email ID</label><input id="inId" type="email" autocomplete="username" placeholder="Registered Email ID"></div>
       <div class="field"><label>Password</label><div class="inp"><input id="inPass" type="password" autocomplete="current-password" placeholder="Password"><button class="eye" type="button" data-eye="inPass">👁</button></div></div>
       <div class="row"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="inRemember" checked> Remember Me</label><a id="forgotLink">Forgot Password?</a></div>
       <div class="msg" id="inMsg"></div>
@@ -84,6 +84,7 @@ th{background:#0E4D6E;color:#fff;font-size:11px}
       <div class="field"><label>Password</label><div class="inp"><input id="upPass" type="password" placeholder="Min 8 chars, 1 capital, 1 number"><button class="eye" type="button" data-eye="upPass">👁</button></div><div class="strength" id="pwStrength"></div></div>
       <div class="field"><label>Confirm Password</label><div class="inp"><input id="upPass2" type="password" placeholder="Confirm Password"><button class="eye" type="button" data-eye="upPass2">👁</button></div></div>
       <div class="msg" id="upMsg"></div>
+      <div style="font-size:11px;color:#37546e;margin:-4px 0 10px;line-height:1.5">This Email ID will be used for Sign In and password reset — please remember it.</div>
       <button class="btn" id="upBtn" type="submit">Sign Up</button>
       <div class="foot">Already have account? <a id="goSignIn">Sign In</a></div>
     </form>
@@ -110,10 +111,9 @@ th{background:#0E4D6E;color:#fff;font-size:11px}
 
 <div class="modal" id="forgotModal"><div class="mbox">
   <h3>Forgot Password</h3>
-  <div class="field"><label>Enter your CNIC or Email</label><input id="fgId" type="text" placeholder="CNIC or Email"></div>
+  <div class="field"><label>Enter your registered Email ID</label><input id="fgId" type="email" placeholder="Registered Email ID"></div>
   <div class="msg" id="fgMsg"></div>
   <button class="btn" id="fgEmailBtn" type="button">Send Reset Link to Email</button>
-  <button class="btn" id="fgSmsBtn" type="button" style="background:#0E4D6E">Send 6-Digit Code to Mobile</button>
   <button type="button" id="fgClose" style="background:#64748b">Close</button>
 </div></div>
 
@@ -192,15 +192,14 @@ function setLock(k,d){try{localStorage.setItem('bu_job_lock_'+k,JSON.stringify(d
 $('signInForm').onsubmit=function(e){
   e.preventDefault();
   var id=$('inId').value.trim(),pass=$('inPass').value;
-  if(!id||!pass){msg('inMsg','Enter CNIC / Email and Password',false);return}
+  if(!id||!pass){msg('inMsg','Enter Email ID and Password',false);return}
   msg('inMsg','Signing in...',true);
   lockKey(id).then(function(k){
     var d=getLock(k);
     if((d.until||0)>Date.now())throw 'Login is locked for 10 minutes after 5 failed attempts';
-    var email=id.indexOf('@')>=0?id.toLowerCase():null;
-    if(!email)throw 'Please enter your registered Email ID';
-    var p=Promise.resolve(email);
-    return p.then(function(e){if(!e)throw 'bad';
+    var email=id.toLowerCase();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw 'Please enter your registered Email ID';
+    return Promise.resolve(email).then(function(e){
       return auth.setPersistence($('inRemember').checked?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION)
         .then(function(){return auth.signInWithEmailAndPassword(e,pass)})
         .then(function(res){setLock(k,{fails:0,until:0});return res.user.reload().then(function(){return res.user})})
@@ -211,7 +210,7 @@ $('signInForm').onsubmit=function(e){
       var m=String(err&&err.message||err);
       if(m.indexOf('verification')>=0||m.indexOf('disabled')>=0||m.indexOf('10 minutes')>=0)throw m;
       var f=(d.fails||0)+1;setLock(k,{fails:f,until:f>=5?Date.now()+600000:0});
-      throw f>=5?'Login is locked for 10 minutes after 5 failed attempts':'CNIC / Email or Password is incorrect';
+      throw f>=5?'Login is locked for 10 minutes after 5 failed attempts':'Email ID or Password is incorrect';
     });
   }).catch(function(e){msg('inMsg',typeof e==='string'?e:'CNIC / Email or Password is incorrect',false)});
 };
@@ -239,14 +238,12 @@ $('adminSignInForm').onsubmit=function(e){
 $('forgotLink').onclick=function(){$('forgotModal').classList.add('on');$('fgMsg').textContent=''};
 $('fgClose').onclick=function(){$('forgotModal').classList.remove('on')};
 function fgEmail(){
-  var id=$('fgId').value.trim();if(!id){msg('fgMsg','Enter CNIC or Email',false);return Promise.reject()}
-  if(id.indexOf('@')<0)throw 'Please enter your registered Email ID';
+  var id=$('fgId').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(id)){msg('fgMsg','Enter your registered Email ID',false);return Promise.reject()}
   return Promise.resolve(id.toLowerCase())
-    .then(function(e){if(!e)throw 'CNIC or Email not found';return auth.sendPasswordResetEmail(e).then(function(){msg('fgMsg','A password reset link has been sent to your email',true)})});
+    .then(function(e){if(!e)throw 'Email ID not found';return auth.sendPasswordResetEmail(e).then(function(){msg('fgMsg','A password reset link has been sent to your email',true)})});
 }
 $('fgEmailBtn').onclick=function(){fgEmail().catch(function(e){msg('fgMsg',typeof e==='string'?e:'Could not send the link',false)})};
 var phoneConf=null,recap=null;
-$('fgSmsBtn').onclick=function(){msg('fgMsg','SMS code requires Phone Auth / backend verification. Please use the Email reset link option.',false)}
 $('smsClose').onclick=function(){$('smsModal').classList.remove('on')};
 $('smsVerifyBtn').onclick=function(){
   var code=$('smsCode').value.trim(),np=$('smsNewPass').value;
