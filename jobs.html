@@ -135,6 +135,8 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
       <input type="text" id="newJob" placeholder="Post name">
       <div class="form-row"><button type="button" class="btn-purple" id="addJobBtn">Add Job</button></div>
       <div class="msg" id="adminMsg"></div>
+      <h3 style="margin-top:18px">Applications &amp; Documents</h3>
+      <div id="adminApps"></div>
     </div>
 
     <div class="box" id="uploadBox">
@@ -168,6 +170,7 @@ var JOB_PATH='burn_unit_records/jobs';
 var user='', isAdmin=false, selectedJob='', jobsData=[];
 
 function byId(id){ return document.getElementById(id); }
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
 function endpoint(){ return FBCFG.databaseURL+'/'+JOB_PATH+'.json'; }
 
 function loadJobs(){
@@ -180,6 +183,23 @@ function saveJobs(a){
   return fetch(endpoint(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(a)}).catch(function(){});
 }
 function jobs(){ return jobsData; }
+var APP_PATH="burn_unit_records/jobApplications";
+function readApps(){return fetch(FBCFG.databaseURL+"/"+APP_PATH+".json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
+function appList(v){if(!v||typeof v!=="object")return [];var a=Object.keys(v).map(function(k){var o=v[k];if(o&&typeof o==="object"){o._key=k;return o}}).filter(Boolean);return a.sort(function(x,y){return (y.ts||0)-(x.ts||0)})}
+function fileToData(file){return new Promise(function(res,rej){var r=new FileReader();
+  r.onload=function(){
+    if((file.type||"").indexOf("image/")===0){var im=new Image();im.onload=function(){var w=im.width,hh=im.height,m=1200;if(w>m){hh=Math.round(hh*m/w);w=m}var c=document.createElement("canvas");c.width=w;c.height=hh;c.getContext("2d").drawImage(im,0,0,w,hh);res({name:file.name,type:"image/jpeg",data:c.toDataURL("image/jpeg",0.8)})};im.onerror=rej;im.src=r.result}
+    else res({name:file.name,type:file.type||"application/octet-stream",data:r.result});
+  };r.onerror=rej;r.readAsDataURL(file)});
+}
+function renderAdminApps(){var box=byId("adminApps");if(!box||!isAdmin)return;
+  readApps().then(function(v){var a=appList(v);if(!a.length){box.innerHTML="<p style=\"font-size:12px;color:#5f7a90\">Abhi koi application nahi aayi.</p>";return}
+    box.innerHTML=a.map(function(x){var files=Array.isArray(x.files)?x.files:[];
+      return "<div class=\"app-card\"><h4>"+esc(x.name||"")+" <button type=\"button\" class=\"app-del\" data-del=\""+esc(x._key)+"\">Delete</button></h4>"+
+      "<div class=\"meta\">Job: "+esc(x.job||"General")+" &bull; "+esc(x.email||"")+" &bull; "+new Date(x.ts||Date.now()).toLocaleString()+"</div>"+
+      "<div class=\"app-docs\">"+(files.length?files.map(function(f){return "<a class=\"doc-link\" href=\""+esc(f.data)+"\" target=\"_blank\" rel=\"noopener\" download=\""+esc(f.name)+"\">📄 "+esc(f.name)+"</a>"}).join(""):"<span style=\"font-size:11px;color:#dc2626\">No documents</span>")+"</div></div>"}).join("");
+  });
+}
 
 function renderJobs(){
   var list=byId('jobsList'),all=jobs();
@@ -223,7 +243,7 @@ byId('loginBtn').addEventListener('click',function(){
   byId('adminBox').style.display=isAdmin?'block':'none';
   byId('signedIn').textContent='Signed in as '+user;
   byId('loginMsg').textContent='';
-  loadJobs();
+  loadJobs();if(isAdmin)renderAdminApps();
 });
 byId('forgotLink').addEventListener('click',function(){byId('forgotBox').style.display='block'});
 byId('resetBtn').addEventListener('click',function(){
@@ -240,8 +260,9 @@ byId('signOutBtn').addEventListener('click',function(){
 byId('addJobBtn').addEventListener('click',function(){
   var title=byId('newJob').value.trim();
   if(!title){byId('adminMsg').textContent='Enter post name';return}
-  var all=jobs();all.push({title:title});saveJobs(all);
-  byId('newJob').value='';byId('adminMsg').textContent='Job added';renderJobs();
+  byId('adminMsg').textContent='Saving...';
+  var all=jobs().slice();all.push({title:title});
+  saveJobs(all).then(function(){loadJobs();byId('newJob').value='';byId('adminMsg').textContent='Job announce ho gayi';renderJobs()}).catch(function(){byId('adminMsg').textContent='Save nahi hua, dobara koshish karo'});
 });
 
 var drop=byId('dropZone');
@@ -260,13 +281,26 @@ drop.addEventListener('drop',function(e){listFiles(e.dataTransfer.files)});
 drop.addEventListener('click',function(){byId('fileInput').click()});
 
 byId('submitAppBtn').addEventListener('click',function(){
-  if(!byId('appName').value.trim()||!byId('appEmail').value.trim()){
-    byId('appMsg').textContent='Enter name and email';return;
-  }
-  byId('appMsg').textContent='Application submitted'+(selectedJob?' for '+selectedJob:'');
+  var name=byId('appName').value.trim(),email=byId('appEmail').value.trim(),fl=[].slice.call(byId('fileInput').files||[]);
+  var msg=function(t,ok){byId('appMsg').textContent=t;byId('appMsg').style.color=ok?'#16a34a':'#dc2626'};
+  if(!name||!email){msg('Enter name and email',false);return}
+  if(!jobsData.length){msg('Abhi koi job announce nahi hui — Admin job add kare',false);return}
+  if(!selectedJob){msg('Pehle Available Jobs se Apply Now dabayein',false);return}
+  if(!fl.length){msg('Please upload documents (CV / CNIC / Certificates)',false);return}
+  msg('Upload ho raha hai...',true);
+  Promise.all(fl.slice(0,6).map(fileToData)).then(function(files){
+    var app={job:selectedJob,name:name,email:email,user:user||'',ts:Date.now(),files:files};
+    return fetch(FBCFG.databaseURL+'/'+APP_PATH+'.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(app)}).then(function(r){if(!r.ok)throw 0;return r});
+  }).then(function(){
+    msg('Application submit ho gayi',true);byId('appName').value='';byId('appEmail').value='';byId('fileInput').value='';byId('fileList').textContent='';
+    renderAdminApps();
+  }).catch(function(){msg('Upload nahi hua, dobara koshish karo',false)});
 });
+document.addEventListener('click',function(e){var d=e.target.closest&&e.target.closest('[data-del]');if(!d||!isAdmin)return;if(!confirm('Delete this application?'))return;fetch(FBCFG.databaseURL+'/'+APP_PATH+'/'+d.dataset.del+'.json',{method:'DELETE'}).then(renderAdminApps)});
+setInterval(function(){if(isAdmin)renderAdminApps()},10000);
 
 loadJobs();setInterval(loadJobs,10000);
+(function(){if(localStorage.getItem('bu_super')==='1'||document.body.classList.contains('super-on')){isAdmin=true;user=ADMIN_USER;byId('loginView').style.display='none';byId('jobView').style.display='block';byId('adminBox').style.display='block';byId('signedIn').textContent='Signed in as '+user;renderAdminApps()}})();
 </script>
 <style id="readable-cards">
 :is(#doctors,#administration,#it-section) .grid > div{
@@ -514,6 +548,17 @@ Object.keys(EXTRA).forEach(function(k){Object.keys(EXTRA[k]).forEach(function(w)
 <style id="jobsLink">
 .jobs-link{display:inline-flex!important;align-items:center;gap:4px;background:linear-gradient(135deg,#0E4D6E,#1677A8)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;border-radius:999px!important;padding:5px 11px!important;font-size:10px!important;font-weight:700!important;text-decoration:none!important;white-space:nowrap!important;box-shadow:0 2px 5px rgba(8,60,90,.2)!important;cursor:pointer!important;transition:background .3s ease,transform .2s ease!important}
 .jobs-link:hover{background:linear-gradient(135deg,#072F48,#0E4D6E)!important;transform:translateY(-1px)!important}
+
+<style id="jobAppsStyle">
+#adminApps{margin-top:10px}
+.app-card{background:#fff;border:1px solid #d9e2ee;border-radius:10px;padding:12px;margin-top:10px;font-size:13px;color:#0d2b45}
+.app-card h4{margin:0 0 4px;font-size:14px;color:#063D2A}
+.app-card .meta{color:#5f7a90;font-size:11px;margin-bottom:8px}
+.app-docs{display:flex;flex-wrap:wrap;gap:6px}
+.doc-link{display:inline-block;background:#e0f2fe;color:#075985;border:1px solid #bae6fd;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:bold;text-decoration:none}
+.doc-link:hover{background:#bae6fd}
+.app-del{background:#dc2626;color:#fff;border:0;border-radius:6px;padding:4px 8px;font-size:10px;cursor:pointer;margin-left:8px}
+</style>
 </style>
 </body>
 </html>
