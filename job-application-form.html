@@ -63,12 +63,33 @@ table.list th,table.list td{text-align:left}
 table.list a{color:#075985;text-decoration:none;font-weight:bold}
 .red{color:#dc2626}
 @media(max-width:700px){.form-head{flex-wrap:wrap}.grid,.grid.three,.doc-grid{grid-template-columns:1fr}.head-right{width:100%;justify-content:space-between}}
+@page{size:A4 portrait;margin:5mm}
 @media print{
-  body{background:#fff;padding:0} .topbar,.no-print,.btn,.tbl-actions{display:none!important}
-  .sheet,.box-card{box-shadow:none;border:0;margin:0;max-width:100%}
-  .form-head,.green-band,.pad{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .field input,.field select,.field textarea{border:0;border-bottom:1px solid #94a3b8;border-radius:0;padding:3px 2px}
-  table th,table td{border:1px solid #94a3b8;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;padding:0;margin:0;font-size:9px;line-height:1.25}
+  .topbar,.no-print,.btn,.tbl-actions,.err-msg,.msg{display:none!important}
+  .sheet,.box-card{box-shadow:none;border:0;margin:0;max-width:100%;width:100%;border-radius:0;overflow:visible}
+  .form-head{padding:5px 8px;gap:8px;border-bottom-width:2px}
+  .form-head .logo{width:56px;height:56px}
+  .head-center h1{font-size:16px}.head-center .sub{font-size:10px}.head-center .gov{font-size:8px}
+  .mr-box{padding:4px 6px;font-size:8px;min-width:120px}.mr-box b{font-size:9px}
+  .photo-box{width:56px;height:66px;font-size:7px}
+  .green-band{padding:5px;font-size:13px;letter-spacing:.08em}
+  .pad{padding:6px 8px}
+  h2.sec{font-size:10px;padding:4px 8px;margin:7px 0 5px;border-radius:4px}
+  .grid,.grid.three,.doc-grid{gap:4px 8px}
+  .field label{font-size:8px;margin:0}
+  .field input,.field select,.field textarea,.field input:disabled{font-size:9px;padding:2px 4px;border:0;border-bottom:1px solid #94a3b8;border-radius:0;min-height:15px;background:#fff}
+  .field textarea{resize:none;overflow:hidden}
+  .check-row{font-size:9px;gap:4px}
+  .check-row input[type=checkbox]{width:11px;height:11px}
+  table{font-size:8px;margin-top:3px}
+  th,td{padding:2px 4px}
+  td input{font-size:8px;padding:1px 3px;border:0;border-bottom:1px solid #cbd5e1}
+  .doc-row{padding:4px 6px;border-radius:5px}
+  .doc-row b{font-size:8px;margin-bottom:2px}
+  .doc-prev{margin-top:2px;font-size:8px}
+  .doc-prev img,.doc-prev .pdf-ic{width:28px;height:32px}
+  .form-head,.green-band,.pad,h2.sec,table th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
 </head>
@@ -225,7 +246,7 @@ $('submitBtn').onclick=function(){
   }).then(function(mr){setMsg('formMsg','Aap ka form jama ho gaya hai. Aap ka Mr. No hai '+mr+'. Ye number yaad rakhen.',true);$('mrNoBox').textContent=mr;loadAdmin();})
    .catch(function(e){setMsg('formMsg',typeof e==='string'?e:'Upload nahi hua, dobara koshish karo',false)});
 };
-$('printBtn').onclick=function(){window.print()};
+$('printBtn').onclick=function(){var sh=$('formSheet');sh.style.zoom='1';var hgt=sh.scrollHeight,avail=1070,scale=Math.min(1,avail/Math.max(hgt,1));sh.style.zoom=String(scale);setTimeout(function(){window.print();setTimeout(function(){sh.style.zoom=''},800)},80)};
 function fillForm(a){
   $('mrNoBox').textContent=a.mrNo||'(auto)';$('dateBox').textContent=a.date||new Date().toLocaleDateString('en-GB');
   $('fPost').value=a.post||'';$('fDept').value=a.dept||'';$('fSource').value=a.source||'';
