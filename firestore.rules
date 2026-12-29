@@ -55,7 +55,7 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
         && !exists(/databases/$(database)/documents/uniqueKeys/$(key));
-      allow delete: if isSuperAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow delete: if isSuperAdmin();
       allow update: if false;
     }
 
@@ -66,7 +66,7 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
         && !exists(/databases/$(database)/documents/cnicLookup/$(hash));
-      allow delete: if isSuperAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow delete: if isSuperAdmin();
       allow update: if false;
     }
 
