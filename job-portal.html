@@ -169,7 +169,7 @@ $('signUpForm').onsubmit=function(e){
     var check=setInterval(function(){u.reload().then(function(){if(u.emailVerified){clearInterval(check);msg('upMsg','Email verified! Signing in...',true);$('inId').value=$('upEmail').value;$('inPass').value=$('upPass').value;setTab('in');$('signInForm').requestSubmit()}})},2000);
     setTimeout(function(){clearInterval(check)},300000);
     msg('upMsg','Account created. A verification link has been sent to your email — click it to Sign In.',true);
-  }).catch(function(e){msg('upMsg',typeof e==='string'?e:'Could not create account, please try again',false)});
+  }).catch(function(e){var code=e&&e.code||'';var t=typeof e==='string'?e:(code==='auth/configuration-not-found'||code==='auth/operation-not-allowed'?'Firebase Auth (Email/Password) is not enabled yet. Enable it in Firebase Console, then try again.':(e&&e.message)||'Could not create account, please try again');msg('upMsg',t,false)});
 };
 
 // SIGN IN (5 fails -> 10 min lock)
