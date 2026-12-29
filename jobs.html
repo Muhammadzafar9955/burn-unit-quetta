@@ -85,6 +85,7 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
 </head>
 <body>
 <header class="topbar">
+<div class="hdr" style="display:flex;justify-content:flex-end;padding:6px 14px"><a class="jobs-link" href="jobs.html">💼 Jobs</a></div>
   <div class="brand">Burn Unit Quetta Dashboard</div>
   <nav>
     <a href="dashboard.html">Dashboard</a>
@@ -509,5 +510,10 @@ Object.keys(EXTRA).forEach(function(k){Object.keys(EXTRA[k]).forEach(function(w)
 </script>
 
 <script src="assets/admin-gate.js"></script>
+
+<style id="jobsLink">
+.jobs-link{display:inline-flex!important;align-items:center;gap:4px;background:linear-gradient(135deg,#0E4D6E,#1677A8)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;border-radius:999px!important;padding:5px 11px!important;font-size:10px!important;font-weight:700!important;text-decoration:none!important;white-space:nowrap!important;box-shadow:0 2px 5px rgba(8,60,90,.2)!important;cursor:pointer!important;transition:background .3s ease,transform .2s ease!important}
+.jobs-link:hover{background:linear-gradient(135deg,#072F48,#0E4D6E)!important;transform:translateY(-1px)!important}
+</style>
 </body>
 </html>
