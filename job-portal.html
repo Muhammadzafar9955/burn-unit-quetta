@@ -198,7 +198,8 @@ $('signInForm').onsubmit=function(e){
     var d=getLock(k);
     if((d.until||0)>Date.now())throw 'Login is locked for 10 minutes after 5 failed attempts';
     var email=id.indexOf('@')>=0?id.toLowerCase():null;
-    var p=email?Promise.resolve(email):hashText(cleanCnic(id)).then(function(h){return db.collection(LOOK).doc('cnic_'+h).get().then(function(s){return s.exists?s.data().email:null})});
+    if(!email)throw 'Please enter your registered Email ID';
+    var p=Promise.resolve(email);
     return p.then(function(e){if(!e)throw 'bad';
       return auth.setPersistence($('inRemember').checked?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION)
         .then(function(){return auth.signInWithEmailAndPassword(e,pass)})
@@ -239,21 +240,13 @@ $('forgotLink').onclick=function(){$('forgotModal').classList.add('on');$('fgMsg
 $('fgClose').onclick=function(){$('forgotModal').classList.remove('on')};
 function fgEmail(){
   var id=$('fgId').value.trim();if(!id){msg('fgMsg','Enter CNIC or Email',false);return Promise.reject()}
-  return hashText(cleanCnic(id)).then(function(h){return id.indexOf('@')>=0? Promise.resolve(id.toLowerCase()) : db.collection(LOOK).doc('cnic_'+h).get().then(function(s){return s.exists?s.data().email:null})})
+  if(id.indexOf('@')<0)throw 'Please enter your registered Email ID';
+  return Promise.resolve(id.toLowerCase())
     .then(function(e){if(!e)throw 'CNIC or Email not found';return auth.sendPasswordResetEmail(e).then(function(){msg('fgMsg','A password reset link has been sent to your email',true)})});
 }
 $('fgEmailBtn').onclick=function(){fgEmail().catch(function(e){msg('fgMsg',typeof e==='string'?e:'Could not send the link',false)})};
 var phoneConf=null,recap=null;
-$('fgSmsBtn').onclick=function(){
-  var id=$('fgId').value.trim();if(!id){msg('fgMsg','Enter CNIC or Email',false);return}
-  hashText(cleanCnic(id)).then(function(h){
-    var q=id.indexOf('@')>=0?db.collection(CAND).where('email','==',id.toLowerCase()).limit(1).get():db.collection(LOOK).doc('cnic_'+h).get().then(function(s){return {empty:!s.exists,docs:s.exists?[{data:function(){return s.data()}}]:[]}});
-    return q.then(function(r){if(r.empty)throw 'Account not found';var m=r.docs[0].data().mobile;
-      if(!recap)recap=new firebase.auth.RecaptchaVerifier('recaptcha',{size:'invisible'});
-      return auth.signInWithPhoneNumber('+92'+m.replace(/^0/,''),recap).then(function(c){phoneConf=c;$('forgotModal').classList.remove('on');$('smsModal').classList.add('on');msg('smsMsg','A 6-digit code has been sent to '+m+' (valid for 10 minutes)',true)});
-    });
-  }).catch(function(e){msg('fgMsg',typeof e==='string'?e:'Could not send SMS code — Phone Auth must be enabled',false)});
-};
+$('fgSmsBtn').onclick=function(){msg('fgMsg','SMS code requires Phone Auth / backend verification. Please use the Email reset link option.',false)}
 $('smsClose').onclick=function(){$('smsModal').classList.remove('on')};
 $('smsVerifyBtn').onclick=function(){
   var code=$('smsCode').value.trim(),np=$('smsNewPass').value;

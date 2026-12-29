@@ -242,10 +242,21 @@ DOCS.forEach(function(d){var row=document.createElement('div');row.className='do
 $('photoPreview').onclick=function(){$('file_photo').click()};
 function showDoc(k){var o=docData[k],p=$('prev_'+k);if(!o){p.innerHTML='';return}p.innerHTML=(o.type==='application/pdf'?'<span class="pdf-ic">📄</span>':'<img src="'+o.data+'" alt="">')+'<span>'+esc(o.name)+'</span> <button class="btn btn-del" type="button">Delete</button>';p.querySelector('button').onclick=function(){delete docData[k];if(k==='photo'){$('photoPreview').innerHTML='Click to Upload<br>Passport Photo'}showDoc(k)};if(k==='photo'&&o.type!=='application/pdf')$('photoPreview').innerHTML='<img src="'+o.data+'" alt="Passport Photo">'}
 
-function nextMrNo(){var y=new Date().getFullYear();return fdb.runTransaction(function(tx){
-  var ref=fdb.collection('appCounters').doc(String(y));
-  return tx.get(ref).then(function(s){var n=(s.data()&&s.data().seq||0)+1;tx.set(ref,{seq:n});return 'BUQ-JOB-'+y+'-'+String(n).padStart(3,'0')});
-})}
+function submitNewApplication(a,hc,hp,uid){var y=new Date().getFullYear(),key='app_'+uid+'_'+hp;
+  return fdb.runTransaction(function(tx){
+    return tx.get(fdb.collection('uniqueKeys').doc(key)).then(function(k){
+      if(k.exists)throw 'DUP:'+(k.data().mrNo||'');
+      return tx.get(fdb.collection('appCounters').doc(String(y))).then(function(c){
+        var seq=(c.data()&&c.data().seq||0)+1,mr='BUQ-JOB-'+y+'-'+String(seq).padStart(3,'0');
+        a.mrNo=mr;a.status='Pending';
+        tx.set(myApps().doc(mr),a);
+        tx.set(fdb.collection('uniqueKeys').doc(key),{uid:uid,mrNo:mr,post:a.post});
+        tx.set(fdb.collection('appCounters').doc(String(y)),{seq:seq,uid:uid,mrNo:mr});
+        return mr;
+      });
+    });
+  });
+}
 function editOpen(post){return fdb.collection('announcedJobs').doc(post).get().then(function(s){if(!s.exists||!s.data().lastDate)return true;return Date.now()<=s.data().lastDate.toMillis()+86399000})}
 function collect(){var trs=function(id){return [].slice.call($(id).querySelectorAll('tbody tr')).map(function(tr){return [].slice.call(tr.querySelectorAll('input')).map(function(i){return i.value.trim()})}).filter(function(a){return a.some(Boolean)})};
   return {post:$('fPost').value,dept:$('fDept').value.trim(),source:$('fSource').value,name:$('fName').value.trim(),father:$('fFather').value.trim(),cnic:cleanCnic($('fCnic').value),dob:$('fDob').value,age:$('fAge').value,gender:$('fGender').value,marital:$('fMarital').value,religion:$('fReligion').value.trim(),district:$('fDistrict').value,blood:$('fBlood').value,mobile:$('fMobile').value.trim(),mobile2:$('fMobile2').value.trim(),email:$('fEmail').value.trim(),perm:$('fPerm').value.trim(),curr:$('fCurr').value.trim(),education:trs('eduTable'),experience:trs('expTable'),totalExp:$('fFresher').checked?'Fresher':calcExp()+' years',fresher:$('fFresher').checked,docs:docData,declaration:$('fDecl').checked,ts:Date.now(),date:new Date().toLocaleDateString('en-GB')}}
@@ -273,12 +284,10 @@ $('submitBtn').onclick=function(){
           if(can)$('dupEdit').onclick=function(){editMr=pm;fillForm(old);setMsg('formMsg','Edit mode: same Mr. No '+pm+' will be kept',true);$('formSheet').scrollIntoView({behavior:'smooth'})};
           throw 'DUP';});
       }
-      return nextMrNo().then(function(mr){a.mrNo=mr;a.status='Pending';var b=fdb.batch();
-        b.set(myApps().doc(mr),a);b.set(fdb.collection('uniqueKeys').doc(key),{uid:a.uid,mrNo:mr,post:a.post});
-        return b.commit().then(function(){return mr});});
+      return submitNewApplication(a,hs[0],hs[1],a.uid).catch(function(e){if(String(e).indexOf('DUP:')===0)throw String(e).slice(4);throw e});
     });
   }).then(function(mr){editMr=null;$('dupNotice').classList.add('hide');setMsg('formMsg','Your form has been submitted. Your Mr. No is '+mr+'. Please remember this number.',true);$('mrNoBox').textContent=mr;loadMyApps();loadAdmin();})
-    .catch(function(e){if(e!=='DUP')setMsg('formMsg',typeof e==='string'?e:(e&&e.message)||'Upload failed, please try again',false)});
+    .catch(function(e){var s=String(e||'');if(s.indexOf('DUP:')===0){setMsg('formMsg','You have already applied for this post. Your Mr. No is '+s.slice(4),false);return}if(s!=='DUP')setMsg('formMsg',s||(e&&e.message)||'Upload failed, please try again',false)});
 };
 $('printBtn').onclick=function(){var sh=$('formSheet');sh.style.zoom='1';var scale=Math.min(1,1070/Math.max(sh.scrollHeight,1));sh.style.zoom=String(scale);setTimeout(function(){window.print();setTimeout(function(){sh.style.zoom=''},800)},80)};
 function fillForm(a){

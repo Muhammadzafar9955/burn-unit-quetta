@@ -23,21 +23,37 @@ service cloud.firestore {
       allow create: if isOwner(uid)
         && request.resource.data.uid == uid
         && request.resource.data.disabled == false;
+      // Candidate may edit name/address etc. but NEVER CNIC, Email or Mobile
       allow update: if isSuperAdmin()
-        || (isOwner(uid) && request.resource.data.uid == uid && resource.data.disabled == false);
+        || (isOwner(uid)
+            && request.resource.data.uid == uid
+            && resource.data.disabled == false
+            && request.resource.data.cnic == resource.data.cnic
+            && request.resource.data.email == resource.data.email
+            && request.resource.data.mobile == resource.data.mobile
+            && request.resource.data.cnicHash == resource.data.cnicHash);
       allow delete: if isSuperAdmin() || isOwner(uid);
 
-      // Candidate's own forms (private to that uid; admin reads all via collectionGroup)
+      // Candidate's own forms; admin reads all via collectionGroup
       match /applications/{mrNo} {
         allow read: if isOwner(uid) || isSuperAdmin();
+        // One form per post enforced in Rules via uniqueKeys
         allow create: if isOwner(uid)
           && request.resource.data.uid == uid
           && request.resource.data.status == 'Pending'
+          && request.resource.data.mrNo == mrNo
+          && request.resource.data.postHash is string
           && !exists(/databases/$(database)/documents/uniqueKeys/app_$(uid)_$(request.resource.data.postHash));
+        // Candidate may edit before lastDate but NEVER status, post, mrNo or uid
         allow update: if isSuperAdmin()
           || (isOwner(uid)
               && request.resource.data.uid == uid
-              && editOpen(request.resource.data.post));
+              && request.resource.data.uid == resource.data.uid
+              && request.resource.data.mrNo == mrNo
+              && request.resource.data.mrNo == resource.data.mrNo
+              && request.resource.data.post == resource.data.post
+              && request.resource.data.status == resource.data.status
+              && editOpen(resource.data.post));
         allow delete: if isSuperAdmin();
       }
     }
@@ -48,7 +64,7 @@ service cloud.firestore {
     }
 
     // Uniqueness registry: SHA-256 hashes of CNIC, Email, Mobile and (uid + post)
-    // Created together with the profile / form in one batch; never duplicated
+    // One CNIC / one Email / one Mobile / one form per post — enforced here in Rules
     match /uniqueKeys/{key} {
       allow get: if isSuperAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow list: if isSuperAdmin();
@@ -59,9 +75,9 @@ service cloud.firestore {
       allow update: if false;
     }
 
-    // Hash -> email lookup for CNIC Sign In (no raw CNIC / mobile / forms)
+    // Hash -> email mapping is NOT publicly readable; only owner or Super Admin
     match /cnicLookup/{hash} {
-      allow get: if true;
+      allow get: if isSuperAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow list: if isSuperAdmin();
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
@@ -76,11 +92,18 @@ service cloud.firestore {
       allow write: if isSuperAdmin();
     }
 
-    // Atomic Mr. No counter (BUQ-JOB-YYYY-001, never reused)
+    // Mr. No counter can advance ONLY inside the same transaction that
+    // actually creates the candidate's application and its uniqueKey
     match /appCounters/{year} {
       allow read: if true;
-      allow create: if signedIn() && request.resource.data.seq == 1;
-      allow update: if signedIn() && request.resource.data.seq == resource.data.seq + 1;
+      allow create: if isSuperAdmin();
+      allow update: if signedIn()
+        && request.resource.data.seq == resource.data.seq + 1
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.mrNo is string
+        && existsAfter(/databases/$(database)/documents/candidateAccounts/$(request.auth.uid)/applications/$(request.resource.data.mrNo))
+        && getAfter(/databases/$(database)/documents/candidateAccounts/$(request.auth.uid)/applications/$(request.resource.data.mrNo)).data.uid == request.auth.uid
+        && existsAfter(/databases/$(database)/documents/uniqueKeys/app_$(request.auth.uid)_$(getAfter(/databases/$(database)/documents/candidateAccounts/$(request.auth.uid)/applications/$(request.resource.data.mrNo)).data.postHash));
       allow delete: if isSuperAdmin();
     }
   }
