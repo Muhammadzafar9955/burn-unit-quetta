@@ -169,20 +169,22 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
 
 <footer>Hand-coded with HTML5 &bull; CSS3 &bull; JavaScript</footer>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-default-rtdb.firebaseio.com',apiKey:'AIzaSyBnpYWLXrLdKNYd_ol88P-JA3zh-X1Zqdc',authDomain:'burn-unit-quetta.firebaseapp.com',storageBucket:'burn-unit-quetta.firebasestorage.app',messagingSenderId:'87647625049',appId:'1:87647625049:web:3c6669b540bf4c5b1f3648',measurementId:'G-3T130EYH7M'};
-var ADMIN_USER='burn.unit.admin', ADMIN_PASS='Za@12345far*';
-var JOB_PATH='burn_unit_records/jobs';
+var ADMIN_USER='burn.unit.admin', ADMIN_PASS='Za@12345far*',ADMIN_UID='5zEssyg5CAU7XDYhtdmbJAZtjQP2',ADMIN_EMAIL='burn.unit.admin@burnunitquetta.com';
+firebase.initializeApp(FBCFG);
+var fauth=firebase.auth(),fdb=firebase.firestore();
 var user='', isAdmin=false, selectedJob='', jobsData=[];
 
 function byId(id){ return document.getElementById(id); }
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
 function endpoint(){ return FBCFG.databaseURL+'/'+JOB_PATH+'.json'; }
 
-function loadJobs(){
-  fetch(endpoint(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){
-    jobsData=Array.isArray(v)?v:[];renderJobs();
-  }).catch(function(){});
+function loadJobs(){fdb.collection('announcedJobs').get().then(function(s){
+    jobsData=s.docs.map(function(d){return Object.assign({_id:d.id},d.data())});renderJobs();
+  }).catch(function(){renderJobs()});
 }
 function saveJobs(a){
   jobsData=a;
@@ -218,8 +220,8 @@ function renderJobs(){
     var btn=document.createElement('button');btn.className='btn-orange';btn.textContent='Apply Now';
     btn.addEventListener('click',function(){
       selectedJob=job.title;
-      byId('applyFor').textContent='Applying for: '+selectedJob;
-      byId('uploadBox').scrollIntoView({behavior:'smooth'});
+      var u=fauth.currentUser;
+      window.location.href=(u&&u.emailVerified)?'job-application-form.html':'job-portal.html';
     });
     row.appendChild(name);row.appendChild(btn);list.appendChild(row);
   });
@@ -235,21 +237,12 @@ byId('tabSignUp').addEventListener('click',function(){
 });
 byId('loginBtn').addEventListener('click',function(){
   var u=byId('loginUser').value.trim(),p=byId('loginPass').value.trim();
-  if(!u||!p){byId('loginMsg').textContent='Enter username and password';return}
-  if(u.toLowerCase()==='admin'){byId('loginMsg').textContent='Invalid credentials';return}
-  if(u===ADMIN_USER){
-    if(p!==ADMIN_PASS){byId('loginMsg').textContent='Invalid credentials';return}
-    isAdmin=true;
-  }else{
-    isAdmin=false;
-  }
-  user=u;
-  byId('loginView').style.display='none';
-  byId('jobView').style.display='block';
-  byId('adminBox').style.display=isAdmin?'block':'none';
-  byId('signedIn').textContent='Signed in as '+user;
-  byId('loginMsg').textContent='';
-  loadJobs();if(isAdmin)renderAdminApps();
+  if(u!==ADMIN_USER||p!==ADMIN_PASS){byId('loginMsg').textContent='Invalid credentials';return}
+  fauth.signInWithEmailAndPassword(ADMIN_EMAIL,p).then(function(r){
+    if(r.user.uid!==ADMIN_UID)throw 0;
+    isAdmin=true;user=ADMIN_USER;byId('loginView').style.display='none';byId('jobView').style.display='block';byId('adminBox').style.display='block';byId('signedIn').textContent='Signed in as '+user;
+    loadJobs();renderAdminApps();
+  }).catch(function(){byId('loginMsg').textContent='Invalid credentials'});
 });
 byId('forgotLink').addEventListener('click',function(){byId('forgotBox').style.display='block'});
 byId('resetBtn').addEventListener('click',function(){
@@ -264,49 +257,16 @@ byId('signOutBtn').addEventListener('click',function(){
 });
 
 byId('addJobBtn').addEventListener('click',function(){
-  var title=byId('newJob').value.trim();
+  var title=byId('newJob').value.trim(),ld=byId('newJobLastDate')?byId('newJobLastDate').value:'';
   if(!title){byId('adminMsg').textContent='Enter post name';return}
-  byId('adminMsg').textContent='Saving...';
-  var all=jobs().slice();if(all.some(function(j){return (j.title||'').toLowerCase()===title.toLowerCase()})){byId('adminMsg').textContent='This post has already been announced';return}var ld=byId("newJobLastDate")?byId("newJobLastDate").value:"";all.push({title:title,lastDate:ld});
-  saveJobs(all).then(function(){loadJobs();byId('newJob').value='';byId('adminMsg').textContent='Job announced successfully';renderJobs()}).catch(function(){byId('adminMsg').textContent='Save failed, please try again'});
+  if(!isAdmin){byId('adminMsg').textContent='Super Admin sign-in required';return}
+  var docId=title;
+  var obj={title:title,lastDate:ld?new Date(ld+'T23:59:59'):null,createdAt:Date.now()};
+  fdb.collection('announcedJobs').doc(docId).set(obj).then(function(){byId('newJob').value='';if(byId('newJobLastDate'))byId('newJobLastDate').value='';byId('adminMsg').textContent='Job announced successfully';loadJobs()})
+    .catch(function(e){byId('adminMsg').textContent='Save failed — '+(e&&e.message||'please retry')});
 });
-
-var drop=byId('dropZone');
-function listFiles(files){
-  var out=[];for(var i=0;i<files.length;i++)out.push(files[i].name);
-  byId('fileList').textContent=out.length?out.join(', '):'';
-}
-byId('fileInput').addEventListener('change',function(e){listFiles(e.target.files)});
-['dragenter','dragover'].forEach(function(ev){
-  drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over')});
-});
-['dragleave','drop'].forEach(function(ev){
-  drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('over')});
-});
-drop.addEventListener('drop',function(e){listFiles(e.dataTransfer.files)});
-drop.addEventListener('click',function(){byId('fileInput').click()});
-
-byId('submitAppBtn').addEventListener('click',function(){
-  var name=byId('appName').value.trim(),email=byId('appEmail').value.trim(),fl=[].slice.call(byId('fileInput').files||[]);
-  var msg=function(t,ok){byId('appMsg').textContent=t;byId('appMsg').style.color=ok?'#16a34a':'#dc2626'};
-  if(!name||!email){msg('Enter name and email',false);return}
-  if(!jobsData.length){msg('No job has been announced yet — Admin can add a job',false);return}
-  if(!selectedJob){msg('Please click Apply Now on an announced job first',false);return}
-  if(!fl.length){msg('Please upload documents (CV / CNIC / Certificates)',false);return}
-  msg('Uploading...',true);
-  Promise.all(fl.slice(0,6).map(fileToData)).then(function(files){
-    var app={job:selectedJob,name:name,email:email,user:user||'',ts:Date.now(),files:files};
-    return fetch(FBCFG.databaseURL+'/'+APP_PATH+'.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(app)}).then(function(r){if(!r.ok)throw 0;return r});
-  }).then(function(){
-    msg('Application submitted successfully',true);byId('appName').value='';byId('appEmail').value='';byId('fileInput').value='';byId('fileList').textContent='';
-    renderAdminApps();
-  }).catch(function(){msg('Upload failed, please try again',false)});
-});
-document.addEventListener('click',function(e){var d=e.target.closest&&e.target.closest('[data-del]');if(!d||!isAdmin)return;if(!confirm('Delete this application?'))return;fetch(FBCFG.databaseURL+'/'+APP_PATH+'/'+d.dataset.del+'.json',{method:'DELETE'}).then(renderAdminApps)});
-setInterval(function(){if(isAdmin)renderAdminApps()},10000);
-
-loadJobs();setInterval(loadJobs,10000);
-(function(){if(localStorage.getItem('bu_super')==='1'||document.body.classList.contains('super-on')){isAdmin=true;user=ADMIN_USER;byId('loginView').style.display='none';byId('jobView').style.display='block';byId('adminBox').style.display='block';byId('signedIn').textContent='Signed in as '+user;renderAdminApps()}})();
+byId('loginView').style.display='none';byId('jobView').style.display='block';loadJobs();setInterval(loadJobs,10000);
+fauth.onAuthStateChanged(function(u){if(u&&u.uid===ADMIN_UID){isAdmin=true;user=ADMIN_USER;byId('adminBox').style.display='block';byId('signedIn').textContent='Signed in as '+user;renderAdminApps()}else{isAdmin=false;byId('adminBox').style.display='none'}});
 </script>
 <style id="readable-cards">
 :is(#doctors,#administration,#it-section) .grid > div{

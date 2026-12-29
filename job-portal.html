@@ -25,7 +25,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#EEF8F0;color:#0
 .field{display:flex;flex-direction:column;gap:4px;margin-bottom:11px}
 .field label{font-size:11px;font-weight:bold;color:#0d2b45}
 .inp{position:relative}
-.inp input{width:100%;padding:10px 36px 10px 11px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-family:inherit;outline:none}
+.inp input{width:100%;padding:10px 36px 10px 11px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-family:inherit;outline:none;background:#fff}
 .inp input:focus{border-color:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.12)}
 .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;font-size:15px;color:#5f7a90}
 .strength{font-size:10px;font-weight:bold;min-height:13px}
@@ -49,6 +49,7 @@ th,td{border:1px solid #d9e2ee;padding:8px;text-align:left}
 th{background:#0E4D6E;color:#fff;font-size:11px}
 .mini{border:0;border-radius:6px;padding:5px 8px;font-size:10px;font-weight:bold;color:#fff;cursor:pointer}
 .del{background:#dc2626}.warn{background:#f59e0b}.ok{background:#16a34a}
+.admin-foot{position:fixed;right:8px;bottom:4px;font-size:9px;color:#5a6e82;text-decoration:none;opacity:.35;z-index:50}
 @media(max-width:760px){body{padding:10px;align-items:flex-start}.wrap{flex-direction:column;align-items:center}.card{padding:18px}.note{width:100%;min-width:0}.brand img{width:54px;height:54px}.brand h1{font-size:18px}}
 </style>
 </head>
@@ -86,6 +87,14 @@ th{background:#0E4D6E;color:#fff;font-size:11px}
       <button class="btn" id="upBtn" type="submit">Sign Up</button>
       <div class="foot">Already have account? <a id="goSignIn">Sign In</a></div>
     </form>
+
+    <form id="adminSignInForm" class="hide">
+      <h3 style="margin:0 0 10px;color:#063D2A">Super Admin Sign In</h3>
+      <div class="field"><label>Username</label><input id="adUser" type="text" placeholder="Username"></div>
+      <div class="field"><label>Password</label><div class="inp"><input id="adPass" type="password"><button class="eye" type="button" data-eye="adPass">👁</button></div></div>
+      <div class="msg" id="adMsg"></div>
+      <button class="btn" type="submit" style="background:linear-gradient(135deg,#7c3aed,#6d28d9)">Sign In</button>
+    </form>
   </div>
   <div class="note">
     <b>Please Note</b>
@@ -118,30 +127,32 @@ th{background:#0E4D6E;color:#fff;font-size:11px}
   <button type="button" id="smsClose" style="background:#64748b">Close</button>
 </div></div>
 
+<a class="admin-foot" href="#admin">Admin</a>
+
 <script>
 var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-default-rtdb.firebaseio.com',apiKey:'AIzaSyBnpYWLXrLdKNYd_ol88P-JA3zh-X1Zqdc',authDomain:'burn-unit-quetta.firebaseapp.com',storageBucket:'burn-unit-quetta.firebasestorage.app',messagingSenderId:'87647625049',appId:'1:87647625049:web:3c6669b540bf4c5b1f3648',measurementId:'G-3T130EYH7M'};
+var ADMIN_UID='5zEssyg5CAU7XDYhtdmbJAZtjQP2',ADMIN_EMAIL='burn.unit.admin@burnunitquetta.com';
 firebase.initializeApp(FBCFG);
 var auth=firebase.auth(),db=firebase.firestore();
-var COLL='candidateAccounts',LOCKS='loginLocks',APPS='burn_unit_records/jobApplications';
+var CAND='candidateAccounts',KEYS='uniqueKeys',LOOK='cnicLookup';
 function $(id){return document.getElementById(id)}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;',">":'&gt;','"':'&quot;'}[c]})}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function cleanCnic(v){return String(v||'').replace(/\D/g,'').slice(0,13)}
 function fmtCnic(v){var d=cleanCnic(v),o='';for(var i=0;i<d.length;i++){if(i===5||i===12)o+='-';o+=d[i]}return o}
 function hashText(v){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(v||''))).then(function(b){return [].slice.call(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('')})}
 function msg(id,t,ok){var e=$(id);e.textContent=t;e.style.color=ok===false?'#dc2626':'#16a34a';setTimeout(function(){if(e.textContent===t)e.textContent=''},8000)}
-function isSuper(){return document.body.classList.contains('super-on')||localStorage.getItem('bu_super')==='1'}
-function setTab(which){$('tabSignIn').classList.toggle('active',which==='in');$('tabSignUp').classList.toggle('active',which==='up');$('signInForm').classList.toggle('hide',which!=='in');$('signUpForm').classList.toggle('hide',which!=='up')}
+function isSuper(){return auth.currentUser&&auth.currentUser.uid===ADMIN_UID}
+function setTab(which){$('tabSignIn').classList.toggle('active',which==='in');$('tabSignUp').classList.toggle('active',which==='up');$('adminSignInForm').classList.toggle('hide',which!=='ad');$('signInForm').classList.toggle('hide',which!=='in');$('signUpForm').classList.toggle('hide',which!=='up')}
 $('tabSignIn').onclick=function(){setTab('in')};$('tabSignUp').onclick=function(){setTab('up')};
 $('goSignUp').onclick=function(){setTab('up')};$('goSignIn').onclick=function(){setTab('in')};
 document.querySelectorAll('[data-eye]').forEach(function(b){b.onclick=function(){var i=$(b.dataset.eye);i.type=i.type==='password'?'text':'password'}});
 $('upCnic').oninput=function(){this.value=fmtCnic(this.value)};
 $('upPass').oninput=function(){var v=this.value,strong=v.length>=8&&/[A-Z]/.test(v)&&/[0-9]/.test(v);$('pwStrength').textContent=!v?'':(strong?'Strong password':'Weak password — at least 8 chars, 1 uppercase letter and 1 number');$('pwStrength').style.color=strong?'#16a34a':'#dc2626'};
 
-// SIGN UP
+// SIGN UP — Atomic batch: profile + uniqueKeys + cnicLookup
 $('signUpForm').onsubmit=function(e){
   e.preventDefault();
   var name=$('upName').value.trim(),cnic=cleanCnic($('upCnic').value),mobile=$('upMobile').value.trim(),email=$('upEmail').value.trim().toLowerCase(),p=$('upPass').value,p2=$('upPass2').value;
-  var ok=true;
   if(!name){msg('upMsg','Enter Full Name',false);return}
   if(cnic.length!==13){msg('upMsg','CNIC must be 13 digits',false);return}
   if(!/^03\d{9}$/.test(mobile)){msg('upMsg','Enter mobile number in 03XXXXXXXXX format',false);return}
@@ -149,84 +160,98 @@ $('signUpForm').onsubmit=function(e){
   if(!(p.length>=8&&/[A-Z]/.test(p)&&/[0-9]/.test(p))){msg('upMsg','Weak password — at least 8 characters, 1 uppercase letter and 1 number required',false);return}
   if(p!==p2){msg('upMsg','Passwords do not match',false);return}
   msg('upMsg','Creating account...',true);
-  hashText(cnic).then(function(ch){
-    return Promise.all([
-      db.collection(COLL).where('cnicHash','==',ch).get(),
-      db.collection(COLL).where('email','==',email).get(),
-      db.collection(COLL).where('mobile','==',mobile).get()
-    ]).then(function(rs){
-      if(!rs[0].empty)throw 'An account already exists with this CNIC. Please Sign In';
-      if(!rs[1].empty)throw 'An account already exists with this Email';
-      if(!rs[2].empty)throw 'An account already exists with this Mobile Number';
-      return auth.createUserWithEmailAndPassword(email,p).then(function(res){
-        var u=res.user;
-        return u.sendEmailVerification().then(function(){
-          return db.collection(COLL).doc(u.uid).set({uid:u.uid,name:name,cnic:cnic,cnicHash:ch,mobile:mobile,email:email,createdAt:Date.now(),verified:false,disabled:false});
-        }).then(function(){return u});
+  Promise.all([hashText(cnic),hashText(email),hashText(mobile)]).then(function(hs){
+    var ch=hs[0],eh=hs[1],mh=hs[2];
+    return Promise.all([db.collection(KEYS).doc('cnic_'+ch).get(),db.collection(KEYS).doc('email_'+eh).get(),db.collection(KEYS).doc('mobile_'+mh).get()])
+      .then(function(rs){
+        if(rs[0].exists)throw 'An account already exists with this CNIC. Please Sign In';
+        if(rs[1].exists)throw 'An account already exists with this Email';
+        if(rs[2].exists)throw 'An account already exists with this Mobile Number';
+        return auth.createUserWithEmailAndPassword(email,p).then(function(res){
+          var u=res.user,b=db.batch();
+          b.set(db.collection(CAND).doc(u.uid),{uid:u.uid,name:name,cnic:cnic,cnicHash:ch,mobile:mobile,email:email,createdAt:Date.now(),disabled:false});
+          b.set(db.collection(KEYS).doc('cnic_'+ch),{uid:u.uid,type:'cnic'});
+          b.set(db.collection(KEYS).doc('email_'+eh),{uid:u.uid,type:'email'});
+          b.set(db.collection(KEYS).doc('mobile_'+mh),{uid:u.uid,type:'mobile'});
+          b.set(db.collection(LOOK).doc('cnic_'+ch),{uid:u.uid,email:email});
+          return b.commit().then(function(){return u.sendEmailVerification().then(function(){return u})});
+        });
       });
-    });
   }).then(function(u){
     var check=setInterval(function(){u.reload().then(function(){if(u.emailVerified){clearInterval(check);msg('upMsg','Email verified! Signing in...',true);$('inId').value=$('upEmail').value;$('inPass').value=$('upPass').value;setTab('in');$('signInForm').requestSubmit()}})},2000);
     setTimeout(function(){clearInterval(check)},300000);
     msg('upMsg','Account created. A verification link has been sent to your email — click it to Sign In.',true);
-  }).catch(function(e){var code=e&&e.code||'';var t=typeof e==='string'?e:(code==='auth/configuration-not-found'||code==='auth/operation-not-allowed'?'Firebase Auth (Email/Password) is not enabled yet. Enable it in Firebase Console, then try again.':(e&&e.message)||'Could not create account, please try again');msg('upMsg',t,false)});
+  }).catch(function(e){var code=e&&e.code||'';var t=typeof e==='string'?e:(code.indexOf('email-already')>=0?'An account already exists with this Email':(e&&e.message)||'Could not create account, please try again');msg('upMsg',t,false)});
 };
 
-// SIGN IN (5 fails -> 10 min lock)
+// 5 failed attempts -> 10 min lock (local cache only, never stores passwords)
+function lockKey(v){return hashText(v.toLowerCase())}
+function getLock(k){try{return JSON.parse(localStorage.getItem('bu_job_lock_'+k)||'{}')}catch(e){return {}}}
+function setLock(k,d){try{localStorage.setItem('bu_job_lock_'+k,JSON.stringify(d))}catch(e){}}
+
 $('signInForm').onsubmit=function(e){
   e.preventDefault();
   var id=$('inId').value.trim(),pass=$('inPass').value;
   if(!id||!pass){msg('inMsg','Enter CNIC / Email and Password',false);return}
   msg('inMsg','Signing in...',true);
-  hashText(id.toLowerCase()).then(function(key){
-    return db.collection(LOCKS).doc(key).get().then(function(s){
-      var d=s.data()||{},until=d.until||0;
-      if(until>Date.now()){throw 'Login is locked for 10 minutes after 5 failed attempts';}
-      var email=id.indexOf('@')>=0?id.toLowerCase():null;
-      var p=email?Promise.resolve(null):db.collection(COLL).where('cnic','==',cleanCnic(id)).limit(1).get().then(function(q){return q.empty?null:q.docs[0].data().email});
-      return p.then(function(e){if(!e)throw 'bad';
-        return auth.setPersistence($('inRemember').checked?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION)
-          .then(function(){return auth.signInWithEmailAndPassword(e,pass)})
-          .then(function(res){return db.collection(LOCKS).doc(key).delete().then(function(){return res.user})})
-          .then(function(u){return u.reload().then(function(){
-            if(!u.emailVerified)throw 'Please click the verification link sent to your email, then Sign In';
-            return db.collection(COLL).doc(u.uid).get().then(function(pr){
-              var prof=pr.data();if(!prof||prof.disabled)throw 'Your account has been disabled';
-              window.location.href='jobs.html';return u;
-            });
-          })});
-      }).catch(function(err){
-        var m=String(err&&err.message||err);
-        if(m.indexOf('verification')>=0||m.indexOf('band kar diya')>=0||m.indexOf('10 minute')>=0)throw m;
-        return db.collection(LOCKS).doc(key).set({fails:(d.fails||0)+1,until:(d.fails||0)+1>=5?Date.now()+600000:0},{merge:true}).then(function(){
-          throw ((d.fails||0)+1>=5)?'Login is locked for 10 minutes after 5 failed attempts':'CNIC / Email or Password is incorrect';
+  lockKey(id).then(function(k){
+    var d=getLock(k);
+    if((d.until||0)>Date.now())throw 'Login is locked for 10 minutes after 5 failed attempts';
+    var email=id.indexOf('@')>=0?id.toLowerCase():null;
+    var p=email?Promise.resolve(email):hashText(cleanCnic(id)).then(function(h){return db.collection(LOOK).doc('cnic_'+h).get().then(function(s){return s.exists?s.data().email:null})});
+    return p.then(function(e){if(!e)throw 'bad';
+      return auth.setPersistence($('inRemember').checked?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION)
+        .then(function(){return auth.signInWithEmailAndPassword(e,pass)})
+        .then(function(res){setLock(k,{fails:0,until:0});return res.user.reload().then(function(){return res.user})})
+        .then(function(u){if(!u.emailVerified)throw 'Please click the verification link sent to your email, then Sign In';
+          return db.collection(CAND).doc(u.uid).get().then(function(pr){var prof=pr.data();if(!prof||prof.disabled)throw 'Your account has been disabled';window.location.href='jobs.html';return u});
         });
-      });
+    }).catch(function(err){
+      var m=String(err&&err.message||err);
+      if(m.indexOf('verification')>=0||m.indexOf('disabled')>=0||m.indexOf('10 minutes')>=0)throw m;
+      var f=(d.fails||0)+1;setLock(k,{fails:f,until:f>=5?Date.now()+600000:0});
+      throw f>=5?'Login is locked for 10 minutes after 5 failed attempts':'CNIC / Email or Password is incorrect';
     });
   }).catch(function(e){msg('inMsg',typeof e==='string'?e:'CNIC / Email or Password is incorrect',false)});
 };
 
 auth.onAuthStateChanged(function(u){
-  if(u&&u.emailVerified){$('signedBar').classList.add('show');$('signedName').textContent='Candidate: '+u.email;if(isSuper())loadAdmin()}else{$('signedBar').classList.remove('show')}
+  if(!u){$('signedBar').classList.remove('show');$('adminWrap').classList.add('hide');return}
+  if(u.uid===ADMIN_UID){$('signedBar').classList.add('show');$('signedName').textContent='Super Admin';loadAdmin();return}
+  db.collection(CAND).doc(u.uid).get().then(function(s){
+    var a=s.data();if(a&&!a.disabled){$('signedBar').classList.add('show');$('signedName').textContent='Candidate: '+a.name}else{auth.signOut()}
+  });
 });
-$('logoutBtn').onclick=function(){auth.signOut().then(function(){window.location.reload()})};
+$('logoutBtn').onclick=function(){auth.signOut().then(function(){window.location.href='job-portal.html'})};
+
+// Hidden Super Admin login (only reachable via #admin / tiny footer Admin)
+function showAdminLogin(){setTab('ad')}
+if(location.hash==='#admin')showAdminLogin();
+window.addEventListener('hashchange',function(){if(location.hash==='#admin')showAdminLogin()});
+$('adminSignInForm').onsubmit=function(e){
+  e.preventDefault();var u=$('adUser').value.trim(),p=$('adPass').value;
+  if(u==='burn.unit.admin'&&p==='Za@12345far*')auth.signInWithEmailAndPassword(ADMIN_EMAIL,p).then(function(){window.location.hash='';loadAdmin()}).catch(function(){msg('adMsg','Sign In failed',false)});
+  else msg('adMsg','Invalid credentials',false);
+};
 
 // FORGOT PASSWORD
 $('forgotLink').onclick=function(){$('forgotModal').classList.add('on');$('fgMsg').textContent=''};
 $('fgClose').onclick=function(){$('forgotModal').classList.remove('on')};
-function fgEmail(){var id=$('fgId').value.trim();if(!id){msg('fgMsg','Enter CNIC or Email',false);return Promise.reject()}
-  var email=id.indexOf('@')>=0?id.toLowerCase():null;
-  var p=email?Promise.resolve(email):db.collection(COLL).where('cnic','==',cleanCnic(id)).limit(1).get().then(function(q){return q.empty?null:q.docs[0].data().email});
-  return p.then(function(e){if(!e)throw 'CNIC or Email not found';return auth.sendPasswordResetEmail(e).then(function(){msg('fgMsg','A password reset link has been sent to your email',true)})});
+function fgEmail(){
+  var id=$('fgId').value.trim();if(!id){msg('fgMsg','Enter CNIC or Email',false);return Promise.reject()}
+  return hashText(cleanCnic(id)).then(function(h){return id.indexOf('@')>=0? Promise.resolve(id.toLowerCase()) : db.collection(LOOK).doc('cnic_'+h).get().then(function(s){return s.exists?s.data().email:null})})
+    .then(function(e){if(!e)throw 'CNIC or Email not found';return auth.sendPasswordResetEmail(e).then(function(){msg('fgMsg','A password reset link has been sent to your email',true)})});
 }
 $('fgEmailBtn').onclick=function(){fgEmail().catch(function(e){msg('fgMsg',typeof e==='string'?e:'Could not send the link',false)})};
 var phoneConf=null,recap=null;
 $('fgSmsBtn').onclick=function(){
   var id=$('fgId').value.trim();if(!id){msg('fgMsg','Enter CNIC or Email',false);return}
-  var p=id.indexOf('@')>=0?db.collection(COLL).where('email','==',id.toLowerCase()).limit(1).get():db.collection(COLL).where('cnic','==',cleanCnic(id)).limit(1).get();
-  p.then(function(q){if(q.empty)throw 'Account not found';var m=q.docs[0].data().mobile;
-    if(!recap){recap=new firebase.auth.RecaptchaVerifier('recaptcha',{size:'invisible'})}
-    return auth.signInWithPhoneNumber('+92'+m.replace(/^0/,''),recap).then(function(c){phoneConf=c;$('forgotModal').classList.remove('on');$('smsModal').classList.add('on');msg('smsMsg','A 6-digit code has been sent to '+m+' (valid for 10 minutes)',true)});
+  hashText(cleanCnic(id)).then(function(h){
+    var q=id.indexOf('@')>=0?db.collection(CAND).where('email','==',id.toLowerCase()).limit(1).get():db.collection(LOOK).doc('cnic_'+h).get().then(function(s){return {empty:!s.exists,docs:s.exists?[{data:function(){return s.data()}}]:[]}});
+    return q.then(function(r){if(r.empty)throw 'Account not found';var m=r.docs[0].data().mobile;
+      if(!recap)recap=new firebase.auth.RecaptchaVerifier('recaptcha',{size:'invisible'});
+      return auth.signInWithPhoneNumber('+92'+m.replace(/^0/,''),recap).then(function(c){phoneConf=c;$('forgotModal').classList.remove('on');$('smsModal').classList.add('on');msg('smsMsg','A 6-digit code has been sent to '+m+' (valid for 10 minutes)',true)});
+    });
   }).catch(function(e){msg('fgMsg',typeof e==='string'?e:'Could not send SMS code — Phone Auth must be enabled',false)});
 };
 $('smsClose').onclick=function(){$('smsModal').classList.remove('on')};
@@ -240,21 +265,31 @@ $('smsVerifyBtn').onclick=function(){
 function loadAdmin(){
   if(!isSuper()){$('adminWrap').classList.add('hide');return}
   $('adminWrap').classList.remove('hide');
-  Promise.all([db.collection(COLL).get(),fetch('https://burn-unit-quetta-default-rtdb.firebaseio.com/burn_unit_records/jobApplications.json',{cache:'no-store'}).then(function(r){return r.json()})]).then(function(rs){
-    var accs=rs[0].docs.map(function(d){return Object.assign({_id:d.id},d.data())}),apps=rs[1]||{};
-    var cnt={};Object.keys(apps).forEach(function(k){var a=apps[k];if(a&&a.cnic)cnt[a.cnic]=(cnt[a.cnic]||0)+1});
+  Promise.all([db.collection(CAND).get(),db.collectionGroup('applications').get()]).then(function(rs){
+    var accs=rs[0].docs.map(function(d){return Object.assign({_id:d.id},d.data())}),apps=rs[1].docs.map(function(d){return d.data()});
+    var cnt={};apps.forEach(function(a){cnt[a.uid]=(cnt[a.uid]||0)+1});
     var tb=$('accTable').querySelector('tbody');
-    tb.innerHTML=accs.length?accs.map(function(a){return '<tr><td>'+esc(a.name)+'</td><td>'+esc(fmtCnic(a.cnic))+'</td><td>'+esc(a.mobile)+'</td><td>'+esc(a.email)+'</td><td>'+(cnt[a.cnic]||0)+'</td><td>'+(a.disabled?'Disabled':'Active')+'</td><td><button class="mini warn" data-dis="'+esc(a._id)+'" data-val="'+(a.disabled?'0':'1')+'">'+(a.disabled?'Enable':'Disable')+'</button> <button class="mini del" data-del="'+esc(a._id)+'">Delete</button> <button class="mini ok" data-res="'+esc(a._id)+'">Reset</button></td></tr>'}).join(''):'<tr><td colspan="7">No candidate accounts yet</td></tr>';
-  });
+    tb.innerHTML=accs.length?accs.map(function(a){return '<tr><td>'+esc(a.name)+'</td><td>'+esc(fmtCnic(a.cnic))+'</td><td>'+esc(a.mobile)+'</td><td>'+esc(a.email)+'</td><td>'+(cnt[a.uid]||0)+'</td><td>'+(a.disabled?'Disabled':'Active')+'</td><td><button class="mini warn" data-dis="'+esc(a._id)+'" data-val="'+(a.disabled?'0':'1')+'">'+(a.disabled?'Enable':'Disable')+'</button> <button class="mini del" data-del="'+esc(a._id)+'">Delete</button></td></tr>'}).join(''):'<tr><td colspan="7">No candidate accounts yet</td></tr>';
+  }).catch(function(e){msg('adminMsg','Firestore rules must be updated first ('+(e&&e.code||e.message||e)+')',false)});
 }
 document.addEventListener('click',function(e){
-  var t=e.target,b=t.closest&&t.closest('[data-dis]'),d=t.closest&&t.closest('[data-del]'),r=t.closest&&t.closest('[data-res]');
+  var b=e.target.closest&&e.target.closest('[data-dis]'),d=e.target.closest&&e.target.closest('[data-del]');
   if(!isSuper())return;
-  if(b){db.collection(COLL).doc(b.dataset.dis).update({disabled:b.dataset.val==='1'}).then(loadAdmin);return}
-  if(d){if(!confirm('Are you sure you want to delete this account?'))return;db.collection(COLL).doc(d.dataset.del).delete().then(loadAdmin);return}
-  if(r){if(!confirm('Are you sure you want to delete this account?'))return;db.collection(COLL).doc(r.dataset.res).get().then(function(s){var a=s.data();return auth.deleteUser(a.uid).catch(function(){}).then(function(){return db.collection(COLL).doc(r.dataset.res).delete()})}).then(loadAdmin)}
+  if(b){db.collection(CAND).doc(b.dataset.dis).update({disabled:b.dataset.val==='1'}).then(loadAdmin);return}
+  if(d){
+    if(!confirm('Are you sure you want to delete this account?'))return;
+    var uid=d.dataset.del;
+    db.collection(CAND).doc(uid).get().then(function(s){var a=s.data();if(!a)return;
+      var batch=db.batch();
+      batch.delete(db.collection(CAND).doc(uid));
+      return Promise.all([hashText(a.email),hashText(a.mobile)]).then(function(hs){
+        ['cnic_'+a.cnicHash,'email_'+hs[0],'mobile_'+hs[1]].forEach(function(k){batch.delete(db.collection(KEYS).doc(k))});
+        batch.delete(db.collection(LOOK).doc('cnic_'+a.cnicHash));
+        return batch.commit();
+      });
+    }).then(function(){return db.collectionGroup('applications').where('uid','==',uid).get()}).then(function(q){var b2=db.batch();q.docs.forEach(function(x){b2.delete(x.ref)});return b2.commit()}).then(loadAdmin);
+  }
 });
-loadAdmin();
 </script>
 </body>
 </html>

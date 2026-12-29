@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isSuperAdmin() {
+      return signedIn() && request.auth.uid == '5zEssyg5CAU7XDYhtdmbJAZtjQP2';
+    }
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function editOpen(post) {
+      return !exists(/databases/$(database)/documents/announcedJobs/$(post))
+        || get(/databases/$(database)/documents/announcedJobs/$(post)).data.lastDate == null
+        || request.time <= get(/databases/$(database)/documents/announcedJobs/$(post)).data.lastDate;
+    }
+
+    // Candidate profile: only the candidate himself or Super Admin
+    match /candidateAccounts/{uid} {
+      allow get: if isOwner(uid) || isSuperAdmin();
+      allow list: if isSuperAdmin();
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.disabled == false;
+      allow update: if isSuperAdmin()
+        || (isOwner(uid) && request.resource.data.uid == uid && resource.data.disabled == false);
+      allow delete: if isSuperAdmin() || isOwner(uid);
+
+      // Candidate's own forms (private to that uid; admin reads all via collectionGroup)
+      match /applications/{mrNo} {
+        allow read: if isOwner(uid) || isSuperAdmin();
+        allow create: if isOwner(uid)
+          && request.resource.data.uid == uid
+          && request.resource.data.status == 'Pending'
+          && !exists(/databases/$(database)/documents/uniqueKeys/app_$(uid)_$(request.resource.data.postHash));
+        allow update: if isSuperAdmin()
+          || (isOwner(uid)
+              && request.resource.data.uid == uid
+              && editOpen(request.resource.data.post));
+        allow delete: if isSuperAdmin();
+      }
+    }
+
+    // Super Admin global view of all applications (collectionGroup query)
+    match /{document=**}/applications/{mrNo} {
+      allow read: if isSuperAdmin();
+    }
+
+    // Uniqueness registry: SHA-256 hashes of CNIC, Email, Mobile and (uid + post)
+    // Created together with the profile / form in one batch; never duplicated
+    match /uniqueKeys/{key} {
+      allow get: if isSuperAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow list: if isSuperAdmin();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && !exists(/databases/$(database)/documents/uniqueKeys/$(key));
+      allow delete: if isSuperAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if false;
+    }
+
+    // Jobs announced by Super Admin; visible to everyone
+    match /announcedJobs/{jobId} {
+      allow read: if true;
+      allow write: if isSuperAdmin();
+    }
+
+    // Atomic Mr. No counter (BUQ-JOB-YYYY-001, never reused)
+    match /appCounters/{year} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.seq == 1;
+      allow update: if signedIn() && request.resource.data.seq == resource.data.seq + 1;
+      allow delete: if isSuperAdmin();
+    }
+  }
+}
