@@ -15,6 +15,17 @@ service cloud.firestore {
         || get(/databases/$(database)/documents/announcedJobs/$(post)).data.lastDate == null
         || request.time <= get(/databases/$(database)/documents/announcedJobs/$(post)).data.lastDate;
     }
+    // Counter may advance ONLY if the same transaction also creates the
+    // candidate's application and its uniqueKeys/app_<uid>_<postHash> entry.
+    function counterOk(mrNo) {
+      let appPath = /databases/$(database)/documents/candidateAccounts/$(request.auth.uid)/applications/$(mrNo);
+      let hasApp = existsAfter(appPath);
+      let appData = hasApp ? getAfter(appPath).data : null;
+      let key = hasApp ? ('app_' + request.auth.uid + '_' + appData.postHash) : '';
+      return hasApp
+        && appData.uid == request.auth.uid
+        && existsAfter(/databases/$(database)/documents/uniqueKeys/$(key));
+    }
 
     // Candidate profile: only the candidate himself or Super Admin
     match /candidateAccounts/{uid} {
@@ -23,7 +34,7 @@ service cloud.firestore {
       allow create: if isOwner(uid)
         && request.resource.data.uid == uid
         && request.resource.data.disabled == false;
-      // Candidate may edit name/address etc. but NEVER CNIC, Email or Mobile
+      // Candidate may edit name/address etc. but NEVER CNIC, Email, Mobile or disabled
       allow update: if isSuperAdmin()
         || (isOwner(uid)
             && request.resource.data.uid == uid
@@ -45,7 +56,7 @@ service cloud.firestore {
           && request.resource.data.mrNo == mrNo
           && request.resource.data.postHash is string
           && !exists(/databases/$(database)/documents/uniqueKeys/app_$(uid)_$(request.resource.data.postHash));
-        // Candidate may edit before lastDate but NEVER status, post, mrNo or uid
+        // Candidate may edit before lastDate but NEVER status, post, postHash, mrNo or uid
         allow update: if isSuperAdmin()
           || (isOwner(uid)
               && request.resource.data.uid == uid
@@ -98,22 +109,17 @@ service cloud.firestore {
     // actually creates the candidate's application and its uniqueKey
     match /appCounters/{year} {
       allow read: if true;
-      // First document may be created by a candidate ONLY inside the same
-      // transaction that creates the real application and its uniqueKey (seq == 1)
+      // First document may be created by a candidate ONLY inside that transaction (seq == 1)
       allow create: if signedIn()
         && request.resource.data.seq == 1
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.mrNo is string
-        && existsAfter(/databases/$(database)/documents/candidateAccounts/$(request.auth.uid)/applications/$(request.resource.data.mrNo))
-        && getAfter(/databases/$(database)/documents/candidateAccounts/$(request.auth.uid)/applications/$(request.resource.data.mrNo)).data.uid == request.auth.uid
-        && existsAfter(/databases/$(database)/documents/uniqueKeys/app_$(request.auth.uid)_$(getAfter(/databases/$(database)/documents/candidateAccounts/$(request.auth.uid)/applications/$(request.resource.data.mrNo)).data.postHash));
+        && counterOk(request.resource.data.mrNo);
       allow update: if signedIn()
         && request.resource.data.seq == resource.data.seq + 1
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.mrNo is string
-        && existsAfter(/databases/$(database)/documents/candidateAccounts/$(request.auth.uid)/applications/$(request.resource.data.mrNo))
-        && getAfter(/databases/$(database)/documents/candidateAccounts/$(request.auth.uid)/applications/$(request.resource.data.mrNo)).data.uid == request.auth.uid
-        && existsAfter(/databases/$(database)/documents/uniqueKeys/app_$(request.auth.uid)_$(getAfter(/databases/$(database)/documents/candidateAccounts/$(request.auth.uid)/applications/$(request.resource.data.mrNo)).data.postHash));
+        && counterOk(request.resource.data.mrNo);
       allow delete: if isSuperAdmin();
     }
   }
