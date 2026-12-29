@@ -85,7 +85,7 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
 </head>
 <body>
 <header class="topbar">
-<div class="hdr" style="display:flex;justify-content:flex-end;padding:6px 14px"><a class="jobs-link" href="jobs.html">💼 Jobs</a></div>
+<div class="hdr" style="display:flex;justify-content:flex-end;padding:6px 14px"><a class="jobs-link" href="job-portal.html">Candidate Sign In / Sign Up</a> <a class="jobs-link" href="jobs.html">💼 Jobs</a></div>
   <div class="brand">Burn Unit Quetta Dashboard</div>
   <nav>
     <a href="dashboard.html">Dashboard</a>
@@ -98,6 +98,8 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
 <main class="main">
 
   <section class="box" id="loginView">
+    <div style="background:#f0fdf4;border:2px solid #16a34a;border-radius:10px;padding:16px;margin-bottom:14px;text-align:center"><h3 style="margin:0 0 6px;color:#063D2A">Candidate Sign In / Sign Up</h3><p style="font-size:13px">One CNIC, One Account · One Post, One Form</p><a href="job-portal.html" style="display:inline-block;background:#16a34a;color:#fff;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:8px">Open Candidate Portal →</a></div>
+    <details><summary style="cursor:pointer;font-size:12px;color:#7c3aed;font-weight:bold">Super Admin Sign In</summary>
     <h2>Sign In / Sign Up</h2>
     <p style="font-size:14px;">Login Required</p>
     <div class="auth-tabs">
@@ -117,7 +119,8 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
       <div class="msg" id="resetMsg"></div>
     </div>
     <div class="msg" id="loginMsg"></div>
-  </section>
+  </details>
+    </section>
 
   <section id="jobView">
     <div class="box no-print" style="border:2px solid #16a34a;background:#f0fdf4"><h3>Job Application Form</h3><p style="font-size:14px">Candidate form bharein, documents upload karein aur Mr. No hasil karein.</p><a class="btn-green" style="display:inline-block;padding:9px 16px;border-radius:7px;background:#16a34a;color:#fff;text-decoration:none;font-weight:bold" href="job-application-form.html">Open Job Application Form →</a></div>
@@ -134,6 +137,8 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
       <p style="font-size:14px;">Admin can Add Job - which post is vacant, admin will add himself</p>
       <label>Vacant Post</label>
       <input type="text" id="newJob" placeholder="Post name">
+      <label>Last Date to Apply (optional)</label>
+      <input type="date" id="newJobLastDate">
       <div class="form-row"><button type="button" class="btn-purple" id="addJobBtn">Add Job</button></div>
       <div class="msg" id="adminMsg"></div>
       <h3 style="margin-top:18px">Applications &amp; Documents</h3>
@@ -262,7 +267,7 @@ byId('addJobBtn').addEventListener('click',function(){
   var title=byId('newJob').value.trim();
   if(!title){byId('adminMsg').textContent='Enter post name';return}
   byId('adminMsg').textContent='Saving...';
-  var all=jobs().slice();if(all.some(function(j){return (j.title||'').toLowerCase()===title.toLowerCase()})){byId('adminMsg').textContent='Ye post pehle se announce ho chuki hai';return}all.push({title:title});
+  var all=jobs().slice();if(all.some(function(j){return (j.title||'').toLowerCase()===title.toLowerCase()})){byId('adminMsg').textContent='Ye post pehle se announce ho chuki hai';return}var ld=byId("newJobLastDate")?byId("newJobLastDate").value:"";all.push({title:title,lastDate:ld});
   saveJobs(all).then(function(){loadJobs();byId('newJob').value='';byId('adminMsg').textContent='Job announce ho gayi';renderJobs()}).catch(function(){byId('adminMsg').textContent='Save nahi hua, dobara koshish karo'});
 });
 

@@ -6,6 +6,8 @@
 <title>Job Application Form | Burn Department Quetta</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#0d2b45;background:#EEF8F0;padding:0 0 40px}
@@ -95,7 +97,8 @@ table.list a{color:#075985;text-decoration:none;font-weight:bold}
 </head>
 <body>
 <div class="topbar">
-  <div><a href="jobs.html">← Jobs</a><a href="job-application-form.html">Job Application Form</a></div>
+  <div><a href="jobs.html">← Jobs</a><a href="job-application-form.html">Job Application Form</a><a href="job-portal.html">Candidate Sign In / Sign Up</a></div>
+  <div><span id="candBar" style="display:none;color:#dcfce7;font-weight:bold;margin-right:10px"></span><button id="candLogout" type="button" class="hide" style="border:0;border-radius:999px;background:#dc2626;color:#fff;font-size:10px;font-weight:bold;padding:5px 10px;cursor:pointer">Logout</button></div>
   <div><a class="jobs-link" href="jobs.html">💼 Jobs</a> <span class="admin-badge">Super Admin</span></div>
 </div>
 
@@ -169,6 +172,11 @@ table.list a{color:#075985;text-decoration:none;font-weight:bold}
   </div>
 </div>
 
+<div class="box-card no-print hide" id="myAppsBox">
+  <h2>My Applications</h2>
+  <table class="list" id="myAppsTable"><thead><tr><th>Post</th><th>Mr. No</th><th>Date</th><th>Status</th><th>Action</th></tr></thead><tbody></tbody></table>
+</div>
+<div id="dupNotice" class="box-card no-print hide"></div>
 <div class="box-card no-print" id="lookupBox">
   <h2>View Your Form (Mr. No + CNIC)</h2>
   <div class="grid three">
@@ -181,7 +189,7 @@ table.list a{color:#075985;text-decoration:none;font-weight:bold}
 
 <div class="box-card no-print hide" id="adminBox">
   <h2>Super Admin — Applications</h2>
-  <table class="list" id="appTable"><thead><tr><th>Mr. No</th><th>Name</th><th>CNIC</th><th>Post</th><th>Mobile</th><th>Date</th><th>Action</th></tr></thead><tbody></tbody></table>
+  <table class="list" id="appTable"><thead><tr><th>Mr. No</th><th>Name</th><th>CNIC</th><th>Post</th><th>Mobile</th><th>Date</th><th>Status</th><th>Action</th></tr></thead><tbody></tbody></table>
   <div class="msg" id="adminMsg"></div>
 </div>
 
@@ -192,7 +200,7 @@ var DB=firebase.database();
 var APP='burn_unit_records/jobApplications',IDX='burn_unit_records/jobAppIndex',CNT='burn_unit_records/jobCounter',JOBS='burn_unit_records/jobs';
 var DISTRICTS=["Quetta","Pishin","Killa Abdullah","Chaman","Killa Saifullah","Loralai","Barkhan","Musakhel","Sherani","Ziarat","Sibi","Dera Bugti","Kohlu","Nasirabad","Jaffarabad","Jhal Magsi","Kalat","Mastung","Khuzdar","Awaran","Lasbela","Kech","Gwadar","Panjgur","Washuk","Chagai","Kharan","Nushki"];
 var DOCS=[['photo','Passport Size Photo',false],['cnicFront','CNIC Front',false],['cnicBack','CNIC Back',false],['domicile','Domicile',false],['taleemi','Educational Certificates',true],['tajurba','Experience Certificate',true],['cv','CV',true]];
-var docData={},posts=[];
+var docData={},posts=[],dbgStatus="Pending";
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function cleanCnic(v){return String(v||'').replace(/\D/g,'').slice(0,13)}
@@ -231,7 +239,8 @@ function nextMrNo(){var y=new Date().getFullYear();return DB.ref(CNT+'/'+y).tran
 function collect(){var trs=function(id){return [].slice.call($(id).querySelectorAll('tbody tr')).map(function(tr){return [].slice.call(tr.querySelectorAll('input')).map(function(i){return i.value.trim()})}).filter(function(a){return a.some(Boolean)})};
   return {post:$('fPost').value,dept:$('fDept').value.trim(),source:$('fSource').value,name:$('fName').value.trim(),father:$('fFather').value.trim(),cnic:cleanCnic($('fCnic').value),dob:$('fDob').value,age:$('fAge').value,gender:$('fGender').value,marital:$('fMarital').value,religion:$('fReligion').value.trim(),district:$('fDistrict').value,blood:$('fBlood').value,mobile:$('fMobile').value.trim(),mobile2:$('fMobile2').value.trim(),email:$('fEmail').value.trim(),perm:$('fPerm').value.trim(),curr:$('fCurr').value.trim(),education:trs('eduTable'),experience:trs('expTable'),totalExp:$('fFresher').checked?'Fresher':calcExp()+' years',fresher:$('fFresher').checked,docs:docData,declaration:$('fDecl').checked,ts:Date.now(),date:new Date().toLocaleDateString('en-GB')}}
 $('submitBtn').onclick=function(){
-  clearErrs();var a=collect(),ok=true;
+  clearErrs();if(!candProfile){setMsg('formMsg','Pehle Candidate Portal par Sign In karein',false);return}
+  var a=collect(),ok=true;
   var req=[['fPost','Please select a post'],['fName','Please enter Full Name'],['fFather','Please enter Father / Husband Name'],['fCnic','Please enter 13-digit CNIC'],['fDob','Please select Date of Birth'],['fGender','Please select Gender'],['fMarital','Please select Marital Status'],['fDistrict','Please select Domicile District'],['fMobile','Please enter Mobile Number'],['fPerm','Please enter Permanent Address']];
   req.forEach(function(x){var v=x[0]==='fCnic'?cleanCnic($(x[0]).value):$(x[0]).value.trim();if(!v||(x[0]==='fCnic'&&v.length!==13)){markErr(x[0],x[1]);ok=false}});
   if(!docData.photo||!docData.cnicFront||!docData.cnicBack){setMsg('formMsg','Photo, CNIC Front and CNIC Back are required',false);ok=false}
@@ -239,12 +248,20 @@ $('submitBtn').onclick=function(){
   if(!ok){setMsg('formMsg','Please complete the highlighted (red) fields above',false);return}
   setMsg('formMsg','Uploading...',true);
   hashCnic(a.cnic).then(function(h){
-    return DB.ref(IDX+'/'+h).once('value').then(function(s){var v=s.val();if(v&&v[a.post]){var prev=v[a.post],pm=typeof prev==='object'?prev.mrNo:prev;throw 'An application has already been submitted with this CNIC for this post. Your Mr. No is '+pm;}
-      return nextMrNo().then(function(mr){a.mrNo=mr;a.cnicHash=h;
+    a.cnicHash=h;
+    if(editMr){return canEdit({post:a.post}).then(function(ok){if(!ok)throw 'Last date guzar gayi hai — edit band hai';a.mrNo=editMr;a.status=(dbgStatus||'Pending');return DB.ref(APP+'/'+editMr).set(a).then(function(){return editMr})});}
+    return DB.ref(IDX+'/'+h).once('value').then(function(s){var v=s.val();if(v&&v[a.post]){var prev=v[a.post],pm=typeof prev==='object'?prev.mrNo:prev;return Promise.all([DB.ref(APP+'/'+pm).once('value'),canEdit({post:a.post})]).then(function(r){var old=r[0].val()||{},can=r[1];
+          $('dupNotice').classList.remove('hide');$('dupNotice').innerHTML='<h2>Already Applied</h2><p>You have already applied for <b>'+esc(a.post)+'</b>. Your Mr. No is <b>'+esc(pm)+'</b>.</p>'+(can?'<button class="btn btn-blue" id="dupView">View Form</button> <button class="btn btn-add" id="dupEdit">Edit</button>':'<p>Last date passed — editing is closed. Status: <b>'+esc(old.status||'Pending')+'</b></p>');
+          $('dupView').onclick=function(){fillForm(old);$('formSheet').scrollIntoView({behavior:'smooth'})};
+          if(can)$('dupEdit').onclick=function(){editMr=pm;fillForm(old);setMsg('formMsg','Edit mode: wahi Mr. No '+pm+' rahega',true);$('formSheet').scrollIntoView({behavior:'smooth'})};
+          throw 'DUP';
+        });}
+      return nextMrNo().then(function(mr){a.mrNo=mr;a.status='Pending';
         return DB.ref(APP+'/'+mr).set(a).then(function(){return DB.ref(IDX+'/'+h+'/'+a.post).set(mr).then(function(){return mr})});
       });
     });
-  }).then(function(mr){setMsg('formMsg','Your form has been submitted. Your Mr. No is '+mr+'. Please remember this number.',true);$('mrNoBox').textContent=mr;loadAdmin();})
+  }).then(function(mr){editMr=null;$('dupNotice').classList.add('hide');setMsg('formMsg','Your form has been submitted. Your Mr. No is '+mr+'. Please remember this number.',true);$('mrNoBox').textContent=mr;loadMyApps();loadAdmin();})
+  .catch(function(e){if(e!=='DUP')setMsg('formMsg',typeof e==='string'?e:'Upload failed, please try again',false)})
    .catch(function(e){setMsg('formMsg',typeof e==='string'?e:'Upload failed, please try again',false)});
 };
 $('printBtn').onclick=function(){var sh=$('formSheet');sh.style.zoom='1';var hgt=sh.scrollHeight,avail=1070,scale=Math.min(1,avail/Math.max(hgt,1));sh.style.zoom=String(scale);setTimeout(function(){window.print();setTimeout(function(){sh.style.zoom=''},800)},80)};
@@ -276,16 +293,48 @@ function loadAdmin(){
   $('adminBox').classList.remove('hide');
   DB.ref(APP).once('value').then(function(s){var v=s.val()||{},keys=Object.keys(v).sort(function(a,b){return (v[b].ts||0)-(v[a].ts||0)});
     var tb=$('appTable').querySelector('tbody');
-    if(!keys.length){tb.innerHTML='<tr><td colspan="7">No applications yet</td></tr>';return}
+    if(!keys.length){tb.innerHTML='<tr><td colspan="8">No applications yet</td></tr>';return}
     tb.innerHTML=keys.map(function(k){var a=v[k];return '<tr><td>'+esc(a.mrNo||k)+'</td><td>'+esc(a.name)+'</td><td>'+esc(fmtCnic(a.cnic))+'</td><td>'+esc(a.post)+'</td><td>'+esc(a.mobile)+'</td><td>'+esc(a.date)+'</td><td><button class="btn btn-blue" data-view="'+esc(k)+'">View / Print</button> <button class="btn btn-del" data-adel="'+esc(k)+'">Delete</button></td></tr>'}).join('');
   });
 }
+document.addEventListener('change',function(e){if(!e.target.classList.contains('app-status')||!isSuper())return;DB.ref(APP+'/'+e.target.dataset.mr+'/status').set(e.target.value)});
 document.addEventListener('click',function(e){
   var v=e.target.closest&&e.target.closest('[data-view]');
   if(v&&isSuper()){DB.ref(APP+'/'+v.dataset.view).once('value').then(function(s){if(s.val()){fillForm(s.val());$('formSheet').scrollIntoView({behavior:'smooth'})}});return}
   var d=e.target.closest&&e.target.closest('[data-adel]');
   if(d&&isSuper()){var k=d.dataset.adel;if(!confirm('Delete this application? This Mr. No will not be reused.'))return;
     DB.ref(APP+'/'+k).once('value').then(function(s){var a=s.val();if(a&&a.cnicHash&&a.post)return DB.ref(IDX+'/'+a.cnicHash+'/'+a.post).remove();}).then(function(){return DB.ref(APP+'/'+k).remove()}).then(loadAdmin);}
+});
+var auth=firebase.auth(),fdb=firebase.firestore(),candProfile=null,editMr=null;
+function setLocked(id,val){var e=$(id);e.value=val||'';e.disabled=true;e.style.background='#eef2f6'}
+auth.onAuthStateChanged(function(u){
+  if(u&&u.emailVerified){
+    fdb.collection('candidateAccounts').doc(u.uid).get().then(function(s){
+      var a=s.data();if(!a||a.disabled){auth.signOut();return}
+      candProfile=a;setLocked('fName',a.name);setLocked('fCnic',fmtCnic(a.cnic));setLocked('fMobile',a.mobile);setLocked('fEmail',a.email);
+      $('candBar').style.display='inline';$('candBar').textContent='Candidate: '+a.name;$('candLogout').classList.remove('hide');
+      loadMyApps();
+    });
+  }else{candProfile=null;$('candBar').style.display='none';$('candLogout').classList.add('hide');$('myAppsBox').classList.add('hide')}
+});
+$('candLogout').onclick=function(){auth.signOut().then(function(){window.location.href='job-portal.html'})};
+function canEdit(a){if(!a||!a.post)return false;return DB.ref(JOBS).once('value').then(function(s){var v=s.val(),arr=Array.isArray(v)?v:[];var j=arr.find(function(x){return x&&x.title===a.post});if(!j||!j.lastDate)return true;return new Date().getTime()<=new Date(j.lastDate+'T23:59:59').getTime()})}
+function loadMyApps(){
+  if(!candProfile){$('myAppsBox').classList.add('hide');return}
+  hashCnic(candProfile.cnic).then(function(h){return DB.ref(IDX+'/'+h).once('value')}).then(function(s){
+    var v=s.val()||{},keys=Object.keys(v);$('myAppsBox').classList.remove('hide');
+    var tb=$('myAppsTable').querySelector('tbody');
+    if(!keys.length){tb.innerHTML='<tr><td colspan="5">Abhi koi application nahi</td></tr>';return}
+    return Promise.all(keys.map(function(post){var mr=typeof v[post]==='object'?v[post].mrNo:v[post];return DB.ref(APP+'/'+mr).once('value').then(function(x){return Object.assign({post:post,mrNo:mr},x.val()||{})})})).then(function(list){
+      tb.innerHTML=list.sort(function(a,b){return (b.ts||0)-(a.ts||0)}).map(function(a){
+        return '<tr><td>'+esc(a.post)+'</td><td>'+esc(a.mrNo)+'</td><td>'+esc(a.date||'')+'</td><td><b>'+esc(a.status||'Pending')+'</b></td><td><button class="btn btn-blue" data-myview="'+esc(a.mrNo)+'">View</button> <button class="btn btn-add" data-myedit="'+esc(a.mrNo)+'">Edit</button></td></tr>'}).join('');
+    });
+  });
+}
+document.addEventListener('click',function(e){
+  var v=e.target.closest&&e.target.closest('[data-myview]'),ed=e.target.closest&&e.target.closest('[data-myedit]');
+  if(v){DB.ref(APP+'/'+v.dataset.myview).once('value').then(function(s){if(s.val()){fillForm(s.val());$('formSheet').scrollIntoView({behavior:'smooth'})}});return}
+  if(ed&&candProfile){var mr=ed.dataset.myedit;DB.ref(APP+'/'+mr).once('value').then(function(s){var a=s.val();return canEdit(a).then(function(ok){if(!ok){setMsg('formMsg','Last date guzar gayi hai — ab sirf dekh sakte hain',false);return}editMr=mr;fillForm(a);setMsg('formMsg','Edit mode: wahi Mr. No '+mr+' rahega',true);$('formSheet').scrollIntoView({behavior:'smooth'})})})}
 });
 loadAdmin();
 </script>
