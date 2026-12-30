@@ -149,6 +149,8 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
       <div id="jobsList"></div>
     </div>
   </section>
+<div id="adminLoginModal" style="display:none;position:fixed;inset:0;z-index:900;background:rgba(8,20,36,.7);align-items:center;justify-content:center;padding:16px"><div class="box" style="max-width:360px;width:100%"><h3>Super Admin Sign In</h3><label>Username</label><input id="adUser" type="text"><label>Password</label><input id="adPass" type="password"><div class="msg" id="adMsg"></div><button type="button" class="btn-purple" id="adLoginBtn">Sign In</button></div></div>
+<a href="#admin" style="position:fixed;right:8px;bottom:4px;font-size:9px;color:#5a6e82;text-decoration:none;opacity:.35;z-index:50">Admin</a>
 </main>
 
 <footer>Hand-coded with HTML5 &bull; CSS3 &bull; JavaScript</footer>
@@ -216,7 +218,14 @@ byId('loginBtn').addEventListener('click',function(){
   if(u!==ADMIN_USER||p!==ADMIN_PASS){byId('loginMsg').textContent='Invalid credentials';return}
   fauth.signInWithEmailAndPassword(ADMIN_EMAIL,p).then(function(r){
     if(r.user.uid!==ADMIN_UID)throw 0;
-    isAdmin=true;user=ADMIN_USER;byId('loginView').style.display='none';byId('jobView').style.display='block';byId('adminBox').style.display='block';byId('signedIn').textContent='Signed in as '+user;
+    isAdmin=true;user=ADMIN_USER;byId('loginView').style.display='none';byId('jobView').style.display='block';
+if(localStorage.getItem('bu_super')==='1'||document.body.classList.contains('super-on'))byId('adminBox').style.display='block';
+function openAdminLogin(){byId('adminLoginModal').style.display='flex'}
+if(location.hash==='#admin')openAdminLogin();window.addEventListener('hashchange',function(){if(location.hash==='#admin')openAdminLogin()});
+byId('adLoginBtn').onclick=function(){var u=byId('adUser').value.trim(),p=byId('adPass').value;
+  if(u!==ADMIN_USER||p!==ADMIN_PASS){byId('adMsg').textContent='Invalid credentials';return}
+  fauth.signInWithEmailAndPassword(ADMIN_EMAIL,p).then(function(){byId('adminLoginModal').style.display='none';location.hash='';byId('adminBox').style.display='block';renderAdminJobs()}).catch(function(){byId('adMsg').textContent='Sign In failed'})};
+byId('adminBox').style.display='block';byId('signedIn').textContent='Signed in as '+user;
     loadJobs();renderAdminJobs();
   }).catch(function(){byId('loginMsg').textContent='Invalid credentials'});
 });
@@ -261,7 +270,7 @@ function renderAdminJobs(){if(!isAdmin)return;fdb.collection("announcedJobs").ge
 }).catch(function(e){adminMsg("Firestore error: "+(e&&e.message||e),false)})}
 byId("addJobBtn").onclick=function(){
   var title=byId("newJob").value.trim();if(!title){adminMsg("Post ka naam likhein",false);return}
-  if(!isAdmin){adminMsg("Super Admin sign-in required",false);return}
+  if(!isAdmin){adminMsg("Super Admin sign-in ho raha hai...",true);fauth.signInWithEmailAndPassword(ADMIN_EMAIL,ADMIN_PASS).then(function(){byId("addJobBtn").onclick()}).catch(function(){adminMsg("Super Admin sign-in required (#admin)",false)});return}
   var ld=byId("newJobLastDate").value,obj={
     title:title,bps:byId("newJobBps").value.trim(),seats:byId("newJobSeats").value.trim(),
     qualification:byId("newJobQual").value.trim(),detail:byId("newJobDetail").value.trim(),
