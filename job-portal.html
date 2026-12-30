@@ -69,7 +69,7 @@ th{background:#0E4D6E;color:#fff;font-size:11px}
     </div>
 
     <form id="signInForm">
-      <div class="field"><label>Email ID</label><input id="inId" type="email" autocomplete="username" placeholder="Registered Email ID"></div>
+      <div class="field"><label>CNIC or Email</label><input id="inId" type="text" autocomplete="username" placeholder="13-digit CNIC or Email ID"></div>
       <div class="field"><label>Password</label><div class="inp"><input id="inPass" type="password" autocomplete="current-password" placeholder="Password"><button class="eye" type="button" data-eye="inPass">👁</button></div></div>
       <div class="row"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="inRemember" checked> Remember Me</label><a id="forgotLink">Forgot Password?</a></div>
       <div class="msg" id="inMsg"></div>
@@ -85,7 +85,7 @@ th{background:#0E4D6E;color:#fff;font-size:11px}
       <div class="field"><label>Password</label><div class="inp"><input id="upPass" type="password" placeholder="Min 8 chars, 1 capital, 1 number"><button class="eye" type="button" data-eye="upPass">👁</button></div><div class="strength" id="pwStrength"></div></div>
       <div class="field"><label>Confirm Password</label><div class="inp"><input id="upPass2" type="password" placeholder="Confirm Password"><button class="eye" type="button" data-eye="upPass2">👁</button></div></div>
       <div class="msg" id="upMsg"></div>
-      <div style="font-size:11px;color:#37546e;margin:-4px 0 10px;line-height:1.5">This Email ID will be used for Sign In and password reset — please remember it.</div>
+      <div style="font-size:11px;color:#37546e;margin:-4px 0 10px;line-height:1.5">Sign In with your CNIC and this password. Your Email ID is saved for records.</div>
       <button class="btn" id="upBtn" type="submit">Sign Up</button>
       <div class="foot">Already have account? <a id="goSignIn">Sign In</a></div>
     </form>
@@ -168,21 +168,19 @@ $('signUpForm').onsubmit=function(e){
         if(rs[0].exists)throw 'An account already exists with this CNIC. Please Sign In';
         if(rs[1].exists)throw 'An account already exists with this Email';
         if(rs[2].exists)throw 'An account already exists with this Mobile Number';
-        return auth.createUserWithEmailAndPassword(email,p).then(function(res){
+        var authEmail=cnic+'@candidates.burnunitquetta.com';
+        return auth.createUserWithEmailAndPassword(authEmail,p).then(function(res){
           var u=res.user,b=db.batch();
           b.set(db.collection(CAND).doc(u.uid),{uid:u.uid,name:name,cnic:cnic,cnicHash:ch,mobile:mobile,email:email,createdAt:Date.now(),disabled:false});
           b.set(db.collection(KEYS).doc('cnic_'+ch),{uid:u.uid,type:'cnic'});
           b.set(db.collection(KEYS).doc('email_'+eh),{uid:u.uid,type:'email'});
           b.set(db.collection(KEYS).doc('mobile_'+mh),{uid:u.uid,type:'mobile'});
           b.set(db.collection(LOOK).doc('cnic_'+ch),{uid:u.uid,email:email});
-          return b.commit().then(function(){u.sendEmailVerification().catch(function(e){console.warn("[JobPortal] verification email failed",e)});return u});
+          return b.commit().then(function(){return u});
         });
       });
-  }).then(function(u){
-    var check=setInterval(function(){u.reload().then(function(){if(u.emailVerified){clearInterval(check);msg('upMsg','Email verified! Signing in...',true);$('inId').value=$('upEmail').value;$('inPass').value=$('upPass').value;setTab('in');$('signInForm').requestSubmit()}})},2000);
-    setTimeout(function(){clearInterval(check)},300000);
-    msg('upMsg','Account created. A verification link has been sent to your email — click it to Sign In.',true);
-  }).catch(function(e){var code=e&&e.code||'';var t=typeof e==='string'?e:(code.indexOf('email-already')>=0?'An account already exists with this Email':(e&&e.message)||'Could not create account, please try again');msg('upMsg',t,false)});
+  }).then(function(){window.location.replace('job-application-form.html')})
+    .catch(function(e){var code=e&&e.code||'';var t=typeof e==='string'?e:(code.indexOf('email-already')>=0?'An account already exists with this Email':(e&&e.message)||'Could not create account, please try again');msg('upMsg',t,false)});
 };
 
 // 5 failed attempts -> 10 min lock (local cache only, never stores passwords)
@@ -193,25 +191,24 @@ function setLock(k,d){try{localStorage.setItem('bu_job_lock_'+k,JSON.stringify(d
 $('signInForm').onsubmit=function(e){
   e.preventDefault();
   var id=$('inId').value.trim(),pass=$('inPass').value;
-  if(!id||!pass){msg('inMsg','Enter Email ID and Password',false);return}
+  if(!id||!pass){msg('inMsg','Enter CNIC or Email and Password',false);return}
   msg('inMsg','Signing in...',true);
   lockKey(id).then(function(k){
     var d=getLock(k);
     if((d.until||0)>Date.now())throw 'Login is locked for 10 minutes after 5 failed attempts';
-    var email=id.toLowerCase();
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw 'Please enter your registered Email ID';
+    var email=cleanCnic(id).length===13?(cleanCnic(id)+'@candidates.burnunitquetta.com'):id.toLowerCase();
+    if(!email)throw 'Enter CNIC or Email';
     return Promise.resolve(email).then(function(e){
       return auth.setPersistence($('inRemember').checked?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION)
         .then(function(){return auth.signInWithEmailAndPassword(e,pass)})
         .then(function(res){setLock(k,{fails:0,until:0});return res.user.reload().then(function(){return res.user})})
-        .then(function(u){if(!u.emailVerified){showVerifyNeeded(u);throw 'VERIFY';}
-          return ensureProfile(u).then(function(prof){if(prof.disabled)throw 'Your account has been disabled';window.location.href='job-application-form.html';return u});
+        .then(function(u){return ensureProfile(u).then(function(prof){if(prof.disabled)throw 'Your account has been disabled';window.location.replace('job-application-form.html');return u});
         });
     }).catch(function(err){
       var m=String(err&&err.message||err);
       if(m==='VERIFY'||m.indexOf('verification')>=0||m.indexOf('disabled')>=0||m.indexOf('10 minutes')>=0)throw m;
       var f=(d.fails||0)+1;setLock(k,{fails:f,until:f>=5?Date.now()+600000:0});
-      throw f>=5?'Login is locked for 10 minutes after 5 failed attempts':'Email ID or Password is incorrect';
+      throw f>=5?'Login is locked for 10 minutes after 5 failed attempts':'CNIC / Email or Password is incorrect';
     });
   }).catch(function(e){if(e!=='VERIFY')msg('inMsg',typeof e==='string'?e:'Email ID or Password is incorrect',false)});
 };
@@ -220,7 +217,7 @@ function ensureProfile(u){
   return db.collection(CAND).doc(u.uid).get().then(function(s){
     if(s.exists)return s.data();
     console.warn('[JobPortal] candidateAccounts document missing for '+u.uid+', recreating from Firebase Auth');
-    var prof={uid:u.uid,name:u.displayName||(u.email||'').split('@')[0],cnic:'',cnicHash:'',mobile:'',email:u.email||'',createdAt:Date.now(),disabled:false,emailVerified:true};
+    var prof={uid:u.uid,name:u.displayName||(u.email||'').split('@')[0],cnic:'',cnicHash:'',mobile:'',email:u.email||'',createdAt:Date.now(),disabled:false};
     return db.collection(CAND).doc(u.uid).set(prof).then(function(){return prof});
   });
 }
@@ -233,7 +230,6 @@ auth.onAuthStateChanged(function(u){
   if(!u){$('signedBar').classList.remove('show');$('adminWrap').classList.add('hide');$('portalWrap').classList.remove('hide');$('verifyBox').classList.add('hide');return}
   if(u.uid===ADMIN_UID){$('signedBar').classList.add('show');$('signedName').textContent='Super Admin';$('portalWrap').classList.add('hide');$('verifyBox').classList.add('hide');loadAdmin();return}
   u.reload().then(function(){
-    if(!u.emailVerified){console.warn('[JobPortal] email not verified for '+u.uid);showVerifyNeeded(u);return}
     return ensureProfile(u).then(function(prof){
       if(prof.disabled){console.warn('[JobPortal] account disabled for '+u.uid);$('portalWrap').classList.add('hide');$('verifyBox').classList.remove('hide');$('verifyEmail').textContent='Your account has been disabled. Contact Super Admin.';return}
       $('signedBar').classList.add('show');$('signedName').textContent='Candidate: '+prof.name;
@@ -257,9 +253,9 @@ $('adminSignInForm').onsubmit=function(e){
 $('forgotLink').onclick=function(){$('forgotModal').classList.add('on');$('fgMsg').textContent=''};
 $('fgClose').onclick=function(){$('forgotModal').classList.remove('on')};
 function fgEmail(){
-  var id=$('fgId').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(id)){msg('fgMsg','Enter your registered Email ID',false);return Promise.reject()}
-  return Promise.resolve(id.toLowerCase())
-    .then(function(e){if(!e)throw 'Email ID not found';return auth.sendPasswordResetEmail(e).then(function(){msg('fgMsg','A password reset link has been sent to your email',true)})});
+  var id=$('fgId').value.trim().toLowerCase();if(!id){msg('fgMsg','Enter your registered Email ID',false);return Promise.reject()}
+  if(cleanCnic(id).length===13)throw 'CNIC accounts: please contact Super Admin to reset your password';
+  return auth.sendPasswordResetEmail(id).then(function(){msg('fgMsg','A password reset link has been sent to your email',true)});
 }
 $('fgEmailBtn').onclick=function(){fgEmail().catch(function(e){msg('fgMsg',typeof e==='string'?e:'Could not send the link',false)})};
 var phoneConf=null,recap=null;

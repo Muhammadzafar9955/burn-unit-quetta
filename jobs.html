@@ -130,37 +130,21 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
       <button type="button" class="btn-purple" id="signOutBtn">Sign Out</button>
     </div>
 
-    <div class="box" id="adminBox" style="display:none;">
-      <h3>Admin Only</h3>
-      <p style="font-size:14px;">Access ONLY for Admin</p>
-      <p style="font-size:14px;">Admin will access and upgrade whole site from here</p>
-      <p style="font-size:14px;">Admin can Add Job - which post is vacant, admin will add himself</p>
-      <label>Vacant Post</label>
-      <input type="text" id="newJob" placeholder="Post name">
-      <label>Last Date to Apply (optional)</label>
-      <input type="date" id="newJobLastDate">
-      <div class="form-row"><button type="button" class="btn-purple" id="addJobBtn">Add Job</button></div>
+    <div class="box" id="adminBox" style="display:none;border:2px solid #7c3aed;background:#f5f3ff">
+      <h3 style="color:#5b21b6;margin:0 0 6px">Super Admin — Add / Manage Jobs</h3>
+      <div class="form-row"><label>Post ka naam *</label><input type="text" id="newJob" placeholder="Post name"></div>
+      <div class="form-row"><label>BPS / Grade</label><input type="text" id="newJobBps" placeholder="BPS / Grade"></div>
+      <div class="form-row"><label>Seats ki tadaad</label><input type="number" min="0" id="newJobSeats" placeholder="Number of seats"></div>
+      <div class="form-row"><label>Qualification</label><input type="text" id="newJobQual" placeholder="Required qualification"></div>
+      <div class="form-row"><label>Last Date to Apply</label><input type="date" id="newJobLastDate"></div>
+      <div class="form-row"><label>Detail</label><textarea id="newJobDetail" rows="3" placeholder="Job detail"></textarea></div>
+      <div class="form-row"><button type="button" class="btn-purple" id="addJobBtn">Add Job</button> <button type="button" id="cancelEditJob" class="btn-orange hide">Cancel Edit</button></div>
       <div class="msg" id="adminMsg"></div>
-      <h3 style="margin-top:18px">Applications &amp; Documents</h3>
-      <div id="adminApps"></div>
+      <h4 style="margin:14px 0 4px;color:#5b21b6">Announced Jobs (Edit / Delete)</h4>
+      <div id="adminJobsList"></div>
     </div>
 
-    <div class="box" id="uploadBox">
-      <h3>Document Upload</h3>
-      <p style="font-size:14px;">For CV, CNIC, Certificates</p>
-      <div class="drop" id="dropZone">Drag &amp; Drop files here<br>or</div>
-      <div class="form-row"><input type="file" id="fileInput" multiple></div>
-      <div id="fileList"></div>
-      <div id="applyFor"></div>
-      <label>Name</label>
-      <input type="text" id="appName" placeholder="Name">
-      <label>Email</label>
-      <input type="email" id="appEmail" placeholder="Email">
-      <div class="form-row"><button type="button" class="btn-green" id="submitAppBtn">Submit Application</button></div>
-      <div class="msg" id="appMsg"></div>
-    </div>
-
-    <div class="box" id="jobsBox">
+<div class="box" id="jobsBox">
       <h3>Available Jobs</h3>
       <div id="jobsList"></div>
     </div>
@@ -169,6 +153,7 @@ nav a:last-child{border-radius:0 8px 8px 0!important}
 
 <footer>Hand-coded with HTML5 &bull; CSS3 &bull; JavaScript</footer>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
@@ -212,8 +197,7 @@ function renderJobs(){
     var btn=document.createElement('button');btn.className='btn-orange';btn.textContent='Apply Now';
     btn.addEventListener('click',function(){
       selectedJob=job.title;
-      var u=fauth.currentUser;
-      window.location.href=(u&&u.emailVerified)?'job-application-form.html':'job-portal.html';
+      window.location.href=fauth.currentUser?'job-application-form.html':'job-portal.html';
     });
     row.appendChild(name);row.appendChild(btn);list.appendChild(row);
   });
@@ -233,7 +217,7 @@ byId('loginBtn').addEventListener('click',function(){
   fauth.signInWithEmailAndPassword(ADMIN_EMAIL,p).then(function(r){
     if(r.user.uid!==ADMIN_UID)throw 0;
     isAdmin=true;user=ADMIN_USER;byId('loginView').style.display='none';byId('jobView').style.display='block';byId('adminBox').style.display='block';byId('signedIn').textContent='Signed in as '+user;
-    loadJobs();
+    loadJobs();renderAdminJobs();
   }).catch(function(){byId('loginMsg').textContent='Invalid credentials'});
 });
 byId('forgotLink').addEventListener('click',function(){byId('forgotBox').style.display='block'});
@@ -259,14 +243,51 @@ byId('addJobBtn').addEventListener('click',function(){
 });
 byId('loginView').style.display='none';byId('jobView').style.display='block';loadJobs();setInterval(loadJobs,10000);
 fauth.onAuthStateChanged(function(u){
-  if(u&&u.uid===ADMIN_UID){isAdmin=true;user=ADMIN_USER;byId('adminBox').style.display='block';byId('signedIn').textContent='Signed in as '+user;loadJobs();return}
+  if(u&&u.uid===ADMIN_UID){isAdmin=true;user=ADMIN_USER;byId('adminBox').style.display='block';byId('signedIn').textContent='Signed in as '+user;loadJobs();renderAdminJobs();return}
   if(u){u.reload().then(function(){
-    if(!u.emailVerified){byId('loginMsg').textContent='Please verify your email first, then Sign In at the Candidate Portal';return}
     window.location.replace('job-application-form.html');
   });return}
   isAdmin=false;byId('adminBox').style.display='none';
 });
 document.addEventListener('click',function(e){
   var l=e.target.closest&&e.target.closest('#candPortalLink,#openCandPortal');if(!l)return;
-  var u=fauth.currentUser;if(u&&u.emailVerified){e.preventDefault();window.location.href='job-application-form.html'}
+  var u=fauth.currentUser;if(u){e.preventDefault();window.location.href='job-application-form.html'}
 });
+var editingJobId=null;
+function adminMsg(t,ok){var m=byId("adminMsg");m.textContent=t;m.style.color=ok===false?"#dc2626":"#16a34a";setTimeout(function(){if(m.textContent===t)m.textContent=""},4000)}
+function renderAdminJobs(){if(!isAdmin)return;fdb.collection("announcedJobs").get().then(function(s){
+  var box=byId("adminJobsList");
+  box.innerHTML=s.empty?"<p style=\"font-size:12px\">Abhi koi job announce nahi hai</p>":s.docs.map(function(d){var j=d.data();return "<div class=\"job-item\"><span><b>"+esc(j.title)+"</b>"+(j.bps?" | "+esc(j.bps):"")+(j.seats?" | Seats: "+esc(j.seats):"")+(j.lastDate?" | Last Date: "+j.lastDate.toDate().toLocaleDateString():"")+"</span><span><button class=\"btn-purple\" data-editjob=\""+esc(d.id)+"\">Edit</button> <button class=\"btn-orange\" data-deljob=\""+esc(d.id)+"\">Delete</button></span></div>"}).join("");
+}).catch(function(e){adminMsg("Firestore error: "+(e&&e.message||e),false)})}
+byId("addJobBtn").onclick=function(){
+  var title=byId("newJob").value.trim();if(!title){adminMsg("Post ka naam likhein",false);return}
+  if(!isAdmin){adminMsg("Super Admin sign-in required",false);return}
+  var ld=byId("newJobLastDate").value,obj={
+    title:title,bps:byId("newJobBps").value.trim(),seats:byId("newJobSeats").value.trim(),
+    qualification:byId("newJobQual").value.trim(),detail:byId("newJobDetail").value.trim(),
+    lastDate:ld?new Date(ld+"T23:59:59"):null,updatedAt:Date.now()
+  };
+  var docId=editingJobId||title,ref=fdb.collection("announcedJobs").doc(docId);
+  (editingJobId?ref.update(obj):ref.set(Object.assign({createdAt:Date.now()},obj))).then(function(){
+    ["newJob","newJobBps","newJobSeats","newJobQual","newJobLastDate","newJobDetail"].forEach(function(i){byId(i).value=""});
+    editingJobId=null;byId("cancelEditJob").classList.add("hide");byId("addJobBtn").textContent="Add Job";
+    adminMsg("Job save ho gayi",true);loadJobs();renderAdminJobs();
+  }).catch(function(e){adminMsg("Save failed — "+(e&&e.message||"retry"),false)});
+};
+byId("cancelEditJob").onclick=function(){editingJobId=null;["newJob","newJobBps","newJobSeats","newJobQual","newJobLastDate","newJobDetail"].forEach(function(i){byId(i).value=""});byId("cancelEditJob").classList.add("hide");byId("addJobBtn").textContent="Add Job"};
+document.addEventListener("click",function(e){
+  if(!isAdmin)return;
+  var ed=e.target.closest&&e.target.closest("[data-editjob]"),dl=e.target.closest&&e.target.closest("[data-deljob]");
+  if(ed){fdb.collection("announcedJobs").doc(ed.dataset.editjob).get().then(function(s){var j=s.data();if(!j)return;editingJobId=ed.dataset.editjob;
+    byId("newJob").value=j.title||"";byId("newJobBps").value=j.bps||"";byId("newJobSeats").value=j.seats||"";byId("newJobQual").value=j.qualification||"";byId("newJobDetail").value=j.detail||"";
+    byId("newJobLastDate").value=j.lastDate?j.lastDate.toDate().toISOString().slice(0,10):"";
+    byId("addJobBtn").textContent="Save Changes";byId("cancelEditJob").classList.remove("hide");byId("adminMsg").textContent="Editing: "+j.title});return}
+  if(dl){if(!confirm("Delete this job? Candidate post list se hat jayegi (purane forms nahi mitenge)."))return;
+    fdb.collection("announcedJobs").doc(dl.dataset.deljob).delete().then(function(){if(editingJobId===dl.dataset.deljob)byId("cancelEditJob").click();adminMsg("Job delete ho gayi",true);loadJobs();renderAdminJobs()})}
+});
+// Auto sign-in Super Admin for jobs management when site Super Admin session is active
+if((localStorage.getItem("bu_super")==="1"||document.body.classList.contains("super-on"))&&!(fauth.currentUser&&fauth.currentUser.uid===ADMIN_UID)){
+  fauth.signInWithEmailAndPassword(ADMIN_EMAIL,ADMIN_PASS).catch(function(){});
+}
+
+</script>

@@ -218,7 +218,7 @@ $('dateBox').textContent=new Date().toLocaleDateString('en-GB');
 $('fDistrict').innerHTML='<option value="">Select District</option>'+DISTRICTS.map(function(d){return '<option>'+d+'</option>'}).join('');
 function loadPosts(){fdb.collection('announcedJobs').get().then(function(s){
   posts=s.docs.map(function(d){return Object.assign({_id:d.id},d.data())});
-  $('fPost').innerHTML='<option value="">Select Post</option>'+posts.map(function(p){return '<option>'+esc(p.title)+'</option>'}).join('');
+  $('fPost').innerHTML='<option value="">Select Post</option>'+posts.map(function(p){var closed=p.lastDate&&Date.now()>p.lastDate.toMillis()+86399000;return '<option value="'+esc(p.title)+'"'+(closed?' disabled':'')+'>'+esc(p.title)+(closed?' (Last Date passed)':(p.lastDate?' (Last Date: '+p.lastDate.toDate().toLocaleDateString()+')':''))+'</option>'}).join('');
   if(!posts.length)$('fPost').innerHTML='<option value="">No post announced yet — Admin can add a job on the Jobs page</option>';
 })}
 loadPosts();
@@ -270,6 +270,7 @@ $('submitBtn').onclick=function(){
   if(!docData.photo||!docData.cnicFront||!docData.cnicBack){setMsg('formMsg','Photo, CNIC Front and CNIC Back are required',false);ok=false}
   if(!$('fDecl').checked){$('eDecl').textContent='Please tick the declaration';ok=false}
   if(!ok){setMsg('formMsg','Please complete the highlighted (red) fields above',false);return}
+  if(!editMr){var pobj=posts.find(function(p){return p.title===a.post});if(pobj&&pobj.lastDate&&Date.now()>pobj.lastDate.toMillis()+86399000){setMsg('formMsg','Last date has passed for this post — new applications are closed',false);return}}
   setMsg('formMsg','Uploading...',true);
   Promise.all([hashText(a.cnic),hashText(a.post)]).then(function(hs){
     a.cnicHash=hs[0];a.postHash=hs[1];a.uid=auth.currentUser.uid;
@@ -323,7 +324,7 @@ function loadMyApps(){
   });
 }
 auth.onAuthStateChanged(function(u){
-  if(u&&u.emailVerified){
+  if(u){
     fdb.collection('candidateAccounts').doc(u.uid).get().then(function(s){
       var a=s.data();if(u.uid===ADMIN_UID){loadAdmin();return}
       if(!a||a.disabled){auth.signOut();return}
