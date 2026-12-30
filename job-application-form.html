@@ -120,7 +120,7 @@ table.list a{color:#075985;text-decoration:none;font-weight:bold}
   <div class="pad">
     <h2 class="sec">A. Post Applied</h2>
     <div class="grid three">
-      <div class="field"><label>Post Applied *</label><select id="fPost"></select><div class="err-msg" id="ePost"></div></div>
+      <div class="field"><label>Post Applied *</label><input id="postSearch" type="text" placeholder="Search post by name..." style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:7px;font-size:12px;margin-bottom:6px"><select id="fPost"></select><div class="err-msg" id="ePost"></div></div>
       <div class="field"><label>Department / Section</label><input id="fDept" type="text"></div>
       <div class="field"><label>How did you hear about us</label><select id="fSource"><option value="">Select</option><option>Newspaper</option><option>Website</option><option>Dost</option><option>Other</option></select></div>
     </div>
@@ -199,6 +199,14 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
 var ADMIN_UID='5zEssyg5CAU7XDYhtdmbJAZtjQP2';
 firebase.initializeApp(FBCFG);
 var auth=firebase.auth(),fdb=firebase.firestore();
+var ALL_POSTS=[
+  "Medical Officer (MO)","Lady Medical Officer (LMO)","MO Anaesthesia","LMO Anaesthesia",
+  "HR & IT Administrator","Staff Nurse","Charge Nurse","Head Nurse","OT Technician",
+  "Anaesthesia Technician","ICU Technician","Dresser","Ward Boy","Aya","Sweeper / Sanitary Worker",
+  "Pharmacist","Dispenser","Laboratory Technician","X-Ray Technician","Physiotherapist",
+  "Store Keeper","Junior Clerk","Senior Clerk","Computer Operator","Data Entry Operator",
+  "Electrician","Plumber","Security Guard","Driver","Peon / Naib Qasid","Cook","Laundry Worker"
+];
 var DISTRICTS=["Quetta","Pishin","Killa Abdullah","Chaman","Killa Saifullah","Loralai","Barkhan","Musakhel","Sherani","Ziarat","Sibi","Dera Bugti","Kohlu","Nasirabad","Jaffarabad","Jhal Magsi","Kalat","Mastung","Khuzdar","Awaran","Lasbela","Kech","Gwadar","Panjgur","Washuk","Chagai","Kharan","Nushki"];
 var DOCS=[['photo','Passport Size Photo',false],['cnicFront','CNIC Front',false],['cnicBack','CNIC Back',false],['domicile','Domicile',false],['taleemi','Educational Certificates',true],['tajurba','Experience Certificate',true],['cv','CV',true]];
 var docData={},posts=[],candProfile=null,editMr=null;
@@ -216,11 +224,31 @@ function setLocked(id,val){var e=$(id);e.value=val||'';e.disabled=true;e.style.b
 
 $('dateBox').textContent=new Date().toLocaleDateString('en-GB');
 $('fDistrict').innerHTML='<option value="">Select District</option>'+DISTRICTS.map(function(d){return '<option>'+d+'</option>'}).join('');
+var announcedMap={},allPostNames=[];
+function renderPostOptions(filter){
+  var q=String(filter||'').toLowerCase().trim(),cur=$('fPost').value;
+  var names=allPostNames.filter(function(n){return !q||n.toLowerCase().indexOf(q)>=0});
+  var html='<option value="">Select Post</option>'+names.map(function(n){
+    var a=announcedMap[n.toLowerCase()],closed=a&&a.lastDate&&Date.now()>a.lastDate.toMillis()+86399000;
+    return '<option value="'+esc(n)+'"'+(closed?' disabled':'')+'>'+esc(n)+(closed?' (Last Date passed)':(a&&a.lastDate?' (Last Date: '+a.lastDate.toDate().toLocaleDateString()+')':''))+'</option>';
+  }).join('');
+  if(!names.length)html='<option value="">No matching post</option>';
+  $('fPost').innerHTML=html;
+  if(cur&&names.indexOf(cur)>=0)$('fPost').value=cur;
+}
 function loadPosts(){fdb.collection('announcedJobs').get().then(function(s){
+  announcedMap={};
+  s.docs.forEach(function(d){var a=d.data();if(a&&a.title)announcedMap[a.title.toLowerCase()]=Object.assign({_id:d.id},a)});
   posts=s.docs.map(function(d){return Object.assign({_id:d.id},d.data())});
-  $('fPost').innerHTML='<option value="">Select Post</option>'+posts.map(function(p){var closed=p.lastDate&&Date.now()>p.lastDate.toMillis()+86399000;return '<option value="'+esc(p.title)+'"'+(closed?' disabled':'')+'>'+esc(p.title)+(closed?' (Last Date passed)':(p.lastDate?' (Last Date: '+p.lastDate.toDate().toLocaleDateString()+')':''))+'</option>'}).join('');
-  if(!posts.length)$('fPost').innerHTML='<option value="">No post announced yet — Admin can add a job on the Jobs page</option>';
-})}
+  var set={};allPostNames=[];
+  ALL_POSTS.concat(posts.map(function(p){return p.title||''})).forEach(function(n){
+    if(!n)return;var k=n.toLowerCase().trim();if(set[k])return;set[k]=true;allPostNames.push(n.trim());
+  });
+  allPostNames.sort(function(a,b){return a.localeCompare(b)});
+  renderPostOptions($('postSearch').value);
+}).catch(function(){announcedMap={};allPostNames=ALL_POSTS.slice().sort(function(a,b){return a.localeCompare(b)});renderPostOptions($('postSearch').value)})}
+$('postSearch').oninput=function(){renderPostOptions(this.value)};
+
 loadPosts();
 function addEdu(){var tr=document.createElement('tr');tr.innerHTML='<td><input placeholder="Degree / Certificate"></td><td><input placeholder="Board / University"></td><td><input placeholder="Year"></td><td><input placeholder="Marks / Grade / %"></td><td class="no-print"><button class="btn btn-del" type="button">×</button></td>';tr.querySelector('button').onclick=function(){tr.remove()};$('eduTable').querySelector('tbody').appendChild(tr)}
 function addExp(){var tr=document.createElement('tr');tr.innerHTML='<td><input placeholder="Hospital / Office"></td><td><input placeholder="Post / Designation"></td><td><input type="date"></td><td><input type="date"></td><td class="no-print"><button class="btn btn-del" type="button">×</button></td>';tr.querySelector('button').onclick=function(){tr.remove();calcExp()};tr.querySelectorAll('input[type=date]').forEach(function(i){i.onchange=calcExp});$('expTable').querySelector('tbody').appendChild(tr)}
@@ -265,6 +293,7 @@ function collect(){var trs=function(id){return [].slice.call($(id).querySelector
 $('submitBtn').onclick=function(){
   clearErrs();if(!candProfile){setMsg('formMsg','Please Sign In on the Candidate Portal first',false);return}
   var a=collect(),ok=true;
+  if(a.post&&allPostNames.indexOf(a.post)<0){setMsg('formMsg','Please select a valid post from the list',false);return}
   var req=[['fPost','Please select a post'],['fName','Please enter Full Name'],['fFather','Please enter Father / Husband Name'],['fCnic','Please enter 13-digit CNIC'],['fDob','Please select Date of Birth'],['fGender','Please select Gender'],['fMarital','Please select Marital Status'],['fDistrict','Please select Domicile District'],['fMobile','Please enter Mobile Number'],['fPerm','Please enter Permanent Address']];
   req.forEach(function(x){var v=x[0]==='fCnic'?cleanCnic($(x[0]).value):$(x[0]).value.trim();if(!v||(x[0]==='fCnic'&&v.length!==13)){markErr(x[0],x[1]);ok=false}});
   if(!docData.photo||!docData.cnicFront||!docData.cnicBack){setMsg('formMsg','Photo, CNIC Front and CNIC Back are required',false);ok=false}
