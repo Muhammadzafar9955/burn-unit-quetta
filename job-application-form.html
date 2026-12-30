@@ -120,7 +120,7 @@ table.list a{color:#075985;text-decoration:none;font-weight:bold}
   <div class="pad">
     <h2 class="sec">A. Post Applied</h2>
     <div class="grid three">
-      <div class="field"><label>Post Applied *</label><input id="postSearch" type="text" placeholder="Search post by name..." style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:7px;font-size:12px;margin-bottom:6px"><select id="fPost"></select><div class="err-msg" id="ePost"></div></div>
+      <div class="field"><label>Post Applied *</label><select id="fPost"></select><div class="err-msg" id="ePost"></div></div>
       <div class="field"><label>Department / Section</label><input id="fDept" type="text"></div>
       <div class="field"><label>How did you hear about us</label><select id="fSource"><option value="">Select</option><option>Newspaper</option><option>Website</option><option>Dost</option><option>Other</option></select></div>
     </div>
@@ -217,15 +217,14 @@ function setLocked(id,val){var e=$(id);e.value=val||'';e.disabled=true;e.style.b
 $('dateBox').textContent=new Date().toLocaleDateString('en-GB');
 $('fDistrict').innerHTML='<option value="">Select District</option>'+DISTRICTS.map(function(d){return '<option>'+d+'</option>'}).join('');
 var announcedMap={},allPostNames=[];
-function renderPostOptions(filter){
-  var q=String(filter||'').toLowerCase().trim(),cur=$('fPost').value;
-  var names=allPostNames.filter(function(n){return !q||n.toLowerCase().indexOf(q)>=0});
+function renderPostOptions(){
+  var cur=$('fPost').value;
+  var names=allPostNames.slice();
   var html='<option value="">Select Post</option>'+names.map(function(n){
     var a=announcedMap[n.toLowerCase()],closed=a&&a.lastDate&&Date.now()>a.lastDate.toMillis()+86399000;
     return '<option value="'+esc(n)+'"'+(closed?' disabled':'')+'>'+esc(n)+(closed?' (Last Date passed)':(a&&a.lastDate?' (Last Date: '+a.lastDate.toDate().toLocaleDateString()+')':''))+'</option>';
   }).join('');
   if(!allPostNames.length)html='<option value="">Abhi koi job announced nahi hai</option>';
-  else if(!names.length)html='<option value="">No matching post</option>';
   $('fPost').innerHTML=html;
   if(cur&&names.indexOf(cur)>=0)$('fPost').value=cur;
 }
@@ -236,9 +235,8 @@ function loadPosts(){fdb.collection('announcedJobs').get().then(function(s){
   });
   posts=s.docs.map(function(d){return Object.assign({_id:d.id},d.data())});
   allPostNames.sort(function(a,b){return a.localeCompare(b)});
-  renderPostOptions($('postSearch').value);
-}).catch(function(){announcedMap={};allPostNames=[];posts=[];renderPostOptions($('postSearch').value)})}
-$('postSearch').oninput=function(){renderPostOptions(this.value)};
+  renderPostOptions();
+}).catch(function(){announcedMap={};allPostNames=[];posts=[];renderPostOptions()})}
 
 loadPosts();setInterval(loadPosts,10000);
 function addEdu(){var tr=document.createElement('tr');tr.innerHTML='<td><input placeholder="Degree / Certificate"></td><td><input placeholder="Board / University"></td><td><input placeholder="Year"></td><td><input placeholder="Marks / Grade / %"></td><td class="no-print"><button class="btn btn-del" type="button">×</button></td>';tr.querySelector('button').onclick=function(){tr.remove()};$('eduTable').querySelector('tbody').appendChild(tr)}
@@ -283,9 +281,10 @@ function collect(){var trs=function(id){return [].slice.call($(id).querySelector
 
 $('submitBtn').onclick=function(){
   clearErrs();if(!candProfile){setMsg('formMsg','Please Sign In on the Candidate Portal first',false);return}
+  if(!$('fPost').value){markErr('fPost','Pehle post select karo');setMsg('formMsg','Pehle post select karo',false);return}
   var a=collect(),ok=true;
   if(a.post&&allPostNames.indexOf(a.post)<0){setMsg('formMsg','Please select a valid post from the list',false);return}
-  var req=[['fPost','Please select a post'],['fName','Please enter Full Name'],['fFather','Please enter Father / Husband Name'],['fCnic','Please enter 13-digit CNIC'],['fDob','Please select Date of Birth'],['fGender','Please select Gender'],['fMarital','Please select Marital Status'],['fDistrict','Please select Domicile District'],['fMobile','Please enter Mobile Number'],['fPerm','Please enter Permanent Address']];
+  var req=[['fPost','Pehle post select karo'],['fName','Please enter Full Name'],['fFather','Please enter Father / Husband Name'],['fCnic','Please enter 13-digit CNIC'],['fDob','Please select Date of Birth'],['fGender','Please select Gender'],['fMarital','Please select Marital Status'],['fDistrict','Please select Domicile District'],['fMobile','Please enter Mobile Number'],['fPerm','Please enter Permanent Address']];
   req.forEach(function(x){var v=x[0]==='fCnic'?cleanCnic($(x[0]).value):$(x[0]).value.trim();if(!v||(x[0]==='fCnic'&&v.length!==13)){markErr(x[0],x[1]);ok=false}});
   if(!docData.photo||!docData.cnicFront||!docData.cnicBack){setMsg('formMsg','Photo, CNIC Front and CNIC Back are required',false);ok=false}
   if(!$('fDecl').checked){$('eDecl').textContent='Please tick the declaration';ok=false}
