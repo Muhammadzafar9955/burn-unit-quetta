@@ -138,7 +138,7 @@ $('signUpForm').onsubmit=function(e){
   if(!/^03\d{9}$/.test(mobile)){msg('upMsg','Enter mobile number in 03XXXXXXXXX format',false);return}
   if(!(p.length>=8&&/[A-Z]/.test(p)&&/[0-9]/.test(p))){msg('upMsg','Weak password — at least 8 characters, 1 uppercase letter and 1 number required',false);return}
   if(p!==p2){msg('upMsg','Passwords do not match',false);return}
-  msg('upMsg','Creating account...',true);
+  signingUp=true;msg('upMsg','Creating account...',true);
   Promise.all([hashText(cnic),hashText(mobile)]).then(function(hs){
     var ch=hs[0],mh=hs[1];
     return Promise.all([db.collection(KEYS).doc('cnic_'+ch).get(),db.collection(KEYS).doc('mobile_'+mh).get()])
@@ -155,8 +155,8 @@ $('signUpForm').onsubmit=function(e){
           return b.commit().then(function(){return u});
         });
       });
-  }).then(function(){window.location.replace('job-application-form.html')})
-    .catch(function(e){var code=e&&e.code||'';var t=typeof e==='string'?e:(code.indexOf('email-already')>=0?'An account already exists with this Email':(e&&e.message)||'Could not create account, please try again');msg('upMsg',t,false)});
+  }).then(function(){signingUp=false;window.location.replace('job-application-form.html')})
+    .catch(function(e){signingUp=false;var code=e&&e.code||'';var t=typeof e==='string'?e:(code.indexOf('email-already')>=0?'An account already exists with this Email':(e&&e.message)||'Could not create account, please try again');msg('upMsg',t,false)});
 };
 
 // 5 failed attempts -> 10 min lock (local cache only, never stores passwords)
@@ -204,7 +204,9 @@ function ensureProfile(u){
     return db.collection(CAND).doc(u.uid).set(prof).then(function(){return prof});
   });
 }
+var signingUp=false;
 auth.onAuthStateChanged(function(u){
+  if(signingUp)return;
   if(!u){$('signedBar').classList.remove('show');$('adminWrap').classList.add('hide');$('portalWrap').classList.remove('hide');return}
   if(u.uid===ADMIN_UID){$('signedBar').classList.add('show');$('signedName').textContent='Super Admin';$('portalWrap').classList.add('hide');loadAdmin();return}
   ensureProfile(u).then(function(prof){

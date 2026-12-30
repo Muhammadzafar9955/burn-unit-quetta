@@ -206,7 +206,7 @@ function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function cleanCnic(v){return String(v||'').replace(/\D/g,'').slice(0,13)}
 function fmtCnic(v){var d=cleanCnic(v),o='';for(var i=0;i<d.length;i++){if(i===5||i===12)o+='-';o+=d[i]}return o}
-function hashText(v){return crypto.subtle.digest('SH×256',new TextEncoder().encode(String(v||''))).then(function(b){return [].slice.call(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('')})}
+function hashText(v){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(v||''))).then(function(b){return [].slice.call(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('')})}
 function isSuper(){return auth.currentUser&&auth.currentUser.uid===ADMIN_UID}
 function myApps(){return fdb.collection('candidateAccounts').doc(auth.currentUser.uid).collection('applications')}
 function setMsg(id,t,ok){var e=$(id);if(!e)return;e.textContent=t;e.style.color=ok===false?'#dc2626':'#16a34a';setTimeout(function(){if(e.textContent===t)e.textContent=''},6000)}
