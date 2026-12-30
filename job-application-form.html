@@ -308,7 +308,7 @@ $('submitBtn').onclick=function(){
       return submitNewApplication(a,hs[0],hs[1],a.uid).catch(function(e){if(String(e).indexOf('DUP:')===0)throw String(e).slice(4);throw e});
     });
   }).then(function(mr){editMr=null;$('dupNotice').classList.add('hide');setMsg('formMsg','Your form has been submitted. Your Mr. No is '+mr+'. Please remember this number.',true);$('mrNoBox').textContent=mr;loadMyApps();loadAdmin();})
-    .catch(function(e){var s=String(e||'');if(s.indexOf('DUP:')===0){setMsg('formMsg','You have already applied for this post. Your Mr. No is '+s.slice(4),false);return}if(s!=='DUP')setMsg('formMsg',s||(e&&e.message)||'Upload failed, please try again',false)});
+    .catch(function(e){var s=String(e||'');if(s.indexOf('DUP:')===0){setMsg('formMsg','Aap is post par pehle form bhar chukay hain. Mr. No: '+s.slice(4),false);return}if(s!=='DUP')setMsg('formMsg',s||(e&&e.message)||'Upload failed, please try again',false)});
 };
 $('printBtn').onclick=function(){var sh=$('formSheet');sh.style.zoom='1';var scale=Math.min(1,1070/Math.max(sh.scrollHeight,1));sh.style.zoom=String(scale);setTimeout(function(){window.print();setTimeout(function(){sh.style.zoom=''},800)},80)};
 function fillForm(a){
@@ -366,17 +366,24 @@ function loadAdmin(){
     var cnt={};rs[1].docs.forEach(function(d){var a=d.data();cnt[a.uid]=(cnt[a.uid]||0)+1});
     var tb=$('appTable').querySelector('tbody');
     var list=rs[1].docs.map(function(d){return Object.assign({_ref:d.ref},d.data())}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
-    tb.innerHTML=list.length?list.map(function(a){return '<tr><td>'+esc(a.mrNo)+'</td><td>'+esc(a.name)+'</td><td>'+esc(fmtCnic(a.cnic))+'</td><td>'+esc(a.post)+'</td><td>'+esc(a.mobile)+'</td><td>'+esc(a.date)+'</td><td><select class="app-status" data-ref="'+esc(a._ref.path)+'">'+['Pending','Shortlisted','Interview','Selected','Rejected'].map(function(s){return '<option'+(s===(a.status||'Pending')?' selected':'')+'>'+s+'</option>'}).join('')+'</select></td><td><button class="btn btn-blue" data-view="'+esc(a.mrNo)+'" data-uid="'+esc(a.uid)+'">View / Print</button> <button class="btn btn-del" data-adel="'+esc(a.mrNo)+'" data-uid="'+esc(a.uid)+'">Delete</button></td></tr>'}).join(''):'<tr><td colspan="8">No applications yet</td></tr>';
+    tb.innerHTML=list.length?list.map(function(a){return '<tr><td>'+esc(a.mrNo)+'</td><td>'+esc(a.name)+'</td><td>'+esc(fmtCnic(a.cnic))+'</td><td>'+esc(a.post)+'</td><td>'+esc(a.mobile)+'</td><td>'+esc(a.date)+'</td><td>'+esc(a.status||'Pending')+'</td><td><button class="btn btn-blue" data-view="'+esc(a.mrNo)+'" data-uid="'+esc(a.uid)+'">Form Dekho</button> <button class="btn btn-add" data-print="'+esc(a.mrNo)+'" data-uid="'+esc(a.uid)+'">Print</button> <button class="btn btn-green" data-status="Approved" data-mr="'+esc(a.mrNo)+'" data-uid="'+esc(a.uid)+'">Approved</button> <button class="btn btn-del" data-status="Rejected" data-mr="'+esc(a.mrNo)+'" data-uid="'+esc(a.uid)+'">Rejected</button> <button class="btn btn-del" data-adel="'+esc(a.mrNo)+'" data-uid="'+esc(a.uid)+'">Delete</button></td></tr>'}).join(''):'<tr><td colspan="8">No applications yet</td></tr>';
   }).catch(function(e){setMsg('adminMsg','Firestore rules must be updated first ('+(e&&e.code||e.message||e)+')',false)});
 }
-document.addEventListener('change',function(e){if(!e.target.classList.contains('app-status')||!isSuper())return;fdb.doc(e.target.dataset.ref).update({status:e.target.value})});
 document.addEventListener('click',function(e){
   if(!isSuper())return;
-  var v=e.target.closest&&e.target.closest('[data-view]'),d=e.target.closest&&e.target.closest('[data-adel]');
-  if(v){fdb.collection('candidateAccounts').doc(v.dataset.uid).collection('applications').doc(v.dataset.view).get().then(function(s){if(s.exists){fillForm(s.data());$('formSheet').scrollIntoView({behavior:'smooth'})}});return}
-  if(d){if(!confirm('Are you sure you want to delete this application?'))return;
-    fdb.collection('candidateAccounts').doc(d.dataset.uid).collection('applications').doc(d.dataset.view?d.dataset.view:d.dataset.adel).get().then(function(s){var a=s.data();var b=fdb.batch();b.delete(s.ref);if(a&&a.postHash)b.delete(fdb.collection('uniqueKeys').doc('app_'+a.uid+'_'+a.postHash));return b.commit()}).then(loadAdmin);}
+  var t=e.target,v=t.closest&&t.closest('[data-view]'),pr=t.closest&&t.closest('[data-print]'),
+      st=t.closest&&t.closest('[data-status]'),d=t.closest&&t.closest('[data-adel]');
+  function getDoc(uid,mr){return fdb.collection('candidateAccounts').doc(uid).collection('applications').doc(mr)}
+  if(v){getDoc(v.dataset.uid,v.dataset.view).get().then(function(s){if(s.exists){fillForm(s.data());$('formSheet').scrollIntoView({behavior:'smooth'})}});return}
+  if(pr){getDoc(pr.dataset.uid,pr.dataset.print).get().then(function(s){if(s.exists){fillForm(s.data());$('printBtn').onclick()}});return}
+  if(st){getDoc(st.dataset.uid,st.dataset.mr).update({status:st.dataset.status}).then(loadAdmin);return}
+  if(d){getDoc(d.dataset.uid,d.dataset.adel).get().then(function(s){
+    var a=s.data()||{};if(!confirm('Kya aap ye form delete karna chahte hain? Candidate: '+(a.name||'')+' | Mr. No: '+d.dataset.adel))return;
+    var b=fdb.batch();b.delete(s.ref);if(a.postHash)b.delete(fdb.collection('uniqueKeys').doc('app_'+a.uid+'_'+a.postHash));
+    return b.commit().then(loadAdmin);
+  });}
 });
+
 loadAdmin();
 
 </script>
