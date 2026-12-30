@@ -10,11 +10,6 @@ service cloud.firestore {
     function isOwner(uid) {
       return signedIn() && request.auth.uid == uid;
     }
-    function editOpen(post) {
-      return !exists(/databases/$(database)/documents/announcedJobs/$(post))
-        || get(/databases/$(database)/documents/announcedJobs/$(post)).data.lastDate == null
-        || request.time <= get(/databases/$(database)/documents/announcedJobs/$(post)).data.lastDate;
-    }
     // Counter may advance ONLY if the same transaction also creates the
     // candidate's application and its uniqueKeys/app_<uid>_<postHash> entry.
     function counterOk(mrNo) {
@@ -55,6 +50,7 @@ service cloud.firestore {
           && request.resource.data.status == 'Pending'
           && request.resource.data.mrNo == mrNo
           && request.resource.data.postHash is string
+          && (request.resource.data.lastDate == null || request.time <= request.resource.data.lastDate)
           && !exists(/databases/$(database)/documents/uniqueKeys/app_$(uid)_$(request.resource.data.postHash));
         // Candidate may edit before lastDate but NEVER status, post, postHash, mrNo or uid
         allow update: if isSuperAdmin()
@@ -66,7 +62,7 @@ service cloud.firestore {
               && request.resource.data.post == resource.data.post
               && request.resource.data.postHash == resource.data.postHash
               && request.resource.data.status == resource.data.status
-              && editOpen(resource.data.post));
+              && (resource.data.lastDate == null || request.time <= resource.data.lastDate));
         allow delete: if isSuperAdmin();
       }
     }

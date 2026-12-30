@@ -276,13 +276,14 @@ byId("addJobBtn").onclick=function(){
     qualification:byId("newJobQual").value.trim(),detail:byId("newJobDetail").value.trim(),
     lastDate:ld?new Date(ld+"T23:59:59"):null,updatedAt:Date.now()
   };
-  var docId=editingJobId||title,ref=fdb.collection("announcedJobs").doc(docId);
-  (editingJobId?ref.update(obj):ref.set(Object.assign({createdAt:Date.now()},obj))).then(function(){
+  var docId=editingJobId||title.replace(/[\/\\#\[\]]/g,"_").trim(),ref=fdb.collection("announcedJobs").doc(docId);
+  (editingJobId?ref.update(obj):ref.set(Object.assign({createdAt:Date.now()},obj))).then(finishJobSave).catch(function(e){adminMsg("Save failed — "+(e&&e.message||"retry"),false)});
+};
+function finishJobSave(){
     ["newJob","newJobBps","newJobSeats","newJobQual","newJobLastDate","newJobDetail"].forEach(function(i){byId(i).value=""});
     editingJobId=null;byId("cancelEditJob").classList.add("hide");byId("addJobBtn").textContent="Add Job";
     adminMsg("Job save ho gayi",true);loadJobs();renderAdminJobs();
-  }).catch(function(e){adminMsg("Save failed — "+(e&&e.message||"retry"),false)});
-};
+  }
 byId("cancelEditJob").onclick=function(){editingJobId=null;["newJob","newJobBps","newJobSeats","newJobQual","newJobLastDate","newJobDetail"].forEach(function(i){byId(i).value=""});byId("cancelEditJob").classList.add("hide");byId("addJobBtn").textContent="Add Job"};
 document.addEventListener("click",function(e){
   if(!isAdmin)return;

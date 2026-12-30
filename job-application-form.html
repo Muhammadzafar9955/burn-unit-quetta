@@ -199,14 +199,6 @@ var FBCFG={projectId:'burn-unit-quetta',databaseURL:'https://burn-unit-quetta-de
 var ADMIN_UID='5zEssyg5CAU7XDYhtdmbJAZtjQP2';
 firebase.initializeApp(FBCFG);
 var auth=firebase.auth(),fdb=firebase.firestore();
-var ALL_POSTS=[
-  "Medical Officer (MO)","Lady Medical Officer (LMO)","MO Anaesthesia","LMO Anaesthesia",
-  "HR & IT Administrator","Staff Nurse","Charge Nurse","Head Nurse","OT Technician",
-  "Anaesthesia Technician","ICU Technician","Dresser","Ward Boy","Aya","Sweeper / Sanitary Worker",
-  "Pharmacist","Dispenser","Laboratory Technician","X-Ray Technician","Physiotherapist",
-  "Store Keeper","Junior Clerk","Senior Clerk","Computer Operator","Data Entry Operator",
-  "Electrician","Plumber","Security Guard","Driver","Peon / Naib Qasid","Cook","Laundry Worker"
-];
 var DISTRICTS=["Quetta","Pishin","Killa Abdullah","Chaman","Killa Saifullah","Loralai","Barkhan","Musakhel","Sherani","Ziarat","Sibi","Dera Bugti","Kohlu","Nasirabad","Jaffarabad","Jhal Magsi","Kalat","Mastung","Khuzdar","Awaran","Lasbela","Kech","Gwadar","Panjgur","Washuk","Chagai","Kharan","Nushki"];
 var DOCS=[['photo','Passport Size Photo',false],['cnicFront','CNIC Front',false],['cnicBack','CNIC Back',false],['domicile','Domicile',false],['taleemi','Educational Certificates',true],['tajurba','Experience Certificate',true],['cv','CV',true]];
 var docData={},posts=[],candProfile=null,editMr=null;
@@ -232,24 +224,23 @@ function renderPostOptions(filter){
     var a=announcedMap[n.toLowerCase()],closed=a&&a.lastDate&&Date.now()>a.lastDate.toMillis()+86399000;
     return '<option value="'+esc(n)+'"'+(closed?' disabled':'')+'>'+esc(n)+(closed?' (Last Date passed)':(a&&a.lastDate?' (Last Date: '+a.lastDate.toDate().toLocaleDateString()+')':''))+'</option>';
   }).join('');
-  if(!names.length)html='<option value="">No matching post</option>';
+  if(!allPostNames.length)html='<option value="">Abhi koi job announced nahi hai</option>';
+  else if(!names.length)html='<option value="">No matching post</option>';
   $('fPost').innerHTML=html;
   if(cur&&names.indexOf(cur)>=0)$('fPost').value=cur;
 }
 function loadPosts(){fdb.collection('announcedJobs').get().then(function(s){
-  announcedMap={};
-  s.docs.forEach(function(d){var a=d.data();if(a&&a.title)announcedMap[a.title.toLowerCase()]=Object.assign({_id:d.id},a)});
-  posts=s.docs.map(function(d){return Object.assign({_id:d.id},d.data())});
-  var set={};allPostNames=[];
-  ALL_POSTS.concat(posts.map(function(p){return p.title||''})).forEach(function(n){
-    if(!n)return;var k=n.toLowerCase().trim();if(set[k])return;set[k]=true;allPostNames.push(n.trim());
+  announcedMap={};var set={};allPostNames=[];
+  s.docs.forEach(function(d){var a=d.data();if(!a||!a.title)return;var t=String(a.title).trim(),k=t.toLowerCase();
+    if(set[k])return;set[k]=true;announcedMap[k]=Object.assign({_id:d.id},a);allPostNames.push(t);
   });
+  posts=s.docs.map(function(d){return Object.assign({_id:d.id},d.data())});
   allPostNames.sort(function(a,b){return a.localeCompare(b)});
   renderPostOptions($('postSearch').value);
-}).catch(function(){announcedMap={};allPostNames=ALL_POSTS.slice().sort(function(a,b){return a.localeCompare(b)});renderPostOptions($('postSearch').value)})}
+}).catch(function(){announcedMap={};allPostNames=[];posts=[];renderPostOptions($('postSearch').value)})}
 $('postSearch').oninput=function(){renderPostOptions(this.value)};
 
-loadPosts();
+loadPosts();setInterval(loadPosts,10000);
 function addEdu(){var tr=document.createElement('tr');tr.innerHTML='<td><input placeholder="Degree / Certificate"></td><td><input placeholder="Board / University"></td><td><input placeholder="Year"></td><td><input placeholder="Marks / Grade / %"></td><td class="no-print"><button class="btn btn-del" type="button">×</button></td>';tr.querySelector('button').onclick=function(){tr.remove()};$('eduTable').querySelector('tbody').appendChild(tr)}
 function addExp(){var tr=document.createElement('tr');tr.innerHTML='<td><input placeholder="Hospital / Office"></td><td><input placeholder="Post / Designation"></td><td><input type="date"></td><td><input type="date"></td><td class="no-print"><button class="btn btn-del" type="button">×</button></td>';tr.querySelector('button').onclick=function(){tr.remove();calcExp()};tr.querySelectorAll('input[type=date]').forEach(function(i){i.onchange=calcExp});$('expTable').querySelector('tbody').appendChild(tr)}
 function calcExp(){if($('fFresher').checked){$('totalExp').textContent='Total Experience: 0 years (Fresher)';return 0}var days=0;[].slice.call($('expTable').querySelectorAll('tbody tr')).forEach(function(tr){var ins=tr.querySelectorAll('input[type=date]'),a=new Date(ins[0].value),b=new Date(ins[1].value);if(ins[0].value&&ins[1].value&&b>a)days+=Math.round((b-a)/86400000)});var yrs=Math.round(days/365.25*10)/10;$('totalExp').textContent='Total Experience: '+yrs+' years';return yrs}
@@ -277,7 +268,7 @@ function submitNewApplication(a,hc,hp,uid){var y=new Date().getFullYear(),key='a
       if(k.exists)throw 'DUP:'+(k.data().mrNo||'');
       return tx.get(fdb.collection('appCounters').doc(String(y))).then(function(c){
         var seq=(c.data()&&c.data().seq||0)+1,mr='BUQ-JOB-'+y+'-'+String(seq).padStart(3,'0');
-        a.mrNo=mr;a.status='Pending';
+        a.mrNo=mr;a.status='Pending';a.lastDate=(announcedMap[a.post.toLowerCase()]||{}).lastDate||null;
         tx.set(myApps().doc(mr),a);
         tx.set(fdb.collection('uniqueKeys').doc(key),{uid:uid,mrNo:mr,post:a.post});
         tx.set(fdb.collection('appCounters').doc(String(y)),{seq:seq,uid:uid,mrNo:mr});
